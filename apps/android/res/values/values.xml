@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app">나루섬</string>
+  <color name="sea">#4bacd0</color>
+  <style name="Game" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/sea</item>
+    <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+  </style>
+</resources>

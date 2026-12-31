@@ -1,0 +1,53 @@
+{
+  "name": "naru-island",
+  "productName": "나루섬",
+  "version": "1.0.0",
+  "description": "나루섬",
+  "author": "naru-island",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.naruisland",
+    "publish": null,
+    "directories": {
+      "output": "../../dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "www/**"
+    ],
+    "electronLanguages": [
+      "ko",
+      "en-US"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.png",
+      "executableName": "NaruIsland"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "나루섬",
+      "artifactName": "NaruIsland-Setup-${version}.${ext}",
+      "deleteAppDataOnUninstall": false,
+      "include": "build/installer.nsh"
+    }
+  }
+}

@@ -6,7 +6,7 @@
 2. **Authentication** → 시작하기 → 로그인 방법(Sign-in method)에서 **익명(Anonymous)** 을 켭니다.
 3. **Realtime Database** → 데이터베이스 만들기 → 위치는 싱가포르(asia-southeast1) → **잠금 모드**로 만듭니다. (Firestore가 아닙니다.)
 4. 데이터베이스의 **규칙** 탭 내용을 모두 지우고, [database.rules.json](database.rules.json) 내용을 통째로 붙여 넣은 뒤 **게시**를 누릅니다. 이 규칙이 사람들의 자료를 지키므로 꼭 필요합니다.
-5. 프로젝트 설정(톱니바퀴) → 일반 → 내 앱 → **웹(`</>`)** 앱을 추가합니다. 화면에 나오는 `firebaseConfig` 값을 [js/config.js](../js/config.js)의 같은 이름 칸에 넣습니다. `databaseURL`이 보이지 않으면 Realtime Database 화면 위쪽의 주소를 넣으세요.
+5. 프로젝트 설정(톱니바퀴) → 일반 → 내 앱 → **웹(`</>`)** 앱을 추가합니다. 화면에 나오는 `firebaseConfig` 값을 [js/config.js](../js/config.js)의 같은 이름 칸에 넣습니다. 이미 설치한 앱도 다음에 켤 때 이 값을 읽어 옵니다. `databaseURL`이 보이지 않으면 Realtime Database 화면 위쪽의 주소를 넣으세요.
 
 `firebaseConfig` 값은 비밀번호가 아니라 주소표라서 공개되어도 괜찮습니다. **서비스 계정 키(비공개 키 JSON)는 절대 올리지 마세요.** 이 게임에는 필요 없습니다.
 

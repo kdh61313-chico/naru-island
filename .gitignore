@@ -1,0 +1,6 @@
+dist/
+node_modules/
+apps/windows/www/
+apps/windows/icon.png
+*.jks
+*.keystore

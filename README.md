@@ -2,11 +2,30 @@
 
 나만의 섬과 넓은 대륙을 오가며 하고 싶은 일로 살아가는 쿼터뷰 도트 게임입니다. 설치 없이 브라우저에서 바로 실행되고, 폰과 컴퓨터를 모두 지원합니다.
 
-## 실행
+## 설치하기
+
+| 기기 | 방법 |
+|---|---|
+| **윈도우 10, 11 (64비트)** | [Releases](https://github.com/kdh61313-chico/naru-island/releases/latest)에서 `NaruIsland-Setup-….exe`를 받아 실행 |
+| **안드로이드 8 이상** | 같은 곳에서 `NaruIsland-….apk`를 받아 실행 |
+| **아이폰, 아이패드** | [게임 주소](https://kdh61313-chico.github.io/naru-island/)를 Safari로 열고 공유 → 홈 화면에 추가 |
+| **맥** | 게임 주소를 Safari로 열고 파일 → Dock에 추가 (macOS Sonoma 이상), 또는 Chrome의 주소창 설치 단추 |
+
+- 윈도우에서 "PC를 보호했습니다"가 나오면 **추가 정보 → 실행**을 누릅니다. 유료 서명이 없는 앱에 늘 나오는 안내입니다.
+- 안드로이드에서는 "출처를 알 수 없는 앱" 설치를 허용해야 합니다.
+- 게임 주소는 저장소의 Settings → Pages에서 "Deploy from a branch", `main`, `/ (root)`를 골라야 열립니다.
+- 저장은 기기와 앱마다 따로입니다. 설정의 "저장 글 복사"와 "불러오기"로 옮길 수 있습니다.
+
+## 직접 실행하기
 
 `index.html`을 브라우저로 열면 됩니다. 빌드 과정은 없습니다.
 
-GitHub Pages로 올리려면 저장소의 Settings → Pages에서 Source를 "Deploy from a branch", 브랜치를 `main`, 폴더를 `/ (root)`로 고르면 됩니다.
+## 설치 파일 만들기
+
+- **윈도우:** `cd apps/windows && npm install && npm run build` (리눅스에서는 32비트를 포함한 Wine이 필요합니다)
+- **안드로이드:** `apps/android/build.sh` 위쪽의 설명대로 실행합니다. 새 버전은 **처음과 같은 서명 열쇠**로 만들어야 기존 앱 위에 설치됩니다. 열쇠 파일은 저장소에 올리지 마세요.
+- 새 버전을 낼 때는 `apps/windows/package.json`의 `version`과 `apps/android/AndroidManifest.xml`의 `versionCode`, `versionName`을 올립니다.
+- 결과는 `dist/`에 생깁니다.
 
 ## 지금 할 수 있는 것
 
@@ -29,12 +48,13 @@ GitHub Pages로 올리려면 저장소의 Settings → Pages에서 Source를 "De
 | `js/render.js`, `js/audio.js` | 화면과 소리 |
 | `js/config.js`, `js/net.js` | 온라인 서버 주소와 이웃 기능 |
 | `js/ui.js`, `js/ui2.js`, `js/ui3.js`, `js/main.js` | 창, 입력, 게임 돌리기 |
+| `js/app.js`, `sw.js`, `manifest.webmanifest`, `icons/` | 앱으로 설치하기, 인터넷 없이 켜기 |
+| `apps/` | 윈도우와 안드로이드 앱 껍데기 |
 | `server/` | 서버 보안 규칙과 여는 법 |
 | `lib/` | Firebase 라이브러리 (Apache 2.0) |
 
 ## 앞으로
 
-1. 윈도우와 안드로이드 설치 파일
-2. 공동 농장, 낚시 대회와 축제, 새 지역
+공동 농장, 낚시 대회와 축제, 새 지역(설산, 사막, 섬), 전투와 안개 땅
 
 글꼴은 [Galmuri](https://github.com/quiple/galmuri)이며 SIL Open Font License를 따릅니다. (`font/Galmuri-LICENSE.txt`)
