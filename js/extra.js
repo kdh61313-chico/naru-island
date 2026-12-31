@@ -9,7 +9,7 @@ function setBuff(r) { const fl = dishFl(r); if (!BUFF[fl]) return; S.buff = { fl
 function buffTick(min) { const b = S.buff; if (!b) return; const a = Math.ceil(b.left / 30); b.left -= min; if (b.left <= 0) { S.buff = null; if (!report) toast('요리의 기운이 가셨어요.'); hooks.hud(); } else if (Math.ceil(b.left / 30) !== a) hooks.hud(); }
 
 // ── 온실과 퇴비 ──
-const isGlass = (m, i) => m.rf[i] === GLASSROOF, growsNow = (c, m, i) => c.any || c.s === season() || isGlass(m, i);
+const isGlass = (m, i) => m.rf[i] === GLASSROOF, growsNow = (c, m, i) => S.map === 'coop' || c.any || c.s === season() || isGlass(m, i);
 const feedable = o => o.t === 'crop' && !o.f && o.d < ITEMS[o.id].d && haveAny('compost') > 0;
 function feed(o) { if (!takeAny('compost', 1)) return; o.f = 1; swing('seed'); sfx('leaf'); xp('farm', 2); floatAt('퇴비를 줬어요', 'compost'); }
 

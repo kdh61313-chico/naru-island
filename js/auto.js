@@ -1,13 +1,13 @@
 'use strict';
 // ───────── 2단계 규칙: 자동화, 일꾼, 목장, 동굴, 공예, 박물관 ─────────
-const TOOL0 = () => ({ axe: 0, pick: 0, can: 0, rod: 0, net: 0 }), BOOKC = ['fish', 'bug', 'crop', 'forage', 'ore', 'relic', 'animal'], STEP = .5;
+const TOOL0 = () => ({ axe: 0, pick: 0, can: 0, rod: 0, net: 0 }), BOOKC = ['fish', 'bug', 'crop', 'forage', 'ore', 'relic', 'animal', 'spoil'], STEP = .5;
 Object.assign(ITEMS.coal, { buy: 22 }); Object.assign(ITEMS.copper, { buy: 34 });
 
 /** 1단계 저장도 그대로 이어지도록 빠진 칸을 채운다 */
 function upgradeSave(s) {
   for (const k in SKILLS) s.skills[k] ??= { lv: 0, xp: 0 }; for (const n of NPCS) s.npc[n.id] ??= { h: 0, gift: -1, talk: -1 };
   if (!s.stage) { s.cut = {}; s.picked = []; if (s.map === 'main') { s.x = null; } s.stage = 2; } // 대륙 크기가 달라져 칸 번호를 새로 센다
-  s.tools ??= TOOL0(); s.animals ??= []; s.workers ??= []; s.museum ??= {}; s.mined ??= {}; s.best ??= 0; s.floor ??= 1; s.harb ??= 0; s.stat.made ??= 0; s.buff ??= null; s.lock ??= {}; s.maps ??= []; s.gone ??= {}; s.seen ??= {}; s.own ??= {}; s.size ??= {}; s.tok ??= 0; s.ruin ??= 0; s.cont ??= null; s.fest ??= null; return s;
+  s.tools ??= TOOL0(); s.animals ??= []; s.workers ??= []; s.museum ??= {}; s.mined ??= {}; s.best ??= 0; s.floor ??= 1; s.harb ??= 0; s.stat.made ??= 0; s.buff ??= null; s.lock ??= {}; s.maps ??= []; s.gone ??= {}; s.seen ??= {}; s.own ??= {}; s.size ??= {}; s.tok ??= 0; s.ruin ??= 0; s.cont ??= null; s.fest ??= null; s.arms ??= { sword: 0, sling: 0, armor: 0 }; s.fog ??= { bag: {}, coin: 0, hp: 100, king: -1, solo: 1 }; s.stat.foe ??= 0; s.coop ??= null; return s;
 }
 
 // ── 상자, 기계, 벨트 사이로 물건 옮기기 ──

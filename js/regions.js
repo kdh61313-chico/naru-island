@@ -1,9 +1,9 @@
 'use strict';
 // ───────── 1.4 지역: 기차를 타고 가는 설산과 사막 ─────────
 const REGW = 128, SN = { sta: [54, 108], town: [64, 90], lake: [36, 58], spa: [92, 66], top: [66, 14] }, DS = { sta: [54, 110], town: [64, 92], oasis: [64, 68], ruin: [66, 27] };
-const viewSeason = () => (S.map === 'snow' ? 3 : S.map === 'desert' ? 4 : season()), themeNow = () => (S.map === 'snow' ? 4 : S.map === 'desert' ? 5 : caveTheme(S.floor));
+const viewSeason = () => (S.map === 'snow' ? 3 : S.map === 'desert' ? 4 : S.map === 'fog' ? 5 : S.map === 'coop' ? coopSeason() : season()), themeNow = () => (S.map === 'snow' ? 4 : S.map === 'desert' ? 5 : caveTheme(S.floor));
 /** 지역마다 하늘이 다르다. 설산에는 비 대신 눈이, 사막에는 폭풍 대신 모래바람이 온다 */
-const wxNow = () => { const w = S.weather; return S.map === 'snow' ? (w === 'rain' || w === 'storm' ? 'snow' : w) : S.map === 'desert' ? (w === 'storm' || w === 'wind' ? 'wind' : 'sun') : w; };
+const wxNow = () => { const w = S.weather; return S.map === 'snow' ? (w === 'rain' || w === 'storm' ? 'snow' : w) : S.map === 'desert' ? (w === 'storm' || w === 'wind' ? 'wind' : 'sun') : S.map === 'fog' ? 'fog' : S.map === 'coop' ? 'sun' : w; };
 const npcHere = n => (n.map || 'main') === S.map;
 
 /** 승강장과 철길. (x, y)는 철길의 왼쪽 끝이고, 승강장은 그 앞에 놓인다 */

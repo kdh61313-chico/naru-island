@@ -54,12 +54,12 @@ function netStop() { if (Net.db) { netLeave(); for (const p of ['mail/' + Net.ui
 
 // ── 같은 곳에 있는 사람들 ──
 function zoneNow() { if (!running || S.demo) return null; if (S.map === 'visit') return 'isle-' + S.visit.uid; if (S.map === 'isle') return S.open ? 'isle-' + Net.uid : null; if (S.map !== 'main') return null; const e = Net.zone === 'main-e' ? P.x > 184 : P.x > 192; return e ? 'main-e' : 'main-w'; }
-const posTxt = () => `${clamp(P.x, 0, 999).toFixed(1)},${clamp(P.y, 0, 999).toFixed(1)},${P.sit ? 1 : S.riding ? 2 : fishing ? 3 : 0}`;
+let posTxt = () => `${clamp(P.x, 0, 999).toFixed(1)},${clamp(P.y, 0, 999).toFixed(1)},${P.sit ? 1 : S.riding ? 2 : fishing ? 3 : 0}`;
 function netLeave(keep) { const r = Net.room; Net.join++; Net.room = null; Net.others.clear(); if (!r || !Net.db) return; ref('rooms/' + r).off(); if (!keep) { const me = ref(`rooms/${r}/${Net.uid}`); me.onDisconnect().cancel(); me.remove().catch(() => {}); } }
 async function netZone(force) {
   const z = zoneNow(); if (z === Net.zone && !force) return; netLeave(); Net.zone = z; if (!z) return hooks.net?.(); const my = ++Net.join; let room = z;
   try {
-    if (z.startsWith('main')) for (let k = 1; k < 10; k++) { room = `${z}-${k}`; const s = await ref('rooms/' + room).once('value'); if (my !== Net.join) return; if (s.numChildren() < ROOM_MAX || s.hasChild(Net.uid)) break; }
+    if (z.startsWith('main') || z === 'fog') for (let k = 1; k < 10; k++) { room = `${z}-${k}`; const s = await ref('rooms/' + room).once('value'); if (my !== Net.join) return; if (s.numChildren() < ROOM_MAX || s.hasChild(Net.uid)) break; }
     const me = ref(`rooms/${room}/${Net.uid}`); await me.onDisconnect().remove(); if (my !== Net.join) return; Net.sent = posTxt(); await me.set({ n: okName(S.name), isle: clean(S.isle, 10) || '섬', look: okLook(S.look), p: Net.sent }); if (my !== Net.join) { me.remove().catch(() => {}); return; }
     Net.room = room; const R = ref('rooms/' + room); R.on('child_added', s => peerIn(s)); R.on('child_changed', s => peerIn(s)); R.on('child_removed', s => { Net.others.delete(s.key); hooks.net?.(); });
   } catch (e) { if (my === Net.join) { Net.retry = 5; console.warn('room', e.code || e.message); } }

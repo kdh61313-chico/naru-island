@@ -2,7 +2,7 @@
 // ───────── 게임 규칙 ─────────
 let S = null;                    // 저장되는 모든 것
 const M = { main: null, isle: null }; let mainBase = null; // 대륙의 원래 모습
-const cur = () => M[S.map];
+const cur = () => M[S.map], onFarm = () => S.map === 'isle' || S.map === 'coop';
 const P = { x: 0, y: 0, dx: 0, dy: 1, sx: 1, back: false, moving: false, walkT: 0, sit: null, act: null, path: null, slow: false };
 let bugs = [], npcs = [], floats = [], fishing = null, mode = 'hand', shovel = 'raise', seedSel = null, buildSel = null, buildRot = 0;
 const el = {}; // UI가 채우는 고리
@@ -61,7 +61,7 @@ function setupNpcs() {
 const npcHome = id => ({ bori: [V.x - 14.5, V.y - 10.5], mangchi: [V.x - .5, V.y - 14.5], danchu: [V.x + 13.5, V.y - 10.5], hodu: [V.x - 15.5, V.y + 4.5], narae: [V.x + 14.5, V.y + 4.5], mulgyeol: [M.main.lakePier.x + 2.5, LAKE.y + .5], ikki: [GIANT.x + 1.5, GIANT.y + 3.5], sagong: [DOCK.x + .5, DOCK.y + .5], soedol: [HARB.x + 4.5, HARB.y - 10.5], goun: [HARB.x - 10.5, HARB.y - 8.5], gureum: [HARB.x - 11.5, HARB.y + 6.5], deungbul: [CAVE.x - 1.5, CAVE.y + 3.5], baram: [V.x + 3.5, V.y + 6.5] })[id];
 let saveOk = true;
 function save() { if (!S) return; S.x = P.x; S.y = P.y; try { localStorage.setItem(SAVE_KEY, exportSave()); saveOk = true; } catch (e) { saveOk = false; } }
-const exportSave = () => JSON.stringify({ S: { ...S, x: P.x, y: P.y }, isle: packMap(M.isle) });
+const exportSave = () => JSON.stringify({ S: { ...S, x: P.x, y: P.y, ...coopSave() }, isle: packMap(M.isle) });
 function importSave(txt) { const d = JSON.parse(txt); if (!d.S || !d.isle || d.S.v !== 1) throw new Error('bad save'); const isle = unpackMap(d.isle, 'isle'); S = upgradeSave(d.S); M.isle = isle; P.sit = P.path = null; routing = null; setupMain(); placeForage(); if (S.map === 'cave') { S.map = 'main'; S.x = CAVE.x + .5; S.y = CAVE.y + 1.6; } if (S.map === 'visit') { S.map = 'isle'; [S.x, S.y] = isle.spawn; } if (S.x == null) { S.x = DOCK.x + .5; S.y = DOCK.y - 1.5; } P.x = S.x; P.y = S.y; if (isRegion(S.map)) { loadRegion(S.map); if (!canStand(cur(), P.x, P.y, cur().hgt(Math.floor(P.x), Math.floor(P.y)))) [P.x, P.y] = cur().spawn; } return true; }
 const readSave = () => { try { return localStorage.getItem(SAVE_KEY); } catch (e) { return null; } };
 
@@ -71,7 +71,7 @@ function rollNews() {
   S.weather = rollWeather();
 }
 function rollReq() {
-  const s = season(), pool = Object.values(ITEMS).filter(i => (i.cat === 'crop' && i.s === s && !i.tree && !i.rare) || (['fish', 'bug', 'forage'].includes(i.cat) && i.s.includes(s) && (i.r || 1) < 3 && i.p < 150 && !['sea', 'cave', 'ice', 'oasis'].includes(i.w) && !['cave', 'palm', 'snow', 'desert'].includes(i.at))), who = NPCS.filter(n => n.role !== 'wander' && !n.map).sort(() => Math.random() - .5);
+  const s = season(), pool = Object.values(ITEMS).filter(i => (i.cat === 'crop' && i.s === s && !i.tree && !i.rare) || (['fish', 'bug', 'forage'].includes(i.cat) && i.s.includes(s) && (i.r || 1) < 3 && i.p < 150 && !['sea', 'cave', 'ice', 'oasis'].includes(i.w) && !['cave', 'palm', 'snow', 'desert', 'fog'].includes(i.at))), who = NPCS.filter(n => n.role !== 'wander' && !n.map).sort(() => Math.random() - .5);
   S.req = [0, 1, 2].map(k => { const i = pick(pool), n = i.p > 90 ? 1 : 1 + Math.floor(Math.random() * 3); return { who: who[k].id, id: i.id, n, coin: Math.round(i.p * n * 1.7 + 15), done: false }; });
 }
 let forageAt = [];
@@ -103,7 +103,7 @@ function stallHour() {
   S.stall.forEach((s, n) => { if (!s) return; const r = info(s.k).r, want = Math.pow(1 / s.mul, 2.6) * .42 * (1 + lv('trade') * .07 + (r ? fame(r) * .12 : 0)) * (S.news.ev === 'guests' ? 1.5 : 1); if (Math.random() > want) return;
     const q = Math.min(s.n, 1 + (Math.random() < .35)), got = Math.round(price(s.k) * s.mul) * q; s.n -= q; S.till += got; S.stat.sold += q; if (r) { const f = fame(r); r.sold = (r.sold || 0) + q; if (fame(r) > f) toast(`"${r.name}"의 이름값이 올랐어요!`, s.k); } xp('trade', 3 * q + got / 40); if (report) { report.sold = (report.sold || 0) + q; report.got = (report.got || 0) + got; } if (s.n <= 0) S.stall[n] = null; });
 }
-function tick(min) { const a = Math.floor(S.t / 60); S.t += min; buffTick(min); autoTick(min); contTick(min); if (Math.floor(S.t / 60) !== a) stallHour(); }
+function tick(min) { if (S.map === 'coop') return buffTick(min); const a = Math.floor(S.t / 60); S.t += min; buffTick(min); autoTick(min); contTick(min); if (Math.floor(S.t / 60) !== a) stallHour(); }
 function sleep() {
   P.path = null; hooks.fade(() => { report = {}; while (S.t < DAY_END) tick(30); newDay(true); const r = report; report = null; hooks.open('morning', r); });
 }
@@ -122,7 +122,7 @@ function findPath(tx, ty, near) {
   const out = []; for (let k = best; k !== start && k !== -1; k = prev.get(k)) out.unshift([k % W + .5, (k / W | 0) + .5]); return out;
 }
 function travel(to) {
-  const harb = to === 'harb'; if (harb) to = 'main'; if (P.sit) P.sit = null; routing = null; hooks.fade(() => { S.map = to; const m = cur(); [P.x, P.y] = harb ? [m.pier.x + 1.5, m.pier.y + .5] : to === 'main' ? [DOCK.x + .5, DOCK.y - 1.5] : [m.dock.x + .5, m.dock.y - .5]; P.path = null; bugs = []; fishing = null; mode = 'hand'; save(); hooks.hud(); });
+  const harb = to === 'harb'; if (harb) to = 'main'; if (P.sit) P.sit = null; routing = null; hooks.fade(() => { coopOut(); S.map = to; const m = cur(); [P.x, P.y] = harb ? [m.pier.x + 1.5, m.pier.y + .5] : to === 'main' ? [DOCK.x + .5, DOCK.y - 1.5] : [m.dock.x + .5, m.dock.y - .5]; P.path = null; bugs = []; fishing = null; mode = 'hand'; save(); hooks.hud(); });
 }
 
 // ── 무엇을 할 수 있는지 살펴보기 ──
@@ -135,7 +135,7 @@ function actionAt(x, y) {
     case 'forage': return { label: '줍기', x, y, w: -.4, fn: () => { if (!spend(1, 'gather')) return; swing('hand'); m.del(x, y); markGone(x, y); const n = Math.random() < .1 + lv('gather') * .05 + (buff('sweet') ? .3 : 0) ? 2 : 1; give(qk(o.id, ITEMS[o.id].tag ? rollQ('gather') : 0), n); xp('gather', 6 + ITEMS[o.id].p / 8); sfx('pick'); } };
     case 'bush': return S.picked.includes(i) ? null : { label: '흔들기', x, y, w: .3, fn: () => { swing('hand'); S.picked.push(i); sfx('leaf'); const s = season(), id = Math.random() < .55 ? 'herb' : s < 2 && Math.random() < .6 ? 'wildberry' : null; if (id) { give(id); xp('gather', 4); } else floatAt('아무것도 없네요'); } };
     case 'crop': { const c = ITEMS[o.id]; if (o.d >= c.d) return { label: '수확', x, y, w: -.5, fn: () => harvest(o, x, y) }; return o.w ? (feedable(o) ? { label: '퇴비 주기', x, y, w: 0, fn: () => feed(o) } : null) : { label: '물주기', x, y, w: -.3, fn: () => water(x, y) }; }
-    case 'boat': return { label: '배 타기', x, y, w: -.3, fn: () => (S.harb ? hooks.open('boat') : travel(S.map === 'main' ? 'isle' : 'main')) };
+    case 'boat': return { label: '배 타기', x, y, w: -.3, fn: () => (S.harb || S.day > 0 ? hooks.open('boat') : travel(S.map === 'main' ? 'isle' : 'main')) };
     case 'ore': case 'cryst': return { label: '캐기', x, y, fn: () => mineOre(o, x, y) };
     case 'dig': return { label: o.x ? '보물 파기' : '파보기', x, y, w: -.3, fn: () => digUp(x, y, o) };
     case 'drop': return { label: '줍기', x, y, w: -.4, fn: () => { swing('hand'); m.del(x, y); give(o.k); if (info(o.k).cat === 'animal') xp('ranch', 8); sfx('pick'); } };
@@ -181,13 +181,13 @@ const stand = () => { if (P.sit) { [P.x, P.y] = P.sit; P.sit = null; } };
 
 function useTool(x, y) {
   const m = cur(), o = m.at(x, y), i = m.i(x, y); if (!m.in(x, y)) return;
-  if (mode === 'hoe') { if (S.map !== 'isle') return toast('밭은 내 섬에서만 갈 수 있어요.'); if (o?.t === 'crop') { const a = actionAt(x, y); return a ? a.fn() : null; }
+  if (mode === 'hoe') { if (!onFarm()) return toast('밭은 내 섬에서만 갈 수 있어요.'); if (o?.t === 'crop') { const a = actionAt(x, y); return a ? a.fn() : null; }
     if (m.g[i] === G.SOIL && !o) { m.g[i] = G.GRASS; swing('hoe'); return sfx('dig'); } if (m.g[i] !== G.GRASS || m.fl[i] || (o && !['wild', 'tuft'].includes(o.t))) return toast('풀밭에서만 밭을 갈 수 있어요.'); if (!spend(1.5, 'farm')) return; swing('hoe'); m.del(x, y); m.g[i] = G.SOIL; xp('farm', 1); return sfx('dig'); }
-  if (mode === 'seed') { if (o?.t === 'crop') { const a = actionAt(x, y); return a ? a.fn() : null; } if (!seedSel || !have(seedSel)) return hooks.open('seeds'); if (S.map !== 'isle' || m.g[i] !== G.SOIL) return toast('괭이로 간 밭에 심을 수 있어요.'); if (o) return; const c = ITEMS[seedSel].crop; if (!growsNow(ITEMS[c], m, i)) return toast(`${josa(ITEMS[c].n, '은', '는')} ${SEASONS[ITEMS[c].s]}에 심어요. 유리 지붕을 덮은 온실이라면 언제든 자라요.`); take(seedSel); m.put(x, y, { t: 'crop', id: c, d: 0, w: isWet(S.weather) ? 1 : 0 }); swing('seed'); sfx('pick'); xp('farm', 1); return; }
+  if (mode === 'seed') { if (o?.t === 'crop') { const a = actionAt(x, y); return a ? a.fn() : null; } if (!seedSel || !have(seedSel)) return hooks.open('seeds'); if (!onFarm() || m.g[i] !== G.SOIL) return toast('괭이로 간 밭에 심을 수 있어요.'); if (o) return; const c = ITEMS[seedSel].crop; if (!growsNow(ITEMS[c], m, i)) return toast(`${josa(ITEMS[c].n, '은', '는')} ${SEASONS[ITEMS[c].s]}에 심어요. 유리 지붕을 덮은 온실이라면 언제든 자라요.`); take(seedSel); m.put(x, y, { t: 'crop', id: c, d: 0, w: isWet(S.weather) && S.map === 'isle' ? 1 : 0 }); swing('seed'); sfx('pick'); xp('farm', 1); return; }
   if (mode === 'shovel') return terraform(x, y);
 }
 function terraform(x, y) {
-  const m = cur(), i = m.i(x, y), o = m.at(x, y); if (S.map !== 'isle') return toast('땅은 내 섬에서만 바꿀 수 있어요.'); if (x < 3 || y < 3 || x > m.w - 4 || y > m.h - 4) return toast('섬은 여기까지만 넓힐 수 있어요.');
+  const m = cur(), i = m.i(x, y), o = m.at(x, y); if (!onFarm()) return toast('땅은 내 섬에서만 바꿀 수 있어요.'); if (x < 3 || y < 3 || x > m.w - 4 || y > m.h - 4) return toast('섬은 여기까지만 넓힐 수 있어요.');
   if (o && !['wild', 'tuft', 'reed', 'forage'].includes(o.t)) return toast('먼저 위에 있는 것을 치워 주세요.'); if (m.rf[i]) return toast('지붕 아래는 바꿀 수 없어요.');
   const here = Math.floor(P.x) === x && Math.floor(P.y) === y, w = m.g[i] === G.WATER, need = n => { if (haveAny('soil') < n) { toast(`흙이 ${n}개 필요해요. 땅을 파면 흙이 나와요.`); return true; } takeAny('soil', n); };
   if (shovel === 'raise') { if (w) return toast('물은 "메우기"로 채워요.'); if (m.z[i] >= 3) return toast('여기까지가 가장 높아요.'); if (need(1)) return; m.z[i]++; }
@@ -205,7 +205,7 @@ function water(x, y) { const m = cur(), r = Math.max(lv('farm') >= 6 ? 2 : lv('f
 function harvest(o, x, y) { const c = ITEMS[o.id], sp = isSpec(c.id); swing('hand'); const n = 1 + (Math.random() < (sp ? .35 : .08) + (buff('sweet') ? .3 : 0)); give(qk(c.id, rollQ('farm', (sp ? .15 : 0) + (o.f ? .5 : 0))), n); delete o.f; xp('farm', 6 + c.p / 9); sfx('pick'); if (c.re) { o.d = c.d - c.re; o.w = o.w || 0; } else cur().del(x, y); }
 
 // ── 낚시 ──
-function waterKind(x, y) { const m = cur(); if (S.map === 'cave') return 'cave'; if (isRegion(S.map)) return REGION[S.map].w; if (S.map === 'isle' || S.map === 'visit') return m.seaMask()[m.i(x, y)] ? 'sea' : 'lake'; if (Math.hypot(x - SPRING.x, y - SPRING.y) < 5) return 'spring'; if (Math.hypot(x - LAKE.x, y - LAKE.y) < 34) return 'lake'; if (lineDist(x, y, RIVER) < 6 && y < 214) return 'river'; return m.seaMask()[m.i(x, y)] ? 'sea' : 'lake'; }
+function waterKind(x, y) { const m = cur(); if (S.map === 'cave') return 'cave'; if (isRegion(S.map)) return REGION[S.map].w; if (onFarm() || S.map === 'visit') return m.seaMask()[m.i(x, y)] ? 'sea' : 'lake'; if (Math.hypot(x - SPRING.x, y - SPRING.y) < 5) return 'spring'; if (Math.hypot(x - LAKE.x, y - LAKE.y) < 34) return 'lake'; if (lineDist(x, y, RIVER) < 6 && y < 214) return 'river'; return m.seaMask()[m.i(x, y)] ? 'sea' : 'lake'; }
 const inTime = t => !t || (h => (h >= t[0] && h < t[1]))(hour());
 function cast(x, y) {
   if (!spend(4, 'fish')) return; const w = waterKind(x, y), sp = w === 'spring', kind = sp ? 'lake' : w, pool = Object.values(ITEMS).filter(f => f.cat === 'fish' && f.w === kind && f.s.includes(season()) && inTime(f.t)), rare = 1 + lv('fish') * .08 + (S.news.ev === 'fish' ? .6 : 0) + (takeAny('bait', haveAny('bait') ? 1 : 0) ? .8 : 0) + (isWet(S.weather) ? .25 : S.weather === 'fog' ? .8 : 0);
@@ -258,7 +258,7 @@ const refund = c => { if (c.w) give('wood', c.w, 1); if (c.s) give('stone', c.s,
 const unlocked = b => (!b.need || bookCount() >= b.need) && (!b.secret || S.secret) && (!b.mus || musN() >= b.mus) && (!b.reg || !!S.seen[b.reg]) && (!(b.tok || b.prize) || !!S.own[b.id]);
 const NAT = ['wild', 'tuft', 'reed', 'forage', 'dig'];
 function canBuild(x, y) {
-  const m = cur(); if (S.map !== 'isle' || !m.in(x, y) || !buildSel) return false; const i = m.i(x, y), o = m.at(x, y), w = m.g[i] === G.WATER; if (buildSel === 'erase') return !!(m.rf[i] || o || m.fl[i]);
+  const m = cur(); if (!onFarm() || !m.in(x, y) || !buildSel) return false; if (S.map === 'coop' && !coopBuild(x, y)) return false; const i = m.i(x, y), o = m.at(x, y), w = m.g[i] === G.WATER; if (buildSel === 'erase') return !!(m.rf[i] || o || m.fl[i]);
   if (buildSel.startsWith('plan:')) { const p = PLANS[buildSel.slice(5)], H = p.rows.length, W = p.rows[0].length; for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) { const q = m.at(x + a, y + b); if (m.ground(x + a, y + b) === G.WATER || m.roof(x + a, y + b) || m.floor(x + a, y + b) || (q && !NAT.includes(q.t) && q.t !== 'tree' && q.t !== 'rock' && q.t !== 'bush') || (Math.floor(P.x) === x + a && Math.floor(P.y) === y + b)) return false; } return true; }
   const b = BUILD[buildSel]; if (b.worker) return !w && !m.solid(x, y) && tamed().length < MAXW; if (b.floor) return b.floor === 9 ? !(m.fl[i] === 9) && !(o && w) : !w && m.fl[i] !== b.floor; if (b.roof) return m.rf[i] !== b.roof && (!w || !!m.fl[i]); if (w && !m.fl[i]) return false; if (o && !NAT.includes(o.t)) return false; if (b.solid && Math.floor(P.x) === x && Math.floor(P.y) === y) return false; if (m.g[i] === G.SOIL) return b.id === 'fence' || b.tab === '기계'; return true;
 }
