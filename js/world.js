@@ -45,7 +45,7 @@ function stampPlan(m, plan, x0, y0, rf) {
   const H = plan.rows.length, W = plan.rows[0].length, z = m.hgt(x0 + (W >> 1), y0 + H - 1);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const X = x0 + x, Y = y0 + y, i = m.i(X, Y), c = plan.rows[y][x]; m.z[i] = z; if (m.g[i] !== G.SAND) m.g[i] = G.GRASS; m.fl[i] = plan.floor; m.rf[i] = rf || plan.roof; m.obj.delete(i);
-    if ('#WD'.includes(c)) m.obj.set(i, { t: 'b', id: (c === '#' ? 'wall_' : c === 'W' ? 'win_' : 'door_') + plan.wall }); else if (c !== '.') m.obj.set(i, { t: 'b', id: PLAN_KEY[c], r: 0 });
+    if ('#WDFA'.includes(c)) m.obj.set(i, { t: 'b', id: { '#': 'wall_', W: 'win_', D: 'door_', F: 'flw_', A: 'aww_' }[c] + plan.wall }); else if (c === '~') { m.g[i] = G.SOIL; m.fl[i] = 0; } else if (c !== '.') m.obj.set(i, { t: 'b', id: PLAN_KEY[c], r: 0 });
   }
   m.roofV++; m.objV++;
 }
@@ -88,11 +88,11 @@ function makeMainland() {
   for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) if (Math.hypot(x, y) < 6.4) m.fl[m.i(V.x + x, V.y + y)] = 8;
   let ctr = V; const B = (rows, wall, roof, floor, x, y) => { stampPlan(m, { rows, wall, roof, floor }, x, y); const H = rows.length, w = rows[0].length; for (let j = 0; j < H; j++) for (let i = 0; i < w; i++) if (rows[j][i] === 'D') { // 문에서 광장까지 길
     let px = x + i, py = y + j; if (j === H - 1) py++; else px++; for (let n = 0; n < 40 && Math.hypot(px - ctr.x, py - ctr.y) > (ctr === V ? 5.5 : 4.5); n++) { const q = m.i(px, py); if (!m.rf[q]) { m.fl[q] = 7; m.z[q] = 0; } if (j === H - 1 ? py < ctr.y && Math.abs(py - ctr.y) > 1 : !(px < ctr.x && Math.abs(px - ctr.x) > 1)) py += Math.sign(ctr.y - py) || 0, py === ctr.y && (px += Math.sign(ctr.x - px)); else px += Math.sign(ctr.x - px); } } };
-  B(['########', '#ss..ss#', '#......W', '#nnnn..#', '#......W', '#p....l#', '#W#D##W#'], 'plaster', 1, 1, V.x - 17, V.y - 13);
-  B(['########', '#s..ss.#', '#......W', '#.nnn..#', '#......W', '#l....p#', '#W#D##W#'], 'wood', 3, 1, V.x - 4, V.y - 17);
-  B(['#######', '#hh.hh#', '#.....W', '#p....#', '#..n..W', '#l....#', '#W#D#W#'], 'blue', 2, 2, V.x + 9, V.y - 14);
-  B(['########', '#k.k.ss#', '#......#', 'W.tc.t.D', '#......#', 'W.tc..l#', '###W#W##'], 'brick', 5, 3, V.x - 19, V.y + 2);
-  B(['#######', '#s.ss.#', '#.....W', '#l..t.#', '#.....W', '#p....#', '#W#D#W#'], 'stone', 4, 1, V.x + 11, V.y + 1);
+  B(['########', '#fs..ss#', '#......W', '#nnnn..#', '#......W', '#p....l#', '#F#D##F#'], 'plaster', 1, 1, V.x - 17, V.y - 13);
+  B(['########', '#s..ss.#', '#......W', '#.nnn..#', '#......W', '#l....p#', '#A#D##A#'], 'wood', 3, 1, V.x - 4, V.y - 17);
+  B(['#######', '#hh.hh#', '#.....F', '#p....#', '#..n..F', '#l....#', '#A#D#A#'], 'blue', 2, 2, V.x + 9, V.y - 14);
+  B(['########', '#k.k.rr#', '#......#', 'W.tc.t.D', '#......#', 'W.tc..l#', '###W#W##'], 'brick', 5, 3, V.x - 19, V.y + 2);
+  B(['#######', '#f.ss.#', '#.....W', '#l..t.#', '#.....W', '#p....#', '#F#D#F#'], 'stone', 4, 1, V.x + 11, V.y + 1);
   const b = (x, y, id, r = 0) => m.put(V.x + x, V.y + y, { t: 'b', id, r, fix: 1 });
   b(0, 0, 'fountain'); m.put(V.x + 4, V.y - 4, { t: 'stall' }); m.put(V.x - 4, V.y - 4, { t: 'board' });
   [[-5, 4], [5, 4], [-6, -2], [6, -1], [2, 8], [-2, 8], [3, 30], [-1, 44]].forEach(([x, y]) => b(x, y, 'streetlamp')); b(-3, 4, 'bench', 3); b(3, 4, 'bench', 3); b(0, -5, 'bench', 1);
@@ -116,7 +116,7 @@ function makeMainland() {
     else if (q > .988 && !nearRoad) m.put(x, y, { t: 'rock', v }); else if (q > .965 && vd > 10) m.put(x, y, { t: 'bush', v }); else if (q > .90) m.put(x, y, { t: 'wild', v }); else if (q > .80) m.put(x, y, { t: 'tuft', v });
     if ((m.water(x + 1, y) || m.water(x, y + 1)) && r() < .3 && !m.at(x, y)) m.put(x, y, { t: 'reed', v });
   }
-  m.spawn = [DOCK.x + .5, DOCK.y - 2.5]; return m;
+  decorate(m); m.spawn = [DOCK.x + .5, DOCK.y - 2.5]; return m;
 }
 
 /** 동쪽: 항구, 동굴 입구, 해변 */
@@ -124,8 +124,8 @@ function eastSide(m, r, B, center) {
   const H = HARB, b = (x, y, id, q = 0) => m.put(H.x + x, H.y + y, { t: 'b', id, r: q, fix: 1 }); center(H);
   for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) if (Math.hypot(x, y) < 5.4) { const i = m.i(H.x + x, H.y + y); m.fl[i] = 6; m.z[i] = 0; if (m.g[i] === G.WATER) m.g[i] = G.GRASS; }
   B(['#########', '#.......#', '#.......W', '#.......#', '#.......W', '#.......#', '#.......#', '#W##D##W#'], 'stone', 2, 3, H.x - 15, H.y - 15);
-  B(['#######', '#s.k.k#', '#.....W', '#.nn..#', '#.....W', '#l....#', '#W#D#W#'], 'brick', 5, 1, H.x + 1, H.y - 15);
-  B(['#######', '#ss.b.#', '#.....#', 'W.nn..D', '#.....#', '#l...p#', '##W#W##'], 'wood', 4, 1, H.x - 16, H.y + 2);
+  B(['#######', '#s.k.k#', '#.....W', '#.nn..#', '#.....W', '#l....#', '#A#D#A#'], 'brick', 5, 1, H.x + 1, H.y - 15);
+  B(['#######', '#fs.b.#', '#.....#', 'W.nn..D', '#.....#', '#l...p#', '##W#W##'], 'wood', 4, 1, H.x - 16, H.y + 2);
   let k = 0; for (const [x, y] of [[1, 1], [3, 1], [5, 1], [7, 1], [1, 3], [3, 3], [5, 3], [7, 3], [1, 5], [2, 6], [6, 6], [7, 5]]) m.put(H.x - 15 + x, H.y - 15 + y, { t: 'stand', n: k++ });
   b(0, 0, 'statue'); [[-4, 4], [4, 4], [-4, -4], [4, -4]].forEach(([x, y]) => b(x, y, 'streetlamp')); b(-3, 0, 'bench', 0); b(0, 3, 'bench', 3); b(4, 1, 'barrel'); b(4, 2, 'crate'); b(5, 2, 'barrel');
   // 항구 부두
@@ -137,6 +137,22 @@ function eastSide(m, r, B, center) {
 }
 
 /** 동굴: 날마다, 층마다 다르게 만들어진다 */
+/** 마을과 항구 꾸미기. 숲을 만든 뒤에 놓아서 나무 자리는 예전 그대로다 */
+function decorate(m) {
+  const SOFT = ['tree', 'rock', 'bush', 'wild', 'tuft', 'reed'], put = (x, y, id, r = 0, e = {}) => { const i = m.i(x, y), o = m.obj.get(i); if (m.g[i] === G.WATER || m.rf[i] || [6, 7, 9].includes(m.fl[i]) && !e.on || o && (o.fix || !SOFT.includes(o.t))) return false; delete e.on; m.obj.set(i, { t: 'b', id, r, fix: 1, ...e }); return true; }, v = (x, y, id, r, e) => put(V.x + x, V.y + y, id, r, e), h = (x, y, id, r, e) => put(HARB.x + x, HARB.y + y, id, r, e);
+  const fl = n => FLOORS.findIndex(f => f?.[0] === n); for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) { const d = Math.hypot(x, y); if (d < 6.4 && d > 5.3) m.fl[m.i(V.x + x, V.y + y)] = fl('slate'); if (d < 2.3) m.fl[m.i(V.x + x, V.y + y)] = fl('mosaic'); const j = m.i(HARB.x + x, HARB.y + y); if (d < 2.3) m.fl[j] = fl('marble'); }
+  // 문 옆 화분과 창 아래 꽃, 간판
+  m.signs = new Map(); const front = (X, Y, w, H, id) => { for (let k = 0; k < w; k++) { const i = m.i(X + k, Y + H - 1), o = m.obj.get(i); if (!o || o.t !== 'b') continue; if (BUILD[o.id].door) { m.signs.set(i, id); for (const d of [-1, 1]) put(X + k + d, Y + H, 'planter'); } else if (BUILD[o.id].win) put(X + k, Y + H, ['flowers_r', 'flowers_y', 'flowers_b'][k % 3]); } };
+  front(V.x - 17, V.y - 13, 8, 7, 'bori'); front(V.x - 4, V.y - 17, 8, 7, 'mangchi'); front(V.x + 9, V.y - 14, 7, 7, 'danchu'); front(V.x + 11, V.y + 1, 7, 7, 'narae'); front(HARB.x - 15, HARB.y - 15, 9, 8, 'goun'); front(HARB.x + 1, HARB.y - 15, 7, 7, 'soedol');
+  // 장터 골목
+  v(2, -5, 'fruitstand'); v(-5, 1, 'fishstand', 2); v(5, 0, 'clothstand', 2); v(-3, -5, 'postbox'); v(4, 5, 'cart', 1); v(8, 4, 'well'); v(-8, 1, 'woodpile'); v(4, -13, 'woodpile'); v(4, -12, 'barrel'); v(5, -13, 'crate'); v(-9, -4, 'cart'); v(9, -5, 'pinwheel'); v(-8, 9, 'picnic'); v(9, 10, 'swing'); v(-10, -5, 'well');
+  for (const [x, y] of [[-10, 0], [10, 0], [7, 9], [-9, 9], [8, -7]]) v(x, y, 'hedge'); for (const [x, y] of [[-5, -1], [1, 6]]) v(x, y, 'flagpole', 0, { bunt: 128 }); for (const [x, y] of [[-1, -5], [5, 2]]) v(x, y, 'flagpole');
+  for (let y = -20; y <= 14; y++) for (let x = -21; x <= 20; x++) if (Math.hypot(x, y) > 7 && hash(x, y, 77) < .075) v(x, y, hash(x, y, 78) < .12 ? 'planter' : ['flowers_r', 'flowers_y', 'flowers_b'][Math.floor(hash(x, y, 79) * 3)]);
+  // 항구
+  h(-4, 1, 'fishstand', 2, { on: 1 }); h(-3, -4, 'fruitstand', 0, { on: 1 }); h(6, -2, 'anchor'); h(6, 3, 'crate'); h(7, 3, 'barrel'); h(7, 4, 'crate'); h(6, 4, 'woodpile'); h(-6, -2, 'cart'); h(8, -2, 'crate'); for (const [x, y] of [[-5, -1], [1, 5]]) h(x, y, 'flagpole', 0, { on: 1, bunt: 128 }); for (const [x, y] of [[-1, -5], [5, 1]]) h(x, y, 'flagpole', 0, { on: 1 });
+  for (let y = -18; y <= 12; y++) for (let x = -19; x <= 12; x++) if (Math.hypot(x, y) > 6 && hash(x, y, 87) < .05) h(x, y, ['flowers_b', 'flowers_y', 'planter'][Math.floor(hash(x, y, 88) * 2.3)]);
+  for (let k = 3; k < 20; k++) { const x = m.pier.x - 2, y = m.pier.y - k, i = m.i(x, y); if (k > 5 && m.g[i] !== G.WATER && !m.rf[i] && !m.fl[i]) { m.obj.set(i, { t: 'light', fix: 1 }); break; } }
+}
 function makeCave(floor, day) {
   const W = 44, m = new GMap('cave', W, W), r = rngOf(day * 131 + floor * 7919 + 5); m.floorNo = floor; let a = new Uint8Array(W * W); const at = (x, y) => (x < 2 || y < 2 || x > W - 3 || y > W - 3 ? 1 : a[y * W + x]);
   for (let i = 0; i < a.length; i++) a[i] = r() < .43 ? 1 : 0; for (let k = 0; k < 5; k++) { const b = new Uint8Array(W * W); for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { let n = 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) n += at(x + i, y + j); b[y * W + x] = n > 4 ? 1 : 0; } a = b; }
@@ -146,7 +162,7 @@ function makeCave(floor, day) {
   const open = i => [1, W, W + 1, 2, 2 * W, W + 2, 2 * W + 1].every(d => m.g[i + d] === G.CAVE), seen1 = best.filter(open), s = (seen1.length ? seen1 : best)[Math.floor(r() * (seen1.length || best.length))], dist = new Map([[s, 0]]), q = [s]; for (let n = 0; n < q.length; n++) for (const d of [1, -1, W, -W]) { const j = q[n] + d; if (m.g[j] === G.CAVE && !dist.has(j)) { dist.set(j, dist.get(q[n]) + 1); q.push(j); } }
   const tail = q.slice(Math.floor(q.length * .75)), good = tail.filter(open), far = (good.length ? good : tail)[Math.floor(r() * (good.length || tail.length))]; m.obj.set(s, { t: 'up' }); if (floor < 20) m.obj.set(far, { t: 'ladder' }); m.spawn = [s % W + .5, (s / W | 0) + .5];
   if (r() < .45) { const c = q[Math.floor(q.length * .5)], cx = c % W, cy = c / W | 0; for (let y = -3; y < 4; y++) for (let x = -3; x < 4; x++) { const i = m.i(cx + x, cy + y); if (Math.hypot(x, y) < 1.4 + r() * 1.2 && m.g[i] === G.CAVE && !m.obj.has(i) && dist.get(i) > 3) m.g[i] = G.WATER; } }
-  const ores = [['copper', 10 - floor * .3], ['coal', 6], ['iron', floor < 4 ? 0 : 7], ['gold', floor < 9 ? 0 : floor * .45], ['amethyst', floor < 3 ? 0 : 1.2], ['topaz', floor < 6 ? 0 : 1.1], ['emerald', floor < 9 ? 0 : 1], ['ruby', floor < 12 ? 0 : 1], ['starstone', floor < 15 ? 0 : .6]], tot = ores.reduce((n, o) => n + o[1], 0);
+  const ores = [['copper', 10 - floor * .3], ['coal', 6], ['iron', floor < 4 ? 0 : 7], ['gold', floor < 9 ? 0 : floor * .45], ['amethyst', floor < 3 ? 0 : 1.2], ['topaz', floor < 6 ? 0 : 1.1], ['emerald', floor < 9 ? 0 : 1], ['ruby', floor < 12 ? 0 : 1], ['starstone', floor < 15 ? 0 : .6], ['silver', floor < 5 ? 0 : 5], ['quartz', 2], ['obsidian', floor < 8 ? 0 : 1.4], ['jade', floor < 7 ? 0 : .9], ['sapphire', floor < 11 ? 0 : 1], ['opal', floor < 13 ? 0 : .8], ['diamond', floor < 16 ? 0 : .55]], tot = ores.reduce((n, o) => n + o[1], 0);
   for (const i of q) { if (m.obj.has(i) || m.g[i] !== G.CAVE || dist.get(i) < 2 || !open(i)) continue; const p = r(); if (p < .11) { let k = r() * tot, n = 0; while (n < ores.length - 1 && (k -= ores[n][1]) > 0) n++; m.obj.set(i, { t: 'ore', id: ores[n][0] }); } else if (p < .185) m.obj.set(i, { t: 'rock', v: Math.floor(r() * 3) }); else if (p < .207) m.obj.set(i, { t: 'forage', id: 'glowmush' }); else if (p < .22) m.obj.set(i, { t: 'dig' }); else if (p < .235) m.obj.set(i, { t: 'cryst', v: Math.floor(r() * 3) }); }
   // 사다리로 가는 길은 늘 열려 있게
   let c = far; while (c !== s) { const o = m.obj.get(c); if (o && ['rock', 'ore', 'cryst'].includes(o.t)) m.obj.delete(c); if (m.g[c] === G.WATER) m.g[c] = G.CAVE; c = [1, -1, W, -W].map(d => c + d).find(j => dist.get(j) === dist.get(c) - 1); } return m;

@@ -7,7 +7,7 @@ Object.assign(ITEMS.coal, { buy: 22 }); Object.assign(ITEMS.copper, { buy: 34 })
 function upgradeSave(s) {
   for (const k in SKILLS) s.skills[k] ??= { lv: 0, xp: 0 }; for (const n of NPCS) s.npc[n.id] ??= { h: 0, gift: -1, talk: -1 };
   if (!s.stage) { s.cut = {}; s.picked = []; if (s.map === 'main') { s.x = null; } s.stage = 2; } // 대륙 크기가 달라져 칸 번호를 새로 센다
-  s.tools ??= TOOL0(); s.animals ??= []; s.workers ??= []; s.museum ??= {}; s.mined ??= {}; s.best ??= 0; s.floor ??= 1; s.harb ??= 0; s.stat.made ??= 0; return s;
+  s.tools ??= TOOL0(); s.animals ??= []; s.workers ??= []; s.museum ??= {}; s.mined ??= {}; s.best ??= 0; s.floor ??= 1; s.harb ??= 0; s.stat.made ??= 0; s.buff ??= null; s.lock ??= {}; s.maps ??= []; return s;
 }
 
 // ── 상자, 기계, 벨트 사이로 물건 옮기기 ──
@@ -36,7 +36,7 @@ function stepMach(o, x, y, dt) {
     if (!armed) for (let d = 0; d < 4 && !done; d++) { const q = nb(x, y, d); if (q?.t === 'b' && (q.id === 'chest' || q.id === 'shipbox') && accept(q, o.out)) done = true; } if (done && --o.outN <= 0) { delete o.out; delete o.outN; }
   }
   const r0 = o.k && m.rec(o.k); if (!r0 || o.n < r0.need || (m.coal && !o.coal)) for (let d = 0; d < 4; d++) { const q = nb(x, y, d); if (q?.t !== 'b' || q.id !== 'chest' || !q.inv) continue; if (m.coal && !o.coal && q.inv.coal) { subInv(q, 'coal'); o.coal = 1; } for (const k in q.inv) { const r = parse(k)[0] !== 'coal' && m.rec(k); if (!r || (!o.k && Object.entries(q.inv).reduce((n, [j, v]) => n + (parse(j)[0] === parse(k)[0] ? v : 0), 0) < r.need) || (o.k && o.n >= r.need)) continue; if (machAcc(o, k)) { subInv(q, k); break; } } }
-  if (!o.left && !o.out && o.k) { const r = m.rec(o.k); if (o.n >= r.need && (!m.coal || o.coal)) { if (m.coal) o.coal--; o.n -= r.need; o.mk = MADE[r.out.split(':')[0]] || o.id === 'mayo' || o.id === 'cheese' ? qk(r.out, parse(o.k)[1]) : r.out; o.mkN = r.n || 1; o.left = m.time; o.src = o.k; o.srcN = r.need; if (!o.n) { delete o.k; delete o.n; } } }
+  if (!o.left && !o.out && o.k) { const r = m.rec(o.k); if (o.n >= r.need && (!m.coal || o.coal)) { if (m.coal) o.coal--; o.n -= r.need; o.mk = m.up ? qk(r.out, parse(o.k)[1] + 1) : MADE[r.out.split(':')[0]] || o.id === 'mayo' || o.id === 'cheese' ? qk(r.out, parse(o.k)[1]) : r.out; o.mkN = r.n || 1; o.left = m.time; o.src = o.k; o.srcN = r.need; if (!o.n) { delete o.k; delete o.n; } } }
 }
 function stepBelt(o, x, y, dt) {
   if (!o.k) return; o.p = Math.min(1, o.p + dt / STEP); if (o.p < 1) return; const r = o.r || 0, ds = o.id === 'sorter' && o.f && parse(o.k)[0] !== o.f ? (o.alt = !o.alt) ? [(r + 1) % 4, (r + 3) % 4] : [(r + 3) % 4, (r + 1) % 4] : [r];
@@ -47,7 +47,7 @@ function stepArm(o, x, y, dt) {
   const X = x - DIR[r][0], Y = y - DIR[r][1], s = M.isle.at(X, Y), ok = k => k && (!o.f || parse(k)[0] === o.f) && accept(to, k, 1, r); o.w = .5; if (!s) return;
   if (s.t === 'drop' && ok(s.k)) { o.k = s.k; M.isle.del(X, Y); } else if (s.t === 'crop' && s.d >= ITEMS[s.id].d && ok(s.id)) { o.k = reap(s, X, Y); } else if (s.t === 'b') { if (s.inv && s.id === 'chest') { const k = Object.keys(s.inv).find(ok); if (k) { subInv(s, k); o.k = k; } } else if (s.out && ok(s.out)) { o.k = s.out; if (--s.outN <= 0) { delete s.out; delete s.outN; } } else if ((s.id === 'belt' || s.id === 'sorter') && s.k && s.p > .4 && ok(s.k)) { o.k = s.k; delete s.k; } }
 }
-function reap(o, x, y) { const c = ITEMS[o.id], k = qk(c.id, Math.random() < .15 ? 1 : 0); S.book[c.id] = (S.book[c.id] || 0) + 1; if (c.re) o.d = c.d - c.re; else M.isle.del(x, y); return k; }
+function reap(o, x, y) { const c = ITEMS[o.id], k = qk(c.id, o.f ? rollQ('farm', .5) : Math.random() < .15 ? 1 : 0); delete o.f; S.book[c.id] = (S.book[c.id] || 0) + 1; if (c.re) o.d = c.d - c.re; else M.isle.del(x, y); return k; }
 
 function autoTick(min) { if (!M.isle || !S.workers) return; const fast = min > 5; while (min > 1e-6) { const d = Math.min(min, STEP); min -= d; for (const { o, x, y } of autoList()) if (MACH[o.id]) stepMach(o, x, y, d); else if (o.id === 'arm') stepArm(o, x, y, d); else stepBelt(o, x, y, d); for (const w of S.workers) stepWorker(w, d); if (!fast) for (const a of S.animals) stepAnimal(a, d); } }
 
@@ -112,9 +112,9 @@ function autoDay() {
 function rollWeather() { const r = Math.random(), T = [[.22, .3, .42, .42], [.24, .24, .34, .42], [.14, .32, .46, .46], [.34, .42, .5, .5]][season()]; return S.day === 0 ? 'sun' : r < T[0] ? (season() === 3 ? 'snow' : 'rain') : r < T[1] ? 'wind' : r < T[2] ? 'fog' : r < T[3] ? 'storm' : 'sun'; }
 
 // ── 땅 파보기와 유물 ──
-const RELIC = { cave: ['ammonite', 'bone', 'claw', 'mask', 'gear'], beach: ['oldcoin', 'potshard', 'bell', 'ammonite', 'bone'] };
-function digUp(x, y) {
-  if (!spend(2, 'gather')) return; const m = cur(), cave = S.map === 'cave'; swing('shovel'); sfx('dig'); m.del(x, y); markGone(x, y); const r = Math.random(); if (r < .55) { const L = RELIC[cave ? 'cave' : 'beach'], w = L.map(k => 1 / ITEMS[k].p), id = L[weigh(w)]; give(id); xp('mine', 12); } else if (r < .8) give(cave ? 'coal' : 'shell', 1 + Math.floor(Math.random() * 3)); else { const c = 20 + Math.floor(Math.random() * 60); coin(c); floatAt(`묻힌 동전 +${c}`); }
+const RELIC = { cave: ['ammonite', 'bone', 'claw', 'mask', 'gear', 'footprint', 'amber', 'mirror'], beach: ['oldcoin', 'potshard', 'bell', 'ammonite', 'bone', 'rooftile', 'clayman'] };
+function digUp(x, y, o) {
+  if (!spend(2, 'gather')) return; const m = cur(), cave = S.map === 'cave'; swing('shovel'); sfx('dig'); m.del(x, y); if (o?.x) { treasure(m.i(x, y)); return save(); } markGone(x, y); const r = Math.random(); if (r > .96) give('tmap'); else if (r < .55) { const L = RELIC[cave ? 'cave' : 'beach'], w = L.map(k => 1 / ITEMS[k].p), id = L[weigh(w)]; give(id); xp('mine', 12); } else if (r < .8) give(cave ? 'coal' : 'shell', 1 + Math.floor(Math.random() * 3)); else { const c = 20 + Math.floor(Math.random() * 60); coin(c); floatAt(`묻힌 동전 +${c}`); }
 }
 const weigh = w => { let q = Math.random() * w.reduce((a, b) => a + b, 0), k = 0; while (k < w.length - 1 && (q -= w[k]) > 0) k++; return k; };
 function markGone(x, y) { const i = cur().i(x, y); if (S.map === 'main') S.picked.push(i); if (S.map === 'cave') (S.mined[S.floor] ??= []).push(i); }
@@ -125,8 +125,8 @@ function loadCave(f) { S.floor = f; S.best = Math.max(S.best, f); M.cave = makeC
 function enterCave(f) { hooks.fade(() => { loadCave(f); S.map = 'cave'; S.riding = false; mode = 'hand'; [P.x, P.y] = M.cave.spawn; P.path = null; bugs = []; fishing = null; hooks.hud(); toast(`동굴 지하 ${f}층`); }); }
 function leaveCave() { hooks.fade(() => { S.map = 'main'; P.x = CAVE.x + .5; P.y = CAVE.y + 1.6; P.dx = 0; P.dy = 1; P.path = null; fishing = null; save(); hooks.hud(); }); }
 function mineOre(o, x, y) {
-  if (!spend(2 - S.tools.pick * .3, 'mine')) return; const cr = o.t === 'cryst', it = cr ? null : ITEMS[o.id], gem = it?.look === 'gem'; swing('pick'); sfx('mine'); o.hp = (o.hp ?? (cr ? 3 : { copper: 3, coal: 3, iron: 4, gold: 5 }[o.id] || 4)) - TDMG[S.tools.pick]; o.shake = 1; if (o.hp > 0) return; cur().del(x, y); markGone(x, y);
-  if (cr) { if (Math.random() < .3) give('amethyst'); give('stone', 2); xp('mine', 6); return; } give(o.id, gem ? 1 : 1 + Math.floor(Math.random() * 2.2) + (lv('mine') >= 5 ? 1 : 0)); xp('mine', 6 + it.p / 7);
+  if (!spend(2 - S.tools.pick * .3, 'mine')) return; const cr = o.t === 'cryst', it = cr ? null : ITEMS[o.id], gem = it?.look === 'gem'; swing('pick'); sfx('mine'); o.hp = (o.hp ?? (cr ? 3 : { copper: 3, coal: 3, iron: 4, silver: 4, gold: 5, quartz: 3, obsidian: 5, jade: 5, sapphire: 5, opal: 6, diamond: 8 }[o.id] || 4)) - TDMG[S.tools.pick]; o.shake = 1; if (o.hp > 0) return; cur().del(x, y); markGone(x, y);
+  if (cr) { if (Math.random() < .45) give(Math.random() < .6 ? 'quartz' : 'amethyst'); give('stone', 2); xp('mine', 6); return; } give(o.id, (buff('salty') ? 1 : 0) + (gem ? 1 : 1 + Math.floor(Math.random() * 2.2) + (lv('mine') >= 5 ? 1 : 0))); xp('mine', 6 + it.p / 7);
 }
 const TDMG = [1, 1.5, 2.5, 5];
 function upgradeTool(t) { const L = S.tools[t] + 1, c = TCOST[L]; if (!c || !pay(c)) return false; S.tools[t] = L; sfx('level'); toast(`${TLV[L]} ${josa(TOOLS[t][0], '이', '가')} 됐어요!`); return true; }
@@ -134,7 +134,7 @@ function upgradeTool(t) { const L = S.tools[t] + 1, c = TCOST[L]; if (!c || !pay
 // ── 공예와 박물관 ──
 const craftNeed = c => [...Object.entries(c.need), ...(c.any ? [['꽃', c.anyN]] : [])], flowerN = () => FLOWERS.reduce((n, f) => n + haveAny(f), 0);
 const canCraft = c => Object.entries(c.need).every(([k, n]) => haveAny(k) >= n) && (!c.any || flowerN() >= c.anyN);
-function craft(c) { if (!canCraft(c) || !spend(3, 'craft')) return false; for (const k in c.need) takeAny(k, c.need[k]); let n = c.any ? c.anyN : 0; for (const f of FLOWERS) { const q = Math.min(n, haveAny(f)); if (q) takeAny(f, q); n -= q; } const k = qk(c.id, rollQ('craft')); give(k); S.stat.made++; xp('craft', 10 + ITEMS[c.id].p / 9); sfx('build'); return k; }
+function craft(c) { if (!canCraft(c) || !spend(3, 'craft')) return false; for (const k in c.need) takeAny(k, c.need[k]); let n = c.any ? c.anyN : 0; for (const f of FLOWERS) { const q = Math.min(n, haveAny(f)); if (q) takeAny(f, q); n -= q; } const k = c.raw ? c.id : qk(c.id, rollQ('craft')); give(k, c.n || 1); S.stat.made++; xp('craft', 10 + ITEMS[c.id].p / 9); sfx('build'); return k; }
 const MUSC = ['relic', 'ore', 'fish', 'bug'], musAll = () => Object.values(ITEMS).filter(i => MUSC.includes(i.cat) && !i.made), musN = () => Object.keys(S.museum || {}).length;
 const MUSGIFT = [[3, '구리괴 3개', () => give('copperbar', 3)], [8, '"공룡 뼈대" 만드는 법', () => 0], [15, '금괴 2개', () => give('goldbar', 2)], [25, '별수정', () => give('starstone')], [40, '3,000코인', () => coin(3000)]];
 function donate(k) { const id = parse(k)[0]; if (S.museum[id] || !take(k)) return ''; S.museum[id] = 1; coin(Math.round(20 + ITEMS[id].p * .6)); const g = MUSGIFT.find(g => g[0] === musN()); if (g) { g[2](); sfx('level'); return `벌써 ${g[0]}점이나 모였어요! 감사의 선물이에요: ${g[1]}`; } return pick(['귀한 걸 맡겨 주셨네요. 잘 보이는 곳에 둘게요.', '와, 이건 처음 봐요! 정성껏 돌볼게요.', '박물관이 또 조금 풍성해졌어요.']); }

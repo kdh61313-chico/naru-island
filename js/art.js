@@ -74,7 +74,7 @@ function cliff(px, right, s, sand) { // 높이 차이만큼 보이는 흙 옆면
     for (let x = 0; x < 16; x++) { const y0 = right ? Math.floor((15 - x) / 2) : Math.floor(x / 2); for (let y = 0; y < px; y++) { const r = hash(x >> 1, (y + x % 3) >> 1, px + right); let c = sand ? (right ? '#cfa96f' : '#e3c287') : right ? '#8c5a45' : '#a9704f'; if (r > .86) c = dark(c, .14); if (r < .1) c = lite(c, .18); if (y < 2 + (hash(x, 3) > .5) && !sand) c = right ? GRASS[s][2] : GRASS[s][0]; g.p(x, y0 + y + 1, c); } }
   });
 }
-const FCOL = { wood: ['#c78c58', '#a86f43'], plank: ['#efe2cc', '#cbb799'], check: ['#f5f1ea', '#e39a8c'], tatami: ['#cfd48c', '#a9b06a'], carpet: ['#c8405a', '#f2c14e'], cobble: ['#b9bcc6', '#8d91a2'], dirt: ['#cda173', '#b48960'], brickroad: ['#d98a6c', '#a85f50'], bridge: ['#b87d4c', '#7f5236'] };
+const FCOL = { wood: ['#c78c58', '#a86f43'], plank: ['#efe2cc', '#cbb799'], check: ['#f5f1ea', '#e39a8c'], tatami: ['#cfd48c', '#a9b06a'], carpet: ['#c8405a', '#f2c14e'], cobble: ['#b9bcc6', '#8d91a2'], dirt: ['#cda173', '#b48960'], brickroad: ['#d98a6c', '#a85f50'], bridge: ['#b87d4c', '#7f5236'], marble: ['#f0f0f8', '#c4c8dc'], mosaic: ['#4cb8d0', '#f4e8d0'], slate: ['#8c98ac', '#5c687c'], autumn: ['#cda173', '#d8682c'] };
 function floorTile(i) {
   const n = FLOORS[i][0], [a, b] = FCOL[n];
   return tileSprite('f' + n, (u, w, x, y) => {
@@ -84,6 +84,10 @@ function floorTile(i) {
     if (n === 'tatami') return u < .05 || w < .05 ? '#5f7f5a' : (x + y) % 3 ? a : b;
     if (n === 'carpet') return Math.min(u, w, 1 - u, 1 - w) < .1 ? b : r > .93 ? dark(a, .15) : a;
     if (n === 'cobble') { const gu = (u * 3 + (Math.floor(w * 3) % 2) * .5) % 1, gw = (w * 3) % 1; return gu < .16 || gw < .16 ? b : hash(Math.floor(u * 3 + (Math.floor(w * 3) % 2) * .5), Math.floor(w * 3), 2) > .6 ? lite(a, .25) : a; }
+    if (n === 'marble') { const v = Math.sin(u * 9 + Math.sin(w * 7) * 2); return Math.min(u, w, 1 - u, 1 - w) < .05 ? b : v > .93 ? mix(a, b, .7) : (Math.floor(u * 2) + Math.floor(w * 2)) % 2 ? dark(a, .05) : a; }
+    if (n === 'mosaic') { const p = Math.floor(u * 8), q = Math.floor(w * 8), d = Math.max(Math.abs(p - 3.5), Math.abs(q - 3.5)); return (u * 8) % 1 < .16 || (w * 8) % 1 < .16 ? '#d8c8a8' : d > 3 ? '#e0705c' : d > 2 ? b : d > 1 ? a : '#f0c048'; }
+    if (n === 'slate') { const gu = u * 2 + (Math.floor(w * 3) % 2) * .5, gw = w * 3; return gu % 1 < .07 || gw % 1 < .13 ? b : hash(Math.floor(gu), Math.floor(gw), 7) > .5 ? lite(a, .16) : a; }
+    if (n === 'autumn') { const q = hash(x >> 1, y >> 1, 12); return q > .82 ? b : q > .7 ? '#f0b040' : q > .62 ? '#b84c2c' : a; }
     if (n === 'dirt') return r > .92 ? b : hash(x >> 1, y >> 1, 8) > .9 ? lite(a, .2) : a;
     const gu = (u * 4 + (Math.floor(w * 4) % 2) * .5) % 1, gw = (w * 4) % 1; return gu < .1 || gw < .2 ? b : a;
   });
@@ -115,8 +119,10 @@ const isoSpr = (key, w, h, ax, ay, rot, fn, post) => spr(key + '|' + rot, w, h, 
 const WALL_H = 26;
 function wallSprite(id, mode) { // mode: full, low(안이 보이게 낮춤), open(열린 문)
   const b = BUILD[id], [, col, trim] = WALLS[b.wall], h = mode === 'low' ? 5 : WALL_H;
-  return spr(`${id}|${mode}`, 34, 16 + WALL_H + 4, 17, WALL_H + 10, g => {
-    const iso = new Iso(g, 17, WALL_H + 10), base = {
+  const pad = b.fb || b.aw ? 6 : 0;
+  return spr(`${id}|${mode}`, 34 + pad * 2, 20 + WALL_H + pad, 17 + pad, WALL_H + 10, g => {
+    const iso = new Iso(g, 17 + pad, WALL_H + 10), base = {
+      ...WALLTEX,
       wood: (s, k, y0, x, y, c) => ((y - Math.floor(y0)) % 5 === 4 ? dark(c, .22) : hash(x, y) > .97 ? dark(c, .1) : c),
       blue: (s, k, y0, x, y, c) => (x % 4 === 0 ? dark(c, .1) : c),
       plaster: (s, k, y0, x, y, c) => (hash(x >> 1, y >> 1) > .95 ? dark(c, .07) : c),
@@ -128,14 +134,14 @@ function wallSprite(id, mode) { // mode: full, low(안이 보이게 낮춤), ope
       if (h > 6) {
         if (b.win && t > 7 && t < 18 && k > .2 && k < .8) { if (t < 8.5 || t > 16.5 || k < .28 || k > .72 || Math.abs(k - .5) < .035 || Math.abs(t - 12.5) < .5) return s ? dark('#fff3dc', .18) : '#fff3dc'; return (x + y) % 9 < 2 ? '#d8f4ff' : s ? '#5b8fb4' : '#79b4d6'; }
         if (b.door && t > 5 && k > .16 && k < .84) { if (mode === 'open') return k < .24 || k > .76 || t < 7 ? dark(trim, .3) : null; if (k < .24 || k > .76 || t < 7) return dark(trim, .3); if (k > .64 && k < .71 && t > 15 && t < 17) return '#ffd45e'; return x % 4 === 0 ? dark(trim, .2) : s ? trim : lite(trim, .12); }
-        if (t < 2 || t > h - 3) return tr;
-        if (b.wall === 'plaster' && (k < .07 || k > .93)) return tr;
+        const pl = plinth(b, t, x, y, s); if (pl) return pl; if (t < 2 || t > h - 3 && !WALLTEX[b.wall]) return tr;
+        if (b.wall === 'plaster' && (k < .07 || k > .93 || !b.win && !b.door && (Math.abs(t - 11) < 1 || t < 11 && Math.abs(k - t / 11) < .06))) return tr;
       }
       return base(s, k, y0, x, y, c);
     };
     if (mode === 'open') { // 문이 열리면 통로 뒤가 보인다
       iso.box(0, 0, 1, 1, 0, h, col, dark(col, .1), tex).draw();
-    } else iso.box(0, 0, 1, 1, 0, h, col, h > 6 ? dark(col, .1) : lite(trim, .2), tex).draw();
+    } else { iso.box(0, 0, 1, 1, 0, h, col, h > 6 ? dark(col, .1) : lite(trim, .2), tex); if (pad && h > 6) wallExtra(b, iso); iso.draw(); }
     g.out(dark(trim, .55));
   });
 }
@@ -152,10 +158,12 @@ function roofTile(style, n, e, s, w, edge) { // 네 꼭짓점 높이로 기울�
       for (let y = 0; y < 70; y++) for (let x = 0; x < 34; x++) {
         const px = x + .5, py = y + .5, l1 = ((b[1] - c[1]) * (px - c[0]) + (c[0] - b[0]) * (py - c[1])) / D, l2 = ((c[1] - a[1]) * (px - c[0]) + (a[0] - c[0]) * (py - c[1])) / D, l3 = 1 - l1 - l2;
         if (l1 < -.02 || l2 < -.02 || l3 < -.02) continue; const z = (l1 * a[2] + l2 * b[2] + l3 * c[2]) * RS, row = Math.floor(z / 3);
-        g.p(x, y, style === 4 ? (hash(x, y >> 2) > .75 ? dark(base, .14) : base) : z % 3 < .8 && (n + e + s + w) % 4 ? dark(base, .2) : (x + row * 3) % 6 === 0 ? dark(base, .1) : base);
+        const fx = ((x + row * 3) % 6 + 6) % 6, f = z / 3 - row, sh = hash(Math.floor((x + row * 3) / 6), row, style), flatR = !((n + e + s + w) % 4) && n === s;
+        g.p(x, y, style === GLASSROOF ? ((x + y * 2) % 16 < 1 || (x - y * 2 + 320) % 16 < 1 ? '#d4e8ec' : (x + y) % 17 < 2 ? '#a8dcec' : base) : style === 4 ? (hash(x, y >> 2) > .75 ? dark(base, .14) : f < .2 && !flatR ? dark(base, .16) : hash(x >> 1, y >> 1, 3) > .9 ? lite(base, .25) : base) : flatR ? (y % 4 === 0 || fx === 0 ? dark(base, .12) : base) : f < .16 ? dark(base, .34) : f < .3 && (fx < 1 || fx > 4) ? dark(base, .28) : fx === 0 ? dark(base, .16) : f > .8 ? lite(base, .2) : sh > .8 ? lite(base, .13) : sh < .16 ? dark(base, .1) : base);
       }
     };
     if (Math.abs(n - s) >= Math.abs(e - w)) { tri(P.n, P.e, P.s); tri(P.n, P.s, P.w); } else { tri(P.n, P.e, P.w); tri(P.e, P.s, P.w); }
+    const top = Math.max(n, e, s, w); if (style !== GLASSROOF) for (const [a, b] of [[P.w, P.n], [P.n, P.e], [P.w, P.e], [P.n, P.s]]) if (top && a[2] === top && b[2] === top && [P.n, P.e, P.s, P.w].filter(p => p[2] === top).length === 2) g.l(a[0], a[1] - 1, b[0], b[1] - 1, lite(col, .5)).l(a[0], a[1], b[0], b[1], lite(col, .3)).l(a[0], a[1] + 1, b[0], b[1] + 1, dark(col, .3));
     const lip = (a, b, c) => { g.poly([[a[0], a[1]], [b[0], b[1]], [b[0], b[1] + 4], [a[0], a[1] + 4]], c); };
     if (edge & 1) lip(P.w, P.s, lite(col, .35)); if (edge & 2) lip(P.s, P.e, dark(col, .38));
     const ink = dark(col, .6); if (edge & 1) g.l(P.w[0], P.w[1] + 4, P.s[0], P.s[1] + 4, ink); if (edge & 2) g.l(P.s[0], P.s[1] + 4, P.e[0] - 1, P.e[1] + 4, ink);
@@ -194,6 +202,7 @@ const FURN = {
 };
 const drawFlowers = (g, c, cx, cy) => { for (let k = 0; k < 9; k++) { const x = cx - 10 + Math.floor(hash(k, 1) * 20), y = cy - 4 + Math.floor(hash(k, 2) * 8) - 3; if (Math.abs(x - cx) / 14 + Math.abs(y + 3 - cy) / 7 > 1) continue; g.r(x, y + 1, 1, 4, '#3f8f4a'); g.p(x - 1, y, c).p(x + 1, y, c).p(x, y - 1, c).p(x, y + 1, dark(c, .15)).p(x, y, '#ffe98a'); } };
 function furnSprite(id, rot = 0) {
+  if (id.startsWith('ft_')) return fruitTree(id.slice(3), 2, 3, ITEMS[id.slice(3)].s);
   if (id.startsWith('flowers')) return spr(id, 32, 20, 16, 12, g => drawFlowers(g, { r: '#f0525f', y: '#ffc93a', b: '#6f8ff0' }[id.at(-1)], 16, 12));
   if (id === 'tent') return spr('tent', 50, 44, 25, 32, g => { // 앞이 열린 천막
     g.poly([[25, 4], [47, 27], [27, 38], [16, 14]], dark('#ef8a4a', .2)); g.poly([[25, 4], [27, 38], [3, 27]], '#ef8a4a'); g.poly([[25, 4], [27, 38], [14, 32]], '#ffb06a'); g.poly([[23, 14], [22, 35], [12, 31]], '#4a2f3c'); g.poly([[23, 14], [19, 34], [16, 33]], '#ffcf9a'); g.l(25, 1, 25, 5, '#8f5a35'); g.r(26, 1, 5, 3, '#fff3dc'); g.out();
@@ -204,7 +213,7 @@ function furnSprite(id, rot = 0) {
     if (id === 'pot') { g.e(22, 36, 7, 6, '#4f9f56').e(20, 33, 4, 3, '#74c069').p(24, 34, '#ff8fbe').p(18, 37, '#ff8fbe').p(22, 31, '#ff8fbe'); }
     if (id === 'moonlamp') { g.e(22, 32, 7, 7, '#fff2a8').e(25, 30, 5, 5, '#ffe06a').e(20, 33, 3, 3, '#fffbe0'); }
     if (id === 'statue') { g.r(18, 25, 2, 2, INK).r(25, 25, 2, 2, INK); }
-    if (id === 'counter') { }
+    FPOST[id]?.(g);
   });
 }
 function fenceSprite(mask) { return spr('fence' + mask, 34, 32, 17, 22, g => { const i = new Iso(g, 17, 22); if (mask & 1) i.box(0, .45, .4, .55, 5, 7, '#e0ab74').box(0, .45, .4, .55, 9, 11, '#e0ab74'); if (mask & 2) i.box(.45, 0, .55, .4, 5, 7, '#e0ab74').box(.45, 0, .55, .4, 9, 11, '#e0ab74'); i.box(.4, .4, .6, .6, 0, 14, '#d9a06a'); if (mask & 4) i.box(.6, .45, 1, .55, 5, 7, '#e0ab74').box(.6, .45, 1, .55, 9, 11, '#e0ab74'); if (mask & 8) i.box(.45, .6, .55, 1, 5, 7, '#e0ab74').box(.45, .6, .55, 1, 9, 11, '#e0ab74'); i.draw(); g.out(); }); }
@@ -229,7 +238,6 @@ function treeSprite(kind, s, v) {
 }
 function giantTree(s) { return spr('giant' + s, 150, 170, 75, 158, g => { const c = LEAF.oak[s] || '#dfeaf6', b = '#7a4f3c', r = rngOf(5); g.poly([[58, 90], [92, 90], [96, 140], [112, 160], [38, 160], [54, 140]], b); g.poly([[80, 90], [92, 90], [96, 140], [112, 160], [84, 160]], dark(b, .24)); g.e(74, 128, 8, 11, '#3a2433').e(73, 130, 6, 9, '#241628'); const bl = [[75, 58, 58, 44], [32, 80, 28, 20], [118, 80, 28, 20], [75, 32, 40, 28], [75, 92, 46, 14]]; for (const [x, y, a, d] of bl) g.e(x, y, a, d, dark(c, .26)); for (const [x, y, a, d] of bl) g.e(x - 2, y - 5, a - 5, d - 5, c); for (const [x, y, a, d] of [[52, 34, 24, 15], [24, 72, 14, 8], [104, 66, 18, 9], [70, 60, 20, 10]]) g.e(x, y, a, d, lite(c, .2)); for (let k = 0; k < 420; k++) { const x = 6 + r() * 138, y = 6 + r() * 96; if (g.x.getImageData(x | 0, y | 0, 1, 1).data[3]) g.r(x | 0, y | 0, 2, 1, r() > .5 ? dark(c, .15) : lite(c, .32)); } g.out(dark(c, .62)); }); }
 function windmill(f) { return spr('mill' + f, 100, 130, 50, 118, g => { g.poly([[36, 56], [64, 56], [72, 112], [50, 122], [28, 112]], '#f3e6cf'); g.poly([[50, 56], [64, 56], [72, 112], [50, 122]], dark('#f3e6cf', .18)); g.poly([[50, 34], [68, 58], [50, 64], [32, 58]], '#e0604a'); g.poly([[50, 34], [68, 58], [50, 64]], dark('#e0604a', .22)); g.r(41, 100, 9, 18, '#8f5a35').r(38, 78, 7, 8, '#79b4d6').r(57, 86, 6, 8, '#5b8fb4'); g.out(); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + f * Math.PI / 16, cx = 45, cy = 56, X = Math.cos(a), Y = Math.sin(a), P = (d, w) => [cx + X * d - Y * w, cy + Y * d + X * w]; g.poly([P(8, 1), P(40, 1), P(40, 11), P(8, 9)], '#fff8ea'); g.l(cx, cy, cx + X * 42, cy + Y * 42, '#7a4c36', 2); for (let d = 14; d < 40; d += 8) g.l(...P(d, 1), ...P(d, 10), '#c9a27a'); } g.e(45.5, 56.5, 3, 3, '#7a4c36'); }); }
-function rockSprite(v, s) { return spr(`rock${v}${s === 3 ? 1 : 0}`, 30, 24, 15, 18, g => { const c = '#a4a8b6'; g.e(15, 14, 11 - v, 8, dark(c, .25)).e(13, 12, 9 - v, 6, c).e(11, 9, 5, 3, lite(c, .4)); g.l(17, 11, 20, 15, dark(c, .4)).l(9, 15, 12, 17, dark(c, .35)); if (s === 3) g.e(13, 7, 8 - v, 3, '#f7fbff'); g.out(); }); }
 function plantSprite(kind, s, v) {
   return spr(`p${kind}${s}${v}`, 32, 28, 16, 22, g => {
     if (kind === 'tuft') { const c = GRASS[s][2]; for (let k = 0; k < 6; k++) { const x = 9 + k * 2.4 + hash(k, v) * 2; g.l(x, 22, x + (k - 3) * .8, 16 - hash(k, v, 2) * 4, k % 2 ? dark(c, .16) : c); } return; }
@@ -247,6 +255,7 @@ function cropSprite(id, stage) { // stage 0 씨앗 ~ 3 수확
     if (stage === 1) { for (const x of [11, 16, 21]) { const y = 27 + (x === 16 ? 2 : 0); g.r(x, y - 3, 1, 4, D).p(x - 1, y - 4, L).p(x + 1, y - 4, L).p(x - 2, y - 5, L).p(x + 2, y - 5, L); } g.out('#2c5a38'); return; }
     const m = stage === 3;
     if (c.look === 'stalk') { for (const x of [11, 16, 21]) { const h = m ? 22 : 13; g.r(x, 29 - h, 1, h, D); for (let k = 3; k < h; k += 4) g.l(x, 29 - k, x + (k % 8 < 4 ? 3 : -3), 26 - k, L); if (m) g.e(x + 1, 29 - h * .55, 2, 4, c.c).p(x, 29 - h * .55 | 0, c.c2); } }
+    else if (CROPART[c.look]) CROPART[c.look](g, c, m);
     else if (c.look === 'vine') { g.e(16, 27, 11, 5, D).e(15, 26, 9, 3, L); if (m) { g.e(16, 22, 8, 7, c.c2).e(15, 21, 7, 6, c.c); for (let k = -1; k < 2; k++) g.r(15 + k * 4, 17, 1, 9, c.c2); g.r(15, 13, 2, 3, D); } }
     else if (c.look === 'leaf') { const k = m ? 1 : .65; g.e(16, 24, 11 * k, 7 * k, c.c2).e(15, 22, 9 * k, 6 * k, c.c).e(13, 20, 4 * k, 3 * k, lite(c.c, .3)); g.l(16, 27, 14, 19, lite(c.c, .4)); }
     else if (c.look === 'root') { for (const x of [11, 16, 21]) { const y = 27 + (x === 16 ? 2 : 0), h = m ? 9 : 6; g.l(x, y, x - 2, y - h, L).l(x, y, x + 2, y - h, L).l(x, y, x, y - h - 1, D); if (m) g.e(x + .5, y, 2.6, 2, c.c).p(x, y + 1, c.c2); } }
@@ -261,7 +270,9 @@ function iconSprite(id) {
   const it = ITEMS[id];
   return spr('i' + id, 18, 18, 9, 14, g => {
     const c = it.c, d = it.c2;
-    if (it.cat === 'seed') { const k = ITEMS[it.crop]; g.r(4, 3, 10, 12, '#f3e0c0').r(4, 3, 10, 3, '#d9a06a').r(12, 6, 2, 9, '#dcc49c').e(9, 10, 3, 3, k.c).p(8, 9, lite(k.c, .5)); }
+    if (ICON3[id]) ICON3[id](g, c, d);
+    else if (it.look === 'crab' || it.look === 'snail') ICON2[it.look](g, c, d);
+    else if (it.cat === 'seed') { const q = ITEMS[it.crop], a = mix(q.c, '#ffffff', .1), b = lum3(q.c) > 205 ? q.c2 : a; g.r(3, 2, 12, 15, '#fff4dc').r(13, 2, 2, 15, '#dcc49c').r(3, 1, 12, 4, b).r(3, 1, 12, 1, lite(b, .4)).r(13, 1, 2, 4, dark(b, .22)).r(4, 3, 1, 1, '#ffffff').r(6, 3, 1, 1, '#ffffff').r(8, 3, 1, 1, '#ffffff').r(10, 3, 1, 1, '#ffffff'); g.x.imageSmoothingEnabled = false; g.x.drawImage(iconSprite(it.crop).cv, 0, 0, 18, 18, 3, 5, 12, 12); }
     else if (it.cat === 'fish') {
       if (it.look === 'squid') g.poly([[9, 1], [14, 8], [4, 8]], c).r(6, 6, 6, 5, c).r(6, 11, 1, 5, d).r(8, 11, 1, 6, d).r(10, 11, 1, 5, d).r(7, 8, 1, 2, INK).r(10, 8, 1, 2, INK);
       else { const h = it.slim ? 2.6 : 4.4; g.poly([[4, 9], [1, 5], [1, 13]], d).e(9.5, 9, 6.5, h, c).e(9.5, 9 + h * .55, 5, h * .45, lite(c, .55)).l(6, 9 - h + .5, 12, 9 - h + .5, d).r(13, 8, 1, 1, INK).p(8, 9, d).p(10, 8, d).p(6, 8, d); }
@@ -276,7 +287,7 @@ function iconSprite(id) {
     else if (it.cat === 'spice') { if (id === 'lemon') g.e(9, 9, 6, 5, c).e(7, 7, 2, 1.5, d).p(15, 9, c); else if (id === 'butter') g.poly([[3, 8], [12, 6], [15, 9], [6, 12]], lite(c, .4)).poly([[3, 8], [6, 12], [6, 15], [3, 11]], c).poly([[6, 12], [15, 9], [15, 12], [6, 15]], dark(c, .15)); else g.r(5, 5, 8, 10, c).r(5, 2, 8, 3, d).r(5, 9, 8, 3, d).r(11, 5, 2, 4, dark(c, .1)); }
     else if (ICON2[it.look]) ICON2[it.look](g, c, d);
     else if (id === 'wood') g.r(2, 8, 13, 5, '#a86d43').r(2, 11, 13, 2, '#8a5535').e(14, 10.5, 2, 3, '#e3b77c').r(4, 4, 11, 4, '#c08050').e(14, 6, 2, 2, '#e3b77c');
-    else if (id === 'stone') g.e(9, 10, 6, 5, '#8d91a2').e(8, 9, 5, 4, '#b4b8c4').e(7, 7, 2, 1, '#e0e3ea');
+    else if (id === 'stone') chunk(g, 9, 14, 7, 9, '#9ea4b4', 3);
     else if (id === 'soil') g.e(9, 12, 7, 4, '#8f5a3c').e(9, 9, 5, 4, '#a86d48').p(7, 8, '#c98d62').p(10, 11, '#6b3f30').p(6, 12, '#6b3f30');
     else {
       const L = '#4fa34a';
@@ -304,6 +315,7 @@ function dishIcon(r) {
     if (k === 'jam') { g.r(4, 5, 10, 11, c).r(12, 5, 2, 11, dark(c, .2)).r(5, 6, 1, 8, lite(c, .5)).r(4, 2, 10, 3, a[0] || '#f3e6cf').r(6, 9, 6, 4, '#fff8ea').r(7, 10, 4, 1, dark(c, .2)); }
     else if (k === 'tea') { g.r(3, 7, 10, 7, '#fff8ea').e(8, 7, 5, 2, c).r(13, 8, 3, 4, '#fff8ea').r(13, 9, 1, 2, '#00000000').e(8, 15, 6, 1.5, '#d9cbb8').p(7, 3, '#ffffff').p(8, 2, '#ffffff').p(9, 4, '#ffffff'); }
     else if (k === 'pie') { g.e(9, 11, 8, 4, '#c98d55').e(9, 9, 7, 4, '#eec07a').e(9, 9, 5, 2.6, c).l(5, 8, 12, 11, '#eec07a').l(12, 7, 6, 11, '#eec07a'); }
+    else if (DISH3[k]) DISH3[k](g, c, a);
     else { g.e(9, 11, 8, 4.5, '#ffffff').e(9, 12, 6, 3.6, '#d3dcec').e(9, 9.5, 6.5, 3.2, k === 'soup' ? c : dark(c, .1)); if (k === 'soup') g.e(7, 9, 2, 1, lite(c, .4)); else g.e(7, 8, 2.6, 2, c).e(11, 8, 2.6, 2, lite(c, .2)).e(9, 10, 2.4, 1.6, c); if (k === 'salad') g.e(5, 9, 1.8, 1.5, '#7cc65a').e(13, 9, 1.8, 1.5, '#7cc65a'); if (k === 'grill') g.l(5, 7, 8, 10, '#6b3f30').l(9, 7, 12, 10, '#6b3f30'); }
     if (k !== 'jam') a.forEach((q, i) => g.r(8 + i * 3, 7 + i, 2, 1, q)); g.out();
   });

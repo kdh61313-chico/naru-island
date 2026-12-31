@@ -16,7 +16,7 @@ const okName = n => clean(n, 10) || '이웃';
 function okItem(g) {
   if (!g || typeof g.k !== 'string') return null; const m = /^([a-z_]+(?::[a-z]+)?)(?:\*([1-3]))?$/.exec(g.k); if (!m) return null; const id = m[1], [a, b] = id.split(':');
   if (id === 'dish') { const r = g.r; if (!r || !own(COOK, r.style) || !own(ITEMS, r.main)) return null; const adds = String(r.adds || '').split(',').filter(Boolean); if (adds.length > 2 || !adds.every(x => own(ITEMS, x))) return null; return { dish: { style: r.style, main: r.main, adds, name: clean(r.name, 16) || '이웃의 요리', val: Math.round(numIn(r.val, 1, 5000)), food: Math.round(numIn(r.food, 0, 100)) } }; }
-  if (b ? own(MADE, a) && own(ITEMS, b) && ['fruit', 'veg', 'mushroom'].includes(ITEMS[b].tag) : own(ITEMS, id)) return { key: g.k }; return null;
+  if (b ? own(MADE, a) && own(ITEMS, b) && madeOk(a, ITEMS[b]) : own(ITEMS, id)) return { key: g.k }; return null;
 }
 const itemView = g => { const o = okItem(g); if (!o) return null; if (o.key) return { n: nameOf(o.key), img: icon(o.key), p: price(o.key), key: o.key }; return { n: o.dish.name, img: `<img alt="" src="${iconUrl(dishIcon(o.dish))}">`, p: o.dish.val, dish: o.dish }; };
 function wrapItem(k) { if (!isDish(k)) return { k }; const r = info(k).r; return { k: 'dish', r: { name: clean(r.name, 16) || '요리', style: r.style, main: r.main, adds: r.adds.join(','), val: clamp(Math.round(r.val), 1, 5000), food: clamp(Math.round(r.food), 0, 100) } }; }
@@ -25,7 +25,7 @@ function takeIn(g, n) { // 받은 물건을 가방에
 }
 
 // ── 섬 내보내기와 들여오기 ──
-const VOBJ = { tree: o => ['oak', 'birch', 'blossom', 'pine', 'palm'].includes(o.k) && { k: o.k }, rock: () => ({}), wild: () => ({}), tuft: () => ({}), bush: () => ({}), reed: () => ({}), boat: () => ({}), dig: () => ({}), forage: o => own(ITEMS, o.id) && ITEMS[o.id].cat === 'forage' && { id: o.id }, crop: o => own(ITEMS, o.id) && ITEMS[o.id].cat === 'crop' && { id: o.id, d: Math.floor(numIn(o.d, 0, 20)), w: o.w ? 1 : 0 }, b: o => own(BUILD, o.id) && !BUILD[o.id].floor && !BUILD[o.id].roof && !BUILD[o.id].worker && { id: o.id, r: Math.floor(numIn(o.r, 0, 3)), ...(o.txt ? { txt: clean(o.txt, 20) } : {}), ...(o.hay ? { hay: 1 } : {}) } };
+const VOBJ = { tree: o => ['oak', 'birch', 'blossom', 'pine', 'palm'].includes(o.k) && { k: o.k }, rock: () => ({}), wild: () => ({}), tuft: () => ({}), bush: () => ({}), reed: () => ({}), boat: () => ({}), dig: () => ({}), forage: o => own(ITEMS, o.id) && ITEMS[o.id].cat === 'forage' && { id: o.id }, crop: o => own(ITEMS, o.id) && ITEMS[o.id].cat === 'crop' && { id: o.id, d: Math.floor(numIn(o.d, 0, 20)), w: o.w ? 1 : 0 }, b: o => own(BUILD, o.id) && !BUILD[o.id].floor && !BUILD[o.id].roof && !BUILD[o.id].worker && { id: o.id, r: Math.floor(numIn(o.r, 0, 3)), ...(o.txt ? { txt: clean(o.txt, 20) } : {}), ...(o.hay ? { hay: 1 } : {}), ...(BUILD[o.id].fruit ? { d: Math.floor(numIn(o.d, 0, 99)), n: Math.floor(numIn(o.n, 0, 3)) } : {}) } };
 const okObj = o => { if (!o || !own(VOBJ, o.t)) return null; const q = VOBJ[o.t](o); return q ? { t: o.t, v: Math.floor(numIn(o.v, 0, 2)), ...q } : null; };
 function packVisit() { const d = packMap(M.isle); d.obj = d.obj.map(([i, o]) => [i, okObj(o)]).filter(e => e[1]); const life = a => [a.kind, clean(a.name, 8), +a.x.toFixed(1), +a.y.toFixed(1)]; return JSON.stringify({ d, a: S.animals.map(life), w: tamed().map(life) }); }
 function openVisit(txt) {
