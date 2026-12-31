@@ -8,7 +8,7 @@ const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^
 const hash = (x, y = 0, z = 0) => { let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(z | 0, 2147483647 ^ 1274126177); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 
 class Px {
-  constructor(w, h) { this.w = w; this.h = h; this.cv = document.createElement('canvas'); this.cv.width = w; this.cv.height = h; this.x = this.cv.getContext('2d', { willReadFrequently: true }); }
+  constructor(w, h) { this.w = w; this.h = h; this.cv = document.createElement('canvas'); this.cv.width = w; this.cv.height = h; this.x = this.cv.getContext('2d', { willReadFrequently: true }); this.mk = null; }
   p(x, y, c) { this.x.fillStyle = c; this.x.fillRect(x | 0, y | 0, 1, 1); return this; }
   r(x, y, w, h, c) { this.x.fillStyle = c; this.x.fillRect(x, y, w, h); return this; }
   e(cx, cy, rx, ry, c) {
@@ -23,7 +23,7 @@ class Px {
       const xs = [], yc = y + .5;
       for (let i = 0; i < pts.length; i++) { const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length]; if ((ay <= yc) !== (by <= yc)) xs.push(ax + (yc - ay) / (by - ay) * (bx - ax)); }
       xs.sort((a, b) => a - b);
-      for (let i = 0; i + 1 < xs.length; i += 2) { const a = Math.round(xs[i]), b = Math.round(xs[i + 1]); if (typeof c === 'string') { this.x.fillStyle = c; this.x.fillRect(a, y, b - a, 1); } else for (let x = a; x < b; x++) { const k = c(x, y); if (k) this.p(x, y, k); } }
+      for (let i = 0; i + 1 < xs.length; i += 2) { const a = Math.round(xs[i]), b = Math.round(xs[i + 1]); if (this.mk) for (let x = Math.max(0, a); x < Math.min(b, this.w); x++) this.mk(x, y); if (typeof c === 'string') { this.x.fillStyle = c; this.x.fillRect(a, y, b - a, 1); } else for (let x = a; x < b; x++) { const k = c(x, y); if (k) this.p(x, y, k); } }
     }
     return this;
   }
@@ -35,7 +35,7 @@ class Px {
 }
 const _spr = new Map();
 /** 스프라이트 캐시. ax, ay: 타일 중심에 맞출 기준점 */
-function spr(key, w, h, ax, ay, fn) { let s = _spr.get(key); if (!s) { const g = new Px(w, h); fn(g); s = { cv: g.cv, ax, ay, w, h }; _spr.set(key, s); } return s; }
+function spr(key, w, h, ax, ay, fn) { let s = _spr.get(key); if (!s) { const g = new Px(w, h); fn(g); s = { cv: g.cv, ax, ay, w, h, key, face: g.face, zz: g.zz }; _spr.set(key, s); } return s; }
 
 // ───────── 땅 ─────────
 const GRASS = [['#93d168', '#a6de78', '#7cbd58'], ['#6fbf58', '#82cf66', '#5aa84c'], ['#d9b45c', '#e8c674', '#c39a4a'], ['#e6eef8', '#f7fbff', '#cfdcee']];
@@ -97,11 +97,15 @@ class Iso {
   box(u0, v0, u1, v1, z0, z1, c, top, tex) { this.q.push([...this.tf(u0, v0, u1, v1), z0, z1, c, top, tex]); return this; }
   draw() {
     this.q.sort((a, b) => { if (a[2] <= b[0] + .001 || a[3] <= b[1] + .001 || a[5] <= b[4]) return -1; if (b[2] <= a[0] + .001 || b[3] <= a[1] + .001 || b[5] <= a[4]) return 1; return 0; });
+    const g = this.g, W = g.w; g.face ??= new Uint8Array(W * g.h); g.zz ??= new Float32Array(W * g.h); // 빛 계산에 쓸 면과 높이
     for (const [a, b, c, d, z0, z1, col, top, tex] of this.q) {
+      const at = (f, z) => (x, y) => { const i = y * W + x; g.face[i] = f; g.zz[i] = z(x + .5, y + .5); }, k0 = this.ax, k1 = this.ay - 8;
       const P = (u, v, z) => this.pt(u, v, z), L = lite(col, .08), R = dark(col, .2), T = top || lite(col, .28);
+      g.mk = at(1, (x, y) => k1 + (d * 2 + (x - k0) / 16) * 8 - y);
       this.g.poly([P(a, d, z1), P(c, d, z1), P(c, d, z0), P(a, d, z0)], tex ? (x, y) => tex(0, (x - P(a, d, z1)[0]) / (P(c, d, 0)[0] - P(a, d, 0)[0]), P(a, d, z1)[1] + (x - P(a, d, z1)[0]) / 2, x, y, L) : L);
+      g.mk = at(2, (x, y) => k1 + (c * 2 - (x - k0) / 16) * 8 - y);
       this.g.poly([P(c, d, z1), P(c, b, z1), P(c, b, z0), P(c, d, z0)], tex ? (x, y) => tex(1, (x - P(c, d, z1)[0]) / (P(c, b, 0)[0] - P(c, d, 0)[0]), P(c, d, z1)[1] - (x - P(c, d, z1)[0]) / 2, x, y, R) : R);
-      this.g.poly([P(a, b, z1), P(c, b, z1), P(c, d, z1), P(a, d, z1)], T);
+      g.mk = at(3, () => z1); this.g.poly([P(a, b, z1), P(c, b, z1), P(c, d, z1), P(a, d, z1)], T); g.mk = null;
     }
     return this;
   }
@@ -346,3 +350,6 @@ function boatSprite() { return isoSpr('boat', 60, 50, 30, 34, 0, i => i.box(-.3,
 const shadow = (rx, ry) => spr(`sh${rx}|${ry}`, rx * 2 + 2, ry * 2 + 2, rx + 1, ry + 1, g => g.e(rx + 1, ry + 1, rx, ry, 'rgba(40,25,70,.26)'));
 const _url = new Map();
 function iconUrl(s) { let u = _url.get(s); if (!u) { u = s.cv.toDataURL(); _url.set(s, u); } return u; }
+
+// ───────── 불 켜진 간판 ─────────
+const lampSign = (c, r) => spr(`lsign${c}${r}`, 14, 16, 7, 15, g => { g.r(6, 0, 2, 3, '#4a3340').r(2, 3, 10, 10, '#4a3340').r(3, 4, 8, 8, '#ffe9a8').r(4, 13, 6, 1, '#4a3340'); const k = ['#e0604a', '#2f7fb8', '#3f8f4a', '#b0588f'][c]; if (r === 0) g.r(5, 6, 4, 4, k); else if (r === 1) g.e(7, 8, 2.6, 2.6, k); else g.poly([[7, 5], [10, 10], [4, 10]], k); g.out(); });

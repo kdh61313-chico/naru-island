@@ -9,7 +9,7 @@ else {
   app.whenReady().then(() => {
     Menu.setApplicationMenu(null);
     protocol.handle('app', r => { const f = path.normalize(path.join(WWW, decodeURIComponent(new URL(r.url).pathname))); return f.startsWith(WWW + path.sep) ? net.fetch(pathToFileURL(f).href) : new Response('', { status: 404 }); });
-    win = new BrowserWindow({ width: 1280, height: 800, minWidth: 480, minHeight: 480, backgroundColor: '#4bacd0', title: '나루섬', icon: path.join(WWW, 'icons/icon-512.png'), webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false } });
+    win = new BrowserWindow({ width: 1600, height: 900, minWidth: 480, minHeight: 480, backgroundColor: '#17506b', title: '나루섬', icon: path.join(WWW, 'icons/icon-512.png'), webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false } });
     const wc = win.webContents, out = u => { if (u.startsWith('https://')) shell.openExternal(u); };
     wc.setWindowOpenHandler(({ url }) => { out(url); return { action: 'deny' }; }); wc.on('will-navigate', (e, url) => { if (!url.startsWith('app://naru/')) { e.preventDefault(); out(url); } });
     wc.session.setPermissionRequestHandler((_, p, ok) => ok(p === 'clipboard-sanitized-write' || p === 'fullscreen'));
