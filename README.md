@@ -24,7 +24,7 @@
 
 - **윈도우:** `cd apps/windows && npm install && npm run build` (리눅스에서는 32비트를 포함한 Wine이 필요합니다)
 - **안드로이드:** `apps/android/build.sh` 위쪽의 설명대로 실행합니다. 새 버전은 **처음과 같은 서명 열쇠**로 만들어야 기존 앱 위에 설치됩니다. 열쇠 파일은 저장소에 올리지 마세요.
-- 새 버전을 낼 때는 `apps/windows/package.json`의 `version`과 `apps/android/AndroidManifest.xml`의 `versionCode`, `versionName`을 올립니다.
+- 새 버전을 낼 때는 `apps/windows/package.json`의 `version`과 `apps/android/AndroidManifest.xml`의 `versionCode`, `versionName`, `js/title.js`의 `VERSION`을 올립니다.
 - 결과는 `dist/`에 생깁니다.
 
 ## 지금 할 수 있는 것
@@ -60,6 +60,7 @@
 | `js/auto.js` | 기계, 벨트, 일꾼, 목장, 동굴, 박물관 규칙 |
 | `js/render.js`, `js/audio.js` | 화면과 소리 |
 | `js/gfx.js` | 빛 엔진 (WebGL2): 얼룩, 울퉁불퉁함, 반들거림, 틈새 어둠, 그림자, 투과광, 물 반사, 물결 빛, 테두리 빛, 안개, 불빛 번짐, 필름 톤 |
+| `js/title.js` | 첫 화면: 배로 섬에 닿는 장면, 글자 그림, 사람 꾸미기 장면 (`VERSION`도 여기) |
 | `js/life.js` | 흔들림, 알갱이, 하루의 빛, 화면 설정 |
 | `js/config.js`, `js/net.js` | 온라인 서버 주소와 이웃 기능 |
 | `js/ui.js`, `js/ui2.js`, `js/ui3.js`, `js/main.js` | 창, 입력, 게임 돌리기 |

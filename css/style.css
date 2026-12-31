@@ -93,30 +93,61 @@ input[type=range]{width:100%;accent-color:var(--coral);height:32px}
 label{display:block;margin:0 0 4px;color:var(--teal)}
 
 /* ───── 첫 화면 ───── */
-#title{position:fixed;inset:0;z-index:15;display:grid;align-content:center;justify-items:start;gap:6vh;padding:24px clamp(24px,8vw,140px);background:linear-gradient(90deg,#1d1430c4,#1d143066 38%,#1d143000 66%)}
-#title h1{margin:0;font-weight:400;font-size:clamp(76px,11.5vw,176px);line-height:1;display:flex;color:var(--paper)}
-#title h1 span{display:block;animation:drop .75s calc(.12s + var(--i)*.11s) cubic-bezier(.3,1.6,.5,1) both}#title h1 b{font-weight:400;display:block;animation:bob 3.4s calc(var(--i)*-.55s) ease-in-out infinite;text-shadow:0 .045em 0 var(--coral),0 .09em 0 #b8352b,0 .13em 0 var(--deep)}
-#title p{margin:26px 0 0;color:var(--paper);font-size:clamp(15px,1.5vw,22px);animation:fromLeft .6s .55s var(--ease) both}
-#title .btns{display:grid;gap:10px;width:min(320px,100%)}#title .btns button{min-height:60px;font-size:17px;animation:fromLeft .5s .65s var(--ease) backwards}#title .btns button+button{animation-delay:.75s}
+#title{position:fixed;inset:0;z-index:15;display:grid;grid-template-rows:1fr auto auto 1fr;justify-items:start;gap:clamp(20px,4.5vh,48px);padding:24px clamp(24px,6.5vw,120px);transition:opacity .3s,transform .4s var(--ease)}
+body:has(#shade.side:not([hidden])) #title{opacity:0;transform:translateX(-60px);pointer-events:none}
+#title .logo{grid-row:2}#title h1{margin:0;display:flex;font-size:0}#title h1 span+span{margin-left:calc(var(--px)*-5px)}
+#title h1 span{display:block;animation:land .8s calc(1.5s + var(--i)*.16s) cubic-bezier(.3,1.5,.5,1) both}
+#title h1 b{display:block;position:relative;animation:bob 4s calc(var(--i)*-.7s) ease-in-out infinite}#title h1 canvas{width:calc(var(--px)*66px);height:calc(var(--px)*82px);image-rendering:pixelated;filter:drop-shadow(0 calc(var(--px)*3px) 0 #1d143040)}
+#title h1 b::after{content:"";position:absolute;inset:0;-webkit-mask:var(--m) 0 0/100% 100%;mask:var(--m) 0 0/100% 100%;image-rendering:pixelated;background:linear-gradient(105deg,#fff0 45%,#fff9 48% 51%,#fff0 54%) 160% 0/300% 100% no-repeat;animation:glint 7s calc(3.4s + var(--i)*.14s) ease-in-out infinite}
+#title p{margin:clamp(6px,1.4vh,14px) 0 0 10px;color:#fff;font-size:clamp(16px,1.5vw,24px);text-shadow:0 2px 0 var(--deep),2px 0 0 var(--deep),-2px 0 0 var(--deep),0 -2px 0 var(--deep);animation:fromLeft .6s 2.3s var(--ease) both}
+#title .btns{grid-row:3;display:grid;gap:10px;width:min(350px,100%);margin-left:6px}#title .btns button{min-height:58px;font-size:17px;position:relative;animation:fromLeft .5s 2.5s var(--ease) backwards}#title .btns button+button{animation-delay:2.62s}#title .btns button+button+button{animation-delay:2.74s}
+#title .card{display:flex;gap:16px;align-items:center;text-align:left;padding:12px 20px 18px 16px}#title .card img{width:65px;height:85px;flex:none;transform-origin:bottom;animation:breathe 2.4s ease-in-out infinite}#title .card b{display:block;font-weight:400;font-size:20px;margin-bottom:2px}#title .card small{display:block;font-size:14px;line-height:1.45}
+#title .btns :focus-visible{outline-color:#fff}
+#title footer{grid-row:4;align-self:end;justify-self:stretch;display:flex;justify-content:space-between;gap:16px;color:#fff;font-size:14px;text-shadow:0 1px 0 var(--deep),1px 0 0 var(--deep),-1px 0 0 var(--deep);animation:dim .8s 3s both}#title footer kbd{text-shadow:none;margin-right:3px}
+#title.quick :is(h1 span,p,.btns button,footer){animation-delay:calc(.15s + var(--i,2)*.08s)!important}
+#fade.now{transition:none}
+
+/* ───── 사람 꾸미기: 장면 옆에 붙는 창 ───── */
+#shade.side{background:none;animation:none;place-items:center end;padding-right:clamp(12px,4vw,72px)}#ghost.side{place-items:center end;padding-right:clamp(12px,4vw,72px)}
+.side .panel{width:min(610px,56vw)}.side .panel.enter{animation-name:sideIn}#ghost.side .panel{animation-name:sideOut}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.opts.origin button{display:grid;justify-items:center;gap:4px;padding:10px 4px}.opts.origin img{width:36px;height:36px;transition:transform .22s var(--out)}.opts.origin [aria-pressed=true] img{transform:translateY(-2px) scale(1.15);animation:grab .34s var(--out)}
+.acts.stick{position:sticky;bottom:-22px;margin:18px -20px -22px;padding:12px 20px 18px;background-color:var(--paper);box-shadow:0 -3px 0 var(--edge)}.acts.stick .go{flex-grow:2}
+
+/* ───── 대화: 아래쪽에 크게 ───── */
+#shade.talk,#ghost.talk{place-items:end center;padding-bottom:max(22px,env(safe-area-inset-bottom))}#shade.talk{background:linear-gradient(#1d143000 45%,#1d1430b0)}.talk .panel{width:min(860px,100%)}
+.talk .body{display:grid;grid-template-columns:190px 1fr;grid-template-rows:1fr auto;gap:6px 22px;min-height:236px}.talk .who{grid-row:1/3;display:grid;justify-items:center;align-content:end;gap:8px;margin:0;padding:12px 8px 10px;text-align:center;font-size:14px;line-height:1.5;background:linear-gradient(#a9dcef 0 62%,#86c75c 62%);clip-path:var(--cut);box-shadow:inset 0 0 0 3px var(--line)}.talk .who img{width:104px;height:136px}.talk .who div{background-color:var(--paper);clip-path:var(--cut);padding:4px 12px 5px}.hearts{color:#d8402f;letter-spacing:2px}.talk .say{font-size:19px;min-height:3.3em;margin:4px 0 0}.talk .acts{margin:0}
+body:has(#shade.talk:not([hidden])) #dock{opacity:0}#dock{transition:opacity .2s}
+body:has(#shade.talk:not([hidden])) #toasts{bottom:auto!important;top:112px}
+
+/* ───── 장소 이름, 날아가는 물건, 말풍선 글자 ───── */
+#place{position:fixed;left:0;right:0;top:11vh;display:grid;justify-items:center;gap:4px;pointer-events:none;opacity:0;z-index:4;color:#fff}#place b{font-weight:400;font-size:clamp(30px,3.6vw,54px);line-height:1.2;text-shadow:0 5px 0 var(--deep),0 3px 0 var(--deep),3px 0 0 var(--deep),-3px 0 0 var(--deep),0 -3px 0 var(--deep),3px 3px 0 var(--deep),-3px 3px 0 var(--deep),3px -3px 0 var(--deep),-3px -3px 0 var(--deep)}#place span{font-size:16px;background-color:var(--ink);padding:4px 16px 5px;clip-path:var(--cut)}
+#place.on{animation:placeAll 3.2s both}#place.on b{animation:placeB .7s var(--out) both}#place.on span{animation:placeS .5s .28s var(--ease) both}
+.fly{position:fixed;width:36px;height:36px;margin:-18px;z-index:14;pointer-events:none}#menu .got img{animation:bag .42s var(--out)}
+.say .w{display:inline-block}.say i{font-style:normal;opacity:0;animation:type .01s calc(.12s + var(--n)*26ms) forwards}.panel.enter .who img{animation:breathe 2.4s ease-in-out infinite,hop .34s .1s 3 ease-in-out}
+.swap .grid>*,.swap .list>*{animation:cellIn .24s calc(var(--i,0)*12ms) var(--out) both}
+#menu{animation:none}#menu button{animation:fromTop .45s calc(var(--i,0)*45ms) var(--out) backwards}#bar button{animation:fromBottom .45s calc(.1s + var(--i,0)*45ms) var(--out) backwards}
 
 /* ───── 마우스를 올렸을 때 (컴퓨터) ───── */
 @media(hover:hover) and (pointer:fine){
 button:hover:not(:disabled){filter:brightness(1.07)}#menu button:hover img,.cell:hover img,#palette .row button:hover:not(:disabled) img{transform:translateY(-4px) scale(1.1) rotate(-4deg)}#bar button:not([aria-pressed=true]):hover img{transform:translateY(-3px) scale(1.1)}
-#title .btns button:hover{transform:translateX(8px)}.acts button:hover:not(:disabled):not(:active){transform:translateY(-2px)}
+#title .btns button::before{content:"";position:absolute}#title .btns button:hover{transform:translateX(8px)}#title .btns button{transition:transform .18s var(--out),filter .12s}#title .btns button:focus-visible{transform:translateX(8px)}.acts button:hover:not(:disabled):not(:active){transform:translateY(-2px)}
 #act{background-image:linear-gradient(var(--line) 0 0),linear-gradient(var(--line) 0 0),linear-gradient(var(--line) 0 0),linear-gradient(var(--line) 0 0);right:auto;left:50%;translate:-50% 0;width:auto;height:auto;min-width:130px;clip-path:var(--cut);display:flex;gap:10px;align-items:center;justify-content:center;padding:9px 18px 13px 12px;bottom:calc(var(--b) + 122px);box-shadow:inset 0 0 0 3px var(--line),inset 0 -8px 0 #c93f2c,inset 0 6px 0 #ff9a78}#act kbd{height:24px;min-width:24px;font-size:15px}
 #toasts{left:auto;right:16px;top:112px;transform:none;justify-items:end}body:has(#shade:not([hidden])) #toasts{right:50%;transform:translateX(50%);justify-items:center}.toast{animation-name:toastSide}.toast.bye{animation-name:toastSideOut}
 }
 @media(hover:none){#bar kbd,#menu kbd{display:none}}
 @media(max-width:760px){#hud{--p:10px}#clock{width:176px;padding:8px 8px 8px 58px;min-height:62px;font-size:14px}#dial{width:44px;left:7px;top:7px;bottom:7px}#dial img{width:18px;height:18px;margin:-9px}#dial::after{height:10px}#goal{width:176px;top:calc(var(--t) + 68px)}#menu{max-width:calc(100% - 196px);gap:4px}#menu button{width:50px;height:58px;padding:4px 1px 8px}#menu img{width:18px;height:18px}#bar button{width:min(60px,calc((100vw - 50px)/5));height:62px}#palette{bottom:calc(var(--b) + 108px);padding:8px}#palette .row button{width:86px;height:88px}
-.body{padding:14px 14px 18px}.grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}#title{align-content:space-between;justify-items:center;text-align:center;padding:9vh 16px 7vh;background:linear-gradient(#1d143099,#1d143000 40%)}#title h1{justify-content:center;font-size:clamp(76px,25vw,120px)}}
+.body{padding:14px 14px 18px}.grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}#title{grid-template-rows:auto 1fr auto;justify-items:center;text-align:center;padding:max(7vh,env(safe-area-inset-top)) 16px max(5vh,env(safe-area-inset-bottom))}#title .logo{grid-row:1}#title h1{justify-content:center}#title p{margin-left:0}#title .btns{margin:0}#title footer{display:none}
+#shade.side,#ghost.side{place-items:end center;padding:0 8px max(8px,env(safe-area-inset-bottom))}.side .panel{width:100%;max-height:64vh}.acts.stick{bottom:-18px;margin:14px -14px -18px;padding:10px 14px 14px}.opts.origin{gap:4px}.opts.origin button{flex-basis:52px;padding:8px 0}.acts.stick button{flex-basis:0;padding-left:6px;padding-right:6px}#place{top:24vh}.talk .body{grid-template-columns:104px 1fr;gap:10px 12px}.talk .who{grid-row:1;padding:8px 4px}.talk .who img{width:78px;height:102px}.talk .who div{padding:3px 6px;font-size:13px}.talk .say{font-size:16px}.talk .acts{grid-column:1/3}}
 @media(max-width:560px){.make{grid-template-columns:1fr}.make .view{height:150px;position:static;padding-bottom:12px}.make .view img{width:86px;height:112px}}
-@media(max-height:460px){#goal{display:none}#palette .row button{height:68px}#palette .row img{height:26px}#act{width:78px;height:78px;bottom:max(14px,env(safe-area-inset-bottom))}#title{gap:3vh;align-content:center}#title h1{font-size:72px}#title p{margin-top:12px}#title .btns{grid-auto-flow:column;grid-auto-columns:1fr;width:min(560px,100%)}#bar button{height:52px}#bar img{width:18px;height:18px}#palette{width:min(560px,calc(100% - 20px));bottom:calc(var(--b) + 98px)}}
+@media(max-height:460px){#goal{display:none}#palette .row button{height:68px}#palette .row img{height:26px}#act{width:78px;height:78px;bottom:max(14px,env(safe-area-inset-bottom))}#title{gap:2vh;padding:10px 24px}#title p{display:none}#title .btns button{min-height:46px}#title .card img{width:39px;height:51px}#title footer{display:none}#bar button{height:52px}#bar img{width:18px;height:18px}#palette{width:min(560px,calc(100% - 20px));bottom:calc(var(--b) + 98px)}}
 @media(max-width:480px){.tabs.six button{padding-left:7px;padding-right:7px}.tabs.six{gap:2px}}
 
+@keyframes land{0%{transform:translateY(-130%) rotate(-8deg);opacity:0}30%{opacity:1}}@keyframes glint{0%{background-position:160% 0}26%,100%{background-position:-60% 0}}@keyframes sideIn{from{transform:translateX(70px);opacity:0}}@keyframes sideOut{to{transform:translateX(50px);opacity:0}}@keyframes type{to{opacity:1}}@keyframes hop{50%{translate:0 -7px}}@keyframes bag{40%{transform:scale(1.35) rotate(-10deg)}}
+@keyframes placeAll{0%,82%{opacity:1}100%{opacity:0}}@keyframes placeB{from{transform:translateY(-26px) scale(1.25);opacity:0}}@keyframes placeS{from{transform:scaleX(0)}}
 @keyframes fromLeft{from{transform:translateX(-40px);opacity:0}}@keyframes fromTop{from{transform:translateY(-40px);opacity:0}}@keyframes fromBottom{from{transform:translateY(50px);opacity:0}}@keyframes rise{from{transform:translate(-50%,24px);opacity:0}}
 @keyframes pop{from{scale:.72}}@keyframes grab{0%{transform:translateY(6px) scale(.8)}60%{transform:translateY(-7px) scale(1.28)}}@keyframes dim{from{opacity:0}}
 @keyframes panelIn{from{transform:translateY(36px) scale(.94);opacity:0}}@keyframes panelOut{to{transform:translateY(18px) scale(.96);opacity:0}}@keyframes cellIn{from{transform:translateY(14px) scale(.86);opacity:0}}
 @keyframes toastIn{from{transform:translateY(-26px) scale(.9);opacity:0}}@keyframes toastOut{to{transform:translateY(-14px);opacity:0}}@keyframes toastSide{from{transform:translateX(70px);opacity:0}}@keyframes toastSideOut{to{transform:translateX(50px);opacity:0}}@keyframes drain{to{transform:scaleX(0)}}
 @keyframes coinUp{40%{transform:scale(1.22) translateY(-3px)}}@keyframes coinDown{30%{transform:translateX(-4px)}60%{transform:translateX(4px)}}@keyframes spin{50%{transform:scaleX(.1)}}@keyframes blink{50%{opacity:.45}}
-@keyframes breathe{50%{transform:scale(1.015,.982)}}@keyframes fill{from{background-size:0 100%}}@keyframes ping{to{transform:scale(2.6);opacity:0}}@keyframes drop{from{transform:translateY(-120%);opacity:0}}@keyframes bob{50%{transform:translateY(-.05em)}}
+@keyframes breathe{50%{transform:scale(1.015,.982)}}@keyframes fill{from{background-size:0 100%}}@keyframes ping{to{transform:scale(2.6);opacity:0}}@keyframes bob{50%{transform:translateY(-5px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.toast::after{display:none}}

@@ -26,7 +26,7 @@ const haveAny = id => Object.entries(S.inv).reduce((n, [k, v]) => n + (parse(k)[
 function give(k, n = 1, quiet) {
   S.inv[k] = have(k) + n; const [id] = parse(k), it = info(k);
   if (BOOKC.includes(it.cat)) { if (!S.book[id]) toast(`도감에 새로 올랐어요: ${it.n}`, k); S.book[id] = (S.book[id] || 0) + n; }
-  if (!quiet) floatAt(`${nameOf(k)} +${n}`, k); hooks.hud();
+  if (!quiet) { floatAt(`${nameOf(k)} +${n}`, k); hooks.got?.(k); } hooks.hud();
 }
 function take(k, n = 1) { if (have(k) < n) return false; S.inv[k] -= n; if (S.inv[k] <= 0) delete S.inv[k]; hooks.hud(); return true; }
 function takeAny(id, n) { for (const k of Object.keys(S.inv).filter(k => parse(k)[0] === id).sort()) { const q = Math.min(n, have(k)); take(k, q); n -= q; if (!n) return true; } return false; }
@@ -118,7 +118,7 @@ function findPath(tx, ty, near) {
   const out = []; for (let k = best; k !== start && k !== -1; k = prev.get(k)) out.unshift([k % W + .5, (k / W | 0) + .5]); return out;
 }
 function travel(to) {
-  const harb = to === 'harb'; if (harb) to = 'main'; if (P.sit) P.sit = null; routing = null; hooks.fade(() => { S.map = to; const m = cur(); [P.x, P.y] = harb ? [m.pier.x + 1.5, m.pier.y + .5] : to === 'main' ? [DOCK.x + .5, DOCK.y - 1.5] : [m.dock.x + .5, m.dock.y - .5]; P.path = null; bugs = []; fishing = null; mode = 'hand'; save(); hooks.hud(); toast(harb ? '항구 도시에 도착했어요.' : to === 'main' ? '대륙의 나루터에 도착했어요.' : `${S.isle}에 돌아왔어요.`); });
+  const harb = to === 'harb'; if (harb) to = 'main'; if (P.sit) P.sit = null; routing = null; hooks.fade(() => { S.map = to; const m = cur(); [P.x, P.y] = harb ? [m.pier.x + 1.5, m.pier.y + .5] : to === 'main' ? [DOCK.x + .5, DOCK.y - 1.5] : [m.dock.x + .5, m.dock.y - .5]; P.path = null; bugs = []; fishing = null; mode = 'hand'; save(); hooks.hud(); });
 }
 
 // ── 무엇을 할 수 있는지 살펴보기 ──
