@@ -51,18 +51,18 @@ function newGame({ name, isle, look, origin }) {
   M.isle = makeIsland(origin, S.seed); setupMain(); rollNews(); dailySpawn(); rollReq(); [P.x, P.y] = M.isle.spawn; save();
 }
 function setupMain() {
-  if (!M.main) { M.main = makeMainland(); mainBase = new Map(M.main.obj); }
+  if (!M.main) { M.main = makeMainland(); addStation(M.main); mainBase = new Map(M.main.obj); }
   const m = M.main; m.obj = new Map(mainBase); for (const k in S.cut) m.obj.delete(+k); if (S.secret) for (const [k, o] of m.obj) if (o.t === 'seal') m.obj.delete(k);
-  reachM = null; putMaps(); setupNpcs();
+  reachM = null; putMaps(); placeEvents('main'); setupNpcs();
 }
 function setupNpcs() {
-  npcs = NPCS.filter(n => n.role !== 'wander' || wanderHere(S.day)).map(n => { const h = npcHome(n.id); return { ...n, x: h[0], y: h[1], hx: h[0], hy: h[1], tx: h[0], ty: h[1], wait: Math.random() * 4, sx: 1, back: false, walkT: 0, moving: false }; });
+  npcs = NPCS.filter(n => (n.role !== 'wander' || wanderHere(S.day)) && (n.role !== 'host' || today())).map(n => { const q = NPC4[n.id] || (n.role === 'host' ? hostSpot() : null), h = q ? q.slice(1) : festPlace(n) || npcHome(n.id); return { ...n, map: q ? q[0] : 'main', x: h[0], y: h[1], hx: h[0], hy: h[1], tx: h[0], ty: h[1], wait: Math.random() * 4, sx: 1, back: false, walkT: 0, moving: false }; });
 }
 const npcHome = id => ({ bori: [V.x - 14.5, V.y - 10.5], mangchi: [V.x - .5, V.y - 14.5], danchu: [V.x + 13.5, V.y - 10.5], hodu: [V.x - 15.5, V.y + 4.5], narae: [V.x + 14.5, V.y + 4.5], mulgyeol: [M.main.lakePier.x + 2.5, LAKE.y + .5], ikki: [GIANT.x + 1.5, GIANT.y + 3.5], sagong: [DOCK.x + .5, DOCK.y + .5], soedol: [HARB.x + 4.5, HARB.y - 10.5], goun: [HARB.x - 10.5, HARB.y - 8.5], gureum: [HARB.x - 11.5, HARB.y + 6.5], deungbul: [CAVE.x - 1.5, CAVE.y + 3.5], baram: [V.x + 3.5, V.y + 6.5] })[id];
 let saveOk = true;
 function save() { if (!S) return; S.x = P.x; S.y = P.y; try { localStorage.setItem(SAVE_KEY, exportSave()); saveOk = true; } catch (e) { saveOk = false; } }
 const exportSave = () => JSON.stringify({ S: { ...S, x: P.x, y: P.y }, isle: packMap(M.isle) });
-function importSave(txt) { const d = JSON.parse(txt); if (!d.S || !d.isle || d.S.v !== 1) throw new Error('bad save'); const isle = unpackMap(d.isle, 'isle'); S = upgradeSave(d.S); M.isle = isle; P.sit = P.path = null; routing = null; setupMain(); placeForage(); if (S.map === 'cave') { S.map = 'main'; S.x = CAVE.x + .5; S.y = CAVE.y + 1.6; } if (S.map === 'visit') { S.map = 'isle'; [S.x, S.y] = isle.spawn; } if (S.x == null) { S.x = DOCK.x + .5; S.y = DOCK.y - 1.5; } P.x = S.x; P.y = S.y; return true; }
+function importSave(txt) { const d = JSON.parse(txt); if (!d.S || !d.isle || d.S.v !== 1) throw new Error('bad save'); const isle = unpackMap(d.isle, 'isle'); S = upgradeSave(d.S); M.isle = isle; P.sit = P.path = null; routing = null; setupMain(); placeForage(); if (S.map === 'cave') { S.map = 'main'; S.x = CAVE.x + .5; S.y = CAVE.y + 1.6; } if (S.map === 'visit') { S.map = 'isle'; [S.x, S.y] = isle.spawn; } if (S.x == null) { S.x = DOCK.x + .5; S.y = DOCK.y - 1.5; } P.x = S.x; P.y = S.y; if (isRegion(S.map)) { loadRegion(S.map); if (!canStand(cur(), P.x, P.y, cur().hgt(Math.floor(P.x), Math.floor(P.y)))) [P.x, P.y] = cur().spawn; } return true; }
 const readSave = () => { try { return localStorage.getItem(SAVE_KEY); } catch (e) { return null; } };
 
 // ── 하루 ──
@@ -71,7 +71,7 @@ function rollNews() {
   S.weather = rollWeather();
 }
 function rollReq() {
-  const s = season(), pool = Object.values(ITEMS).filter(i => (i.cat === 'crop' && i.s === s && !i.tree && !i.rare) || (['fish', 'bug', 'forage'].includes(i.cat) && i.s.includes(s) && (i.r || 1) < 3 && i.p < 150 && !['sea', 'cave'].includes(i.w) && !['cave', 'palm'].includes(i.at))), who = NPCS.filter(n => n.role !== 'wander').sort(() => Math.random() - .5);
+  const s = season(), pool = Object.values(ITEMS).filter(i => (i.cat === 'crop' && i.s === s && !i.tree && !i.rare) || (['fish', 'bug', 'forage'].includes(i.cat) && i.s.includes(s) && (i.r || 1) < 3 && i.p < 150 && !['sea', 'cave', 'ice', 'oasis'].includes(i.w) && !['cave', 'palm', 'snow', 'desert'].includes(i.at))), who = NPCS.filter(n => n.role !== 'wander' && !n.map).sort(() => Math.random() - .5);
   S.req = [0, 1, 2].map(k => { const i = pick(pool), n = i.p > 90 ? 1 : 1 + Math.floor(Math.random() * 3); return { who: who[k].id, id: i.id, n, coin: Math.round(i.p * n * 1.7 + 15), done: false }; });
 }
 let forageAt = [];
@@ -88,7 +88,7 @@ function dailySpawn() {
 }
 let report = null;
 function newDay(slept) {
-  const oldS = season(), m = M.isle; S.day++; S.t = DAY_START; const s = season(); S.picked = [];
+  const oldS = season(), m = M.isle; S.day++; S.t = DAY_START; const s = season(); S.picked = []; S.gone = {}; if (petal) endPetals(1); if (S.cont?.on) endContest();
   for (const [i, o] of m.obj) {
     if (o.t === 'crop') { const c = ITEMS[o.id], ripe = o.d >= c.d; if (!ripe && (o.w || isWet(S.weather))) o.d++; o.w = 0; if (s !== oldS && !c.any && c.s !== s && o.d < c.d && !isGlass(m, i)) { m.obj.delete(i); report.wither = (report.wither || 0) + 1; } }
     if (o.t === 'b' && BUILD[o.id].fruit) fruitDay(o); if (o.t === 'b' && o.id === 'hive') hiveDay(m, o, i);
@@ -96,14 +96,14 @@ function newDay(slept) {
   }
   rollNews(); if (isWet(S.weather)) for (const o of m.obj.values()) if (o.t === 'crop') o.w = 1;
   for (const k in S.cut) if (S.day - S.cut[k] >= 4) { delete S.cut[k]; if (mainBase.has(+k)) M.main.obj.set(+k, mainBase.get(+k)); }
-  setupNpcs(); rollReq(); dailySpawn(); autoDay(); S.energy = slept ? maxEnergy() : Math.min(maxEnergy(), S.energy + 30); bugs = []; save(); hooks.hud();
+  if (isRegion(S.map)) loadRegion(S.map); placeEvents('main'); setupNpcs(); rollReq(); dailySpawn(); autoDay(); S.energy = slept ? maxEnergy() : Math.min(maxEnergy(), S.energy + 30); bugs = []; save(); hooks.hud();
 }
 function stallHour() {
   const h = Math.floor(hour()) % 24; if (h < 7 || h > 21) return;
   S.stall.forEach((s, n) => { if (!s) return; const r = info(s.k).r, want = Math.pow(1 / s.mul, 2.6) * .42 * (1 + lv('trade') * .07 + (r ? fame(r) * .12 : 0)) * (S.news.ev === 'guests' ? 1.5 : 1); if (Math.random() > want) return;
     const q = Math.min(s.n, 1 + (Math.random() < .35)), got = Math.round(price(s.k) * s.mul) * q; s.n -= q; S.till += got; S.stat.sold += q; if (r) { const f = fame(r); r.sold = (r.sold || 0) + q; if (fame(r) > f) toast(`"${r.name}"의 이름값이 올랐어요!`, s.k); } xp('trade', 3 * q + got / 40); if (report) { report.sold = (report.sold || 0) + q; report.got = (report.got || 0) + got; } if (s.n <= 0) S.stall[n] = null; });
 }
-function tick(min) { const a = Math.floor(S.t / 60); S.t += min; buffTick(min); autoTick(min); if (Math.floor(S.t / 60) !== a) stallHour(); }
+function tick(min) { const a = Math.floor(S.t / 60); S.t += min; buffTick(min); autoTick(min); contTick(min); if (Math.floor(S.t / 60) !== a) stallHour(); }
 function sleep() {
   P.path = null; hooks.fade(() => { report = {}; while (S.t < DAY_END) tick(30); newDay(true); const r = report; report = null; hooks.open('morning', r); });
 }
@@ -160,7 +160,7 @@ function getTarget() {
   if (fishing) return { label: fishing.phase === 'ring' ? '당기기' : '기다리는 중', fn: () => reel() }; if (P.sit) return { label: '일어나기', fn: stand };
   if (cur().at(Math.floor(P.x), Math.floor(P.y))?.t === 'ladder') return actionAt(Math.floor(P.x), Math.floor(P.y)); // 사다리 위에서는 내려가기가 먼저
   let best = null, bs = 1.75; const fx = P.x + P.dx * .7, fy = P.y + P.dy * .7;
-  if (S.map === 'main') for (const n of npcs) { const d = Math.hypot(n.x - fx, n.y - fy) - .35; if (d < Math.min(bs, 1.5)) { bs = d; best = { label: '이야기', npc: n, fn: () => talk(n) }; } }
+  for (const n of npcs) if (npcHere(n)) { const d = Math.hypot(n.x - fx, n.y - fy) - .35; if (d < Math.min(bs, 1.5)) { bs = d; best = { label: '이야기', npc: n, fn: () => talk(n) }; } }
   const life = lifeTarget(fx, fy, Math.min(bs, 1.4)); if (life) { best = life; bs = life.bs; }
   for (const b of bugs) { const d = Math.hypot(b.x - fx, b.y - fy) - .3; if (d < Math.min(bs, 1.5)) { bs = d; best = { label: '잡기', bug: b, fn: () => net(b) }; } }
   for (const o of Net.others.values()) { const d = Math.hypot(o.x - fx, o.y - fy) + .1; if (d < Math.min(bs, 1.2)) { bs = d; best = { label: o.n, fn: () => { lookAt(o.x, o.y); hooks.open('peer', o); } }; } }
@@ -205,7 +205,7 @@ function water(x, y) { const m = cur(), r = Math.max(lv('farm') >= 6 ? 2 : lv('f
 function harvest(o, x, y) { const c = ITEMS[o.id], sp = isSpec(c.id); swing('hand'); const n = 1 + (Math.random() < (sp ? .35 : .08) + (buff('sweet') ? .3 : 0)); give(qk(c.id, rollQ('farm', (sp ? .15 : 0) + (o.f ? .5 : 0))), n); delete o.f; xp('farm', 6 + c.p / 9); sfx('pick'); if (c.re) { o.d = c.d - c.re; o.w = o.w || 0; } else cur().del(x, y); }
 
 // ── 낚시 ──
-function waterKind(x, y) { const m = cur(); if (S.map === 'cave') return 'cave'; if (S.map === 'isle' || S.map === 'visit') return m.seaMask()[m.i(x, y)] ? 'sea' : 'lake'; if (Math.hypot(x - SPRING.x, y - SPRING.y) < 5) return 'spring'; if (Math.hypot(x - LAKE.x, y - LAKE.y) < 34) return 'lake'; if (lineDist(x, y, RIVER) < 6 && y < 214) return 'river'; return m.seaMask()[m.i(x, y)] ? 'sea' : 'lake'; }
+function waterKind(x, y) { const m = cur(); if (S.map === 'cave') return 'cave'; if (isRegion(S.map)) return REGION[S.map].w; if (S.map === 'isle' || S.map === 'visit') return m.seaMask()[m.i(x, y)] ? 'sea' : 'lake'; if (Math.hypot(x - SPRING.x, y - SPRING.y) < 5) return 'spring'; if (Math.hypot(x - LAKE.x, y - LAKE.y) < 34) return 'lake'; if (lineDist(x, y, RIVER) < 6 && y < 214) return 'river'; return m.seaMask()[m.i(x, y)] ? 'sea' : 'lake'; }
 const inTime = t => !t || (h => (h >= t[0] && h < t[1]))(hour());
 function cast(x, y) {
   if (!spend(4, 'fish')) return; const w = waterKind(x, y), sp = w === 'spring', kind = sp ? 'lake' : w, pool = Object.values(ITEMS).filter(f => f.cat === 'fish' && f.w === kind && f.s.includes(season()) && inTime(f.t)), rare = 1 + lv('fish') * .08 + (S.news.ev === 'fish' ? .6 : 0) + (takeAny('bait', haveAny('bait') ? 1 : 0) ? .8 : 0) + (isWet(S.weather) ? .25 : S.weather === 'fog' ? .8 : 0);
@@ -215,15 +215,15 @@ function cast(x, y) {
 function startRing() { const r = fishing.fish.r; Object.assign(fishing, { phase: 'ring', a: Math.random() * 6.28, spd: 1.9 + r * .55, size: (buff('fresh') ? .4 : 0) + Math.max(.5, 1.5 - r * .22 + lv('fish') * .05 + S.tools.rod * .14), need: r > 2 ? 4 : r > 1 ? 3 : 2, hits: 0, miss: 0, perf: 0, dir: 1 }); fishing.z = (fishing.a + 2 + Math.random() * 2.4) % 6.283; sfx('bite'); }
 function reel() {
   const f = fishing; if (!f) return; if (f.phase === 'wait') { if (f.t > .4) { fishing = null; toast('줄을 거뒀어요.'); } return; } if (f.phase !== 'ring') return; let d = Math.abs(((f.a - f.z + 9.4248) % 6.2832) - 3.1416);
-  if (d < f.size / 2 + .08) { f.hits++; if (d < f.size / 5) f.perf++; sfx('hit'); if (f.hits >= f.need) { const q = f.perf >= f.need ? 3 : f.perf ? Math.max(1, rollQ('fish', .1)) : rollQ('fish'); give(qk(f.fish.id, q)); xp('fish', 10 + f.fish.p / 6); sfx('catch'); fishChest(); fishing = { phase: 'got', t: 0, fish: f.fish, x: f.x, y: f.y }; return; } f.dir *= -1; f.spd *= 1.07; f.z = (f.a + f.dir * (1.7 + Math.random() * 2.3) + 12.566) % 6.2832; }
+  if (d < f.size / 2 + .08) { f.hits++; if (d < f.size / 5) f.perf++; sfx('hit'); if (f.hits >= f.need) { const q = f.perf >= f.need ? 3 : f.perf ? Math.max(1, rollQ('fish', .1)) : rollQ('fish'); give(qk(f.fish.id, q)); xp('fish', 10 + f.fish.p / 6); sfx('catch'); fishChest(); onCatch(f.fish, q, f.x, f.y); fishing = { phase: 'got', t: 0, fish: f.fish, x: f.x, y: f.y }; return; } f.dir *= -1; f.spd *= 1.07; f.z = (f.a + f.dir * (1.7 + Math.random() * 2.3) + 12.566) % 6.2832; }
   else { f.miss++; sfx('no'); if (f.miss >= 3) { fishing = null; toast('아쉽게 놓쳤어요. 다시 던져 볼까요?'); } }
 }
 
 // ── 곤충 ──
 function net(b) { if (!spend(1, 'bug')) return; lookAt(b.x, b.y); swing('net'); sfx('net'); if (Math.hypot(b.x - P.x, b.y - P.y) > 1.75 || Math.random() < (b.flee ? .5 - S.tools.net * .12 : .06) * (buff('aroma') ? .3 : 1)) { b.flee = 2.5; floatAt('휙! 놓쳤어요'); return; } bugs.splice(bugs.indexOf(b), 1); give(b.id); xp('bug', 9 + ITEMS[b.id].p / 7); }
 function updateBugs(dt) {
-  const m = cur(); if (bugs.length < (S.news.ev === 'bugs' ? 9 : 5) && !isWet(S.weather) && S.map !== 'cave' && Math.random() < dt * .7) {
-    const a = Math.random() * 6.28, d = 7 + Math.random() * 6, x = P.x + Math.cos(a) * d, y = P.y + Math.sin(a) * d, X = Math.floor(x), Y = Math.floor(y), g = m.ground(X, Y), pool = Object.values(ITEMS).filter(b => b.cat === 'bug' && b.s.includes(season()) && inTime(b.t) && (b.at === 'beach') === (g === G.SAND)), W = [0, 10, 5, S.weather === 'fog' ? 4 : 1.6];
+  const m = cur(); if (bugs.length < (S.news.ev === 'bugs' ? 9 : 5) && !isWet(wxNow()) && S.map !== 'cave' && Math.random() < dt * .7) {
+    const a = Math.random() * 6.28, d = 7 + Math.random() * 6, x = P.x + Math.cos(a) * d, y = P.y + Math.sin(a) * d, X = Math.floor(x), Y = Math.floor(y), g = m.ground(X, Y), pool = Object.values(ITEMS).filter(b => b.cat === 'bug' && b.s.includes(season()) && inTime(b.t) && (isRegion(S.map) ? b.at === S.map : !isRegion(b.at) && (b.at === 'beach') === (g === G.SAND))), W = [0, 10, 5, S.weather === 'fog' ? 4 : 1.6];
     if (pool.length && (g === G.SAND || g === G.GRASS || g === G.FOREST || g === G.SOIL) && !m.roof(X, Y) && !m.floor(X, Y)) { let q = Math.random() * pool.reduce((n, b) => n + W[b.r], 0), k = 0; while (k < pool.length - 1 && (q -= W[pool[k].r]) > 0) k++; bugs.push({ id: pool[k].id, x, y, a: 0, t: Math.random() * 9, tx: x, ty: y, flee: 0 }); } }
   const speed = P.moving ? (S.riding ? 3.4 : P.slow ? .8 : 2.1 - S.tools.net * .35) * (buff('aroma') ? .4 : 1) : .7;
   for (const b of bugs) { b.t += dt; const d = Math.hypot(b.x - P.x, b.y - P.y); if (d < speed && !b.flee && !(P.act?.tool === 'net')) b.flee = 1.6; if (b.flee > 0) { b.flee = Math.max(0, b.flee - dt); b.x += (b.x - P.x) / (d || 1) * dt * 4.2; b.y += (b.y - P.y) / (d || 1) * dt * 4.2; b.tx = b.x; b.ty = b.y; } else { if (Math.hypot(b.tx - b.x, b.ty - b.y) < .1) { if (Math.random() < dt * .8) { b.tx = b.x + (Math.random() - .5) * 3; b.ty = b.y + (Math.random() - .5) * 3; } } else { const l = Math.hypot(b.tx - b.x, b.ty - b.y); b.x += (b.tx - b.x) / l * dt * .9; b.y += (b.ty - b.y) / l * dt * .9; } } }
@@ -234,7 +234,7 @@ function updateBugs(dt) {
 function talk(n) { P.path = null; lookAt(n.x, n.y); face(n, P.x - n.x, P.y - n.y); n.wait = 3; const f = S.npc[n.id]; if (f.talk !== S.day) { f.talk = S.day; f.h += 1; } sfx('talk'); hooks.open('npc', n); }
 const hearts = id => Math.min(5, Math.floor(S.npc[id].h / 10));
 function giftNpc(n, k) { const f = S.npc[n.id], i = info(k), love = i.cat === n.like || (n.like === 'flower' && FLOWERS.includes(i.id)); if (!take(k)) return ''; const h0 = hearts(n.id); f.gift = S.day; f.h += love ? 6 : i.cat === 'mat' || i.cat === 'seed' ? 1 : 3; sfx('level'); if (hearts(n.id) > h0) { const c = 60 * hearts(n.id); coin(c); return `${love ? '세상에, 제가 제일 좋아하는 거예요!' : '고마워요.'} 우리 꽤 친해졌네요. 이건 작은 답례예요. (코인 +${c})`; } return love ? '세상에, 제가 제일 좋아하는 거예요! 어떻게 알았어요?' : i.cat === 'mat' ? '음... 어딘가엔 쓰겠죠? 고마워요.' : '고마워요. 잘 쓸게요!'; }
-function updateNpcs(dt) { for (const n of npcs) { n.wait -= dt; const l = Math.hypot(n.tx - n.x, n.ty - n.y); n.moving = false; if (n.wait > 0) continue; if (l < .08) { n.wait = 2 + Math.random() * 6; const X = n.hx + (Math.random() - .5) * 2.6, Y = n.hy + (Math.random() - .5) * 2.2; if (canStand(M.main, X, Y, M.main.hgt(Math.floor(n.x), Math.floor(n.y))) && canStand(M.main, (X + n.x) / 2, (Y + n.y) / 2, 0) && n.id !== 'sagong') { n.tx = X; n.ty = Y; } } else { const a = (n.tx - n.x) / l, b = (n.ty - n.y) / l; if (!canStand(M.main, n.x + a * .25, n.y + b * .25, M.main.hgt(Math.floor(n.x), Math.floor(n.y)))) { n.tx = n.x; n.ty = n.y; continue; } n.x += a * dt * 1.2; n.y += b * dt * 1.2; n.moving = true; n.walkT += dt * 5; face(n, a, b); } } }
+function updateNpcs(dt) { for (const n of npcs) { if (!npcHere(n)) continue; n.wait -= dt; const l = Math.hypot(n.tx - n.x, n.ty - n.y); n.moving = false; if (n.wait > 0) continue; if (l < .08) { n.wait = 2 + Math.random() * 6; const X = n.hx + (Math.random() - .5) * 2.6, Y = n.hy + (Math.random() - .5) * 2.2; if (canStand(cur(), X, Y, cur().hgt(Math.floor(n.x), Math.floor(n.y))) && canStand(cur(), (X + n.x) / 2, (Y + n.y) / 2, 0) && n.id !== 'sagong') { n.tx = X; n.ty = Y; } } else { const a = (n.tx - n.x) / l, b = (n.ty - n.y) / l; if (!canStand(cur(), n.x + a * .25, n.y + b * .25, cur().hgt(Math.floor(n.x), Math.floor(n.y)))) { n.tx = n.x; n.ty = n.y; continue; } n.x += a * dt * 1.2; n.y += b * dt * 1.2; n.moving = true; n.walkT += dt * 5; face(n, a, b); } } }
 function readStele(k) { const nw = !S.stele.includes(k); if (nw) { S.stele.push(k); coin(50); sfx('level'); } hooks.open('talk', { n: '오래된 비석', say: STELES[k] + (nw ? ` (비석 ${S.stele.length}/5, 코인 +50)` : '') }); }
 
 // ── 요리와 상표 ──
@@ -248,14 +248,14 @@ function cook(style, main, adds, name) {
   const p = cookPlan(style, main, adds); for (const k in need) take(k, need[k]); for (const [k, n] of more) takeAny(k, n); let r = Object.values(S.recipes).find(r => r.key === p.key), fresh = !r; if (!r) { r = { id: S.rid++, key: p.key, style, main: parse(main)[0], adds: adds.map(a => parse(a)[0]), name: p.name, val: p.val, food: p.food, sold: 0 }; S.recipes[r.id] = r; } r.val = Math.max(r.val, p.val); if (name) r.name = name;
   give('dish:' + r.id, p.hot && Math.random() < .5 ? 2 : 1); S.stat.cooked++; xp('cook', 9 + p.val / 14 + (fresh ? 12 : 0)); sfx('cook'); return { r, fresh };
 }
-function eat(k) { const i = info(k), e = i.r ? i.r.food : { crop: 10, forage: 7, spice: 3, fish: 5, animal: i.id === 'wool' ? 0 : 12 }[i.cat] || (i.made ? 26 : { mayo: 14, cheese: 28, honey: 18 }[i.id]); if (!e || !take(k)) return; S.energy = Math.min(maxEnergy(), S.energy + e); sfx('eat'); floatAt(`체력 +${e}`, k); if (i.r) setBuff(i.r); hooks.hud(); }
+function eat(k) { const i = info(k), e = i.r ? i.r.food : i.food ? i.food : { crop: 10, forage: 7, spice: 3, fish: 5, animal: i.id === 'wool' ? 0 : 12 }[i.cat] || (i.made ? 26 : { mayo: 14, cheese: 28, honey: 18 }[i.id]); if (!e || !take(k)) return; S.energy = Math.min(maxEnergy(), S.energy + e); sfx('eat'); floatAt(`체력 +${e}`, k); if (i.r) setBuff(i.r); else if (i.food) setBuff({ main: i.id }); hooks.hud(); }
 
 // ── 건축 ──
 const costTxt = c => [c.w && `나무 ${c.w}`, c.s && `돌 ${c.s}`, c.c && `${c.c}코인`, ...Object.entries(c.i || {}).map(([k, n]) => `${ITEMS[k].n} ${n}`)].filter(Boolean).join(' · ') || '무료';
 const canPay = c => haveAny('wood') >= (c.w || 0) && haveAny('stone') >= (c.s || 0) && S.coin >= (c.c || 0) && Object.entries(c.i || {}).every(([k, n]) => haveAny(k) >= n);
 const pay = c => { if (!canPay(c)) { toast(`재료가 모자라요. (${costTxt(c)})`); sfx('no'); return false; } if (c.w) takeAny('wood', c.w); if (c.s) takeAny('stone', c.s); for (const k in c.i || {}) takeAny(k, c.i[k]); S.coin -= c.c || 0; hooks.hud(); return true; };
 const refund = c => { if (c.w) give('wood', c.w, 1); if (c.s) give('stone', c.s, 1); for (const k in c.i || {}) give(k, c.i[k], 1); S.coin += c.c || 0; hooks.hud(); };
-const unlocked = b => (!b.need || bookCount() >= b.need) && (!b.secret || S.secret) && (!b.mus || musN() >= b.mus);
+const unlocked = b => (!b.need || bookCount() >= b.need) && (!b.secret || S.secret) && (!b.mus || musN() >= b.mus) && (!b.reg || !!S.seen[b.reg]) && (!(b.tok || b.prize) || !!S.own[b.id]);
 const NAT = ['wild', 'tuft', 'reed', 'forage', 'dig'];
 function canBuild(x, y) {
   const m = cur(); if (S.map !== 'isle' || !m.in(x, y) || !buildSel) return false; const i = m.i(x, y), o = m.at(x, y), w = m.g[i] === G.WATER; if (buildSel === 'erase') return !!(m.rf[i] || o || m.fl[i]);
@@ -279,7 +279,7 @@ function checkGoals() { for (const g of GOALS) if (!S.goals[g.id] && g.ok()) { S
 
 function update(dt) {
   tick(dt * 1440 / DAY_SECONDS); if (S.t >= DAY_END) { report = {}; newDay(false); report = null; toast(`새 아침이에요. ${SEASONS[season()]} ${dayOf()}일`); }
-  if (P.act) { P.act.t += dt; if (P.act.t > P.act.d) P.act = null; } S.energy = Math.min(maxEnergy(), S.energy + dt * (P.sit ? 1.2 : .06)); if (S.map === 'main') { updateNpcs(dt); if (!S.harb && Math.hypot(P.x - HARB.x, P.y - HARB.y) < 14) { S.harb = 1; sfx('level'); toast('항구 도시를 발견했어요! 이제 배로 바로 올 수 있어요.'); } } updateBugs(dt);
+  if (P.act) { P.act.t += dt; if (P.act.t > P.act.d) P.act = null; } S.energy = Math.min(maxEnergy(), S.energy + dt * (P.sit ? inSpa() ? 7 : 1.2 : .06)); updateNpcs(dt); updateFest(dt); if (S.map === 'main') { if (!S.harb && Math.hypot(P.x - HARB.x, P.y - HARB.y) < 14) { S.harb = 1; sfx('level'); toast('항구 도시를 발견했어요! 이제 배로 바로 올 수 있어요.'); } } updateBugs(dt);
   if (fishing) { const f = fishing; f.t += dt; if (f.phase === 'wait' && f.t > f.wait) startRing(); if (f.phase === 'ring') { f.a = (f.a + f.dir * f.spd * dt + 12.566) % 6.2832; if (f.t > 40) { fishing = null; toast('물고기가 달아났어요.'); } } if (f.phase === 'got' && f.t > 1) fishing = null; }
   for (const f of floats) f.t += dt; floats = floats.filter(f => f.t < 1.8);
 }

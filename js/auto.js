@@ -7,7 +7,7 @@ Object.assign(ITEMS.coal, { buy: 22 }); Object.assign(ITEMS.copper, { buy: 34 })
 function upgradeSave(s) {
   for (const k in SKILLS) s.skills[k] ??= { lv: 0, xp: 0 }; for (const n of NPCS) s.npc[n.id] ??= { h: 0, gift: -1, talk: -1 };
   if (!s.stage) { s.cut = {}; s.picked = []; if (s.map === 'main') { s.x = null; } s.stage = 2; } // 대륙 크기가 달라져 칸 번호를 새로 센다
-  s.tools ??= TOOL0(); s.animals ??= []; s.workers ??= []; s.museum ??= {}; s.mined ??= {}; s.best ??= 0; s.floor ??= 1; s.harb ??= 0; s.stat.made ??= 0; s.buff ??= null; s.lock ??= {}; s.maps ??= []; return s;
+  s.tools ??= TOOL0(); s.animals ??= []; s.workers ??= []; s.museum ??= {}; s.mined ??= {}; s.best ??= 0; s.floor ??= 1; s.harb ??= 0; s.stat.made ??= 0; s.buff ??= null; s.lock ??= {}; s.maps ??= []; s.gone ??= {}; s.seen ??= {}; s.own ??= {}; s.size ??= {}; s.tok ??= 0; s.ruin ??= 0; s.cont ??= null; s.fest ??= null; return s;
 }
 
 // ── 상자, 기계, 벨트 사이로 물건 옮기기 ──
@@ -114,10 +114,10 @@ function rollWeather() { const r = Math.random(), T = [[.22, .3, .42, .42], [.24
 // ── 땅 파보기와 유물 ──
 const RELIC = { cave: ['ammonite', 'bone', 'claw', 'mask', 'gear', 'footprint', 'amber', 'mirror'], beach: ['oldcoin', 'potshard', 'bell', 'ammonite', 'bone', 'rooftile', 'clayman'] };
 function digUp(x, y, o) {
-  if (!spend(2, 'gather')) return; const m = cur(), cave = S.map === 'cave'; swing('shovel'); sfx('dig'); m.del(x, y); if (o?.x) { treasure(m.i(x, y)); return save(); } markGone(x, y); const r = Math.random(); if (r > .96) give('tmap'); else if (r < .55) { const L = RELIC[cave ? 'cave' : 'beach'], w = L.map(k => 1 / ITEMS[k].p), id = L[weigh(w)]; give(id); xp('mine', 12); } else if (r < .8) give(cave ? 'coal' : 'shell', 1 + Math.floor(Math.random() * 3)); else { const c = 20 + Math.floor(Math.random() * 60); coin(c); floatAt(`묻힌 동전 +${c}`); }
+  if (!spend(2, 'gather')) return; const m = cur(), cave = S.map === 'cave'; swing('shovel'); sfx('dig'); m.del(x, y); if (o?.x) { treasure(m.i(x, y)); return save(); } markGone(x, y); const r = Math.random(); if (r > .96) give('tmap'); else if (r < .55) { const L = RELIC4[S.map] || RELIC[cave ? 'cave' : 'beach'], w = L.map(k => 1 / ITEMS[k].p), id = L[weigh(w)]; give(id); xp('mine', 12); } else if (r < .8) give(cave || S.map === 'snow' ? 'coal' : S.map === 'desert' ? 'stone' : 'shell', 1 + Math.floor(Math.random() * 3)); else { const c = 20 + Math.floor(Math.random() * 60); coin(c); floatAt(`묻힌 동전 +${c}`); }
 }
 const weigh = w => { let q = Math.random() * w.reduce((a, b) => a + b, 0), k = 0; while (k < w.length - 1 && (q -= w[k]) > 0) k++; return k; };
-function markGone(x, y) { const i = cur().i(x, y); if (S.map === 'main') S.picked.push(i); if (S.map === 'cave') (S.mined[S.floor] ??= []).push(i); }
+function markGone(x, y) { const i = cur().i(x, y); if (S.map === 'main') S.picked.push(i); if (isRegion(S.map)) (S.gone[S.map] ??= []).push(i); if (S.map === 'cave') (S.mined[S.floor] ??= []).push(i); }
 
 // ── 동굴 ──
 const TOPF = 20, stops = () => [1, 5, 10, 15, 20].filter(f => f === 1 || f <= S.best);
