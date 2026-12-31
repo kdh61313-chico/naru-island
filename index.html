@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>나루섬</title>
+<meta name="claude:search" content="나루섬: 나만의 섬과 넓은 대륙을 오가며 농사, 낚시, 채집, 곤충 잡기, 요리, 장사, 건축, 동굴 탐험, 목장, 공장 자동화를 자유롭게 즐기는 쿼터뷰 도트 생활 게임. 폰에서는 터치로, 컴퓨터에서는 키보드와 마우스로 플레이한다. An isometric pixel-art cozy life sim and farming sandbox in Korean.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="cv"></canvas><canvas id="ov"></canvas>
+<div id="hud" hidden>
+  <section id="clock" aria-label="오늘"><b id="date"></b><span id="time"></span><span id="money"></span><div id="energy" role="meter" aria-label="체력"><i></i></div></section>
+  <nav id="menu" aria-label="메뉴"></nav>
+  <button id="goal" type="button"></button>
+  <div id="palette" hidden></div>
+  <div id="bar" role="toolbar" aria-label="도구"></div>
+  <button id="act" type="button"></button>
+  <div id="stick" hidden><i></i></div>
+</div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="fade"></div>
+<div id="shade" hidden></div>
+<main id="title"></main>
+<noscript>이 게임은 자바스크립트가 필요해요.</noscript>
+<script src="js/data.js"></script>
+<script src="js/data2.js"></script>
+<script src="js/art.js"></script>
+<script src="js/art2.js"></script>
+<script src="js/world.js"></script>
+<script src="js/game.js"></script>
+<script src="js/auto.js"></script>
+<script src="js/render.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/ui2.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
