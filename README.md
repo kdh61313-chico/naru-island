@@ -4,7 +4,7 @@
 
 ## 실행
 
-`index.html`을 브라우저로 열면 됩니다. 빌드 과정과 외부 라이브러리가 없습니다.
+`index.html`을 브라우저로 열면 됩니다. 빌드 과정은 없습니다.
 
 GitHub Pages로 올리려면 저장소의 Settings → Pages에서 Source를 "Deploy from a branch", 브랜치를 `main`, 폴더를 `/ (root)`로 고르면 됩니다.
 
@@ -14,6 +14,7 @@ GitHub Pages로 올리려면 저장소의 Settings → Pages에서 Source를 "De
 - **생업:** 농사, 낚시, 채집, 곤충, 요리와 나만의 상표, 장사, 채광, 공예, 목장
 - **자동화:** 보관 상자와 기계 붙이기 → 로봇과 다람쥐 일꾼 → 벨트, 집게 팔, 분류기
 - **대륙:** 시작 마을, 큰 호수, 숲, 풍차 들판, 항구 도시, 모래 해변, 날마다 바뀌는 20층 동굴
+- **이웃:** 대륙에서 만나 말하기, 꺼져 있어도 팔리는 장터, 섬 구경과 방명록, 편지와 선물, 친구, 신고와 차단 ([서버 여는 법](server/README.md)을 따라 한 뒤에 켜집니다)
 - **그 밖에:** 사계절과 날씨, 도감, 박물관, 의뢰, 비석의 비밀
 
 ## 폴더
@@ -26,11 +27,14 @@ GitHub Pages로 올리려면 저장소의 Settings → Pages에서 Source를 "De
 | `js/game.js` | 하루, 농사, 낚시, 장사, 건축 규칙 |
 | `js/auto.js` | 기계, 벨트, 일꾼, 목장, 동굴, 박물관 규칙 |
 | `js/render.js`, `js/audio.js` | 화면과 소리 |
-| `js/ui.js`, `js/ui2.js`, `js/main.js` | 창, 입력, 게임 돌리기 |
+| `js/config.js`, `js/net.js` | 온라인 서버 주소와 이웃 기능 |
+| `js/ui.js`, `js/ui2.js`, `js/ui3.js`, `js/main.js` | 창, 입력, 게임 돌리기 |
+| `server/` | 서버 보안 규칙과 여는 법 |
+| `lib/` | Firebase 라이브러리 (Apache 2.0) |
 
 ## 앞으로
 
-1. 사람 만나기, 채팅, 섬 방문, 우편, 신고와 차단
-2. 윈도우와 안드로이드 설치 파일
+1. 윈도우와 안드로이드 설치 파일
+2. 공동 농장, 낚시 대회와 축제, 새 지역
 
 글꼴은 [Galmuri](https://github.com/quiple/galmuri)이며 SIL Open Font License를 따릅니다. (`font/Galmuri-LICENSE.txt`)

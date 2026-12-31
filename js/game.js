@@ -59,7 +59,7 @@ const npcHome = id => ({ bori: [V.x - 14.5, V.y - 10.5], mangchi: [V.x - .5, V.y
 let saveOk = true;
 function save() { if (!S) return; S.x = P.x; S.y = P.y; try { localStorage.setItem(SAVE_KEY, exportSave()); saveOk = true; } catch (e) { saveOk = false; } }
 const exportSave = () => JSON.stringify({ S: { ...S, x: P.x, y: P.y }, isle: packMap(M.isle) });
-function importSave(txt) { const d = JSON.parse(txt); if (!d.S || !d.isle || d.S.v !== 1) throw new Error('bad save'); const isle = unpackMap(d.isle, 'isle'); S = upgradeSave(d.S); M.isle = isle; P.sit = P.path = null; routing = null; setupMain(); placeForage(); if (S.map === 'cave') { S.map = 'main'; S.x = CAVE.x + .5; S.y = CAVE.y + 1.6; } if (S.x == null) { S.x = DOCK.x + .5; S.y = DOCK.y - 1.5; } P.x = S.x; P.y = S.y; return true; }
+function importSave(txt) { const d = JSON.parse(txt); if (!d.S || !d.isle || d.S.v !== 1) throw new Error('bad save'); const isle = unpackMap(d.isle, 'isle'); S = upgradeSave(d.S); M.isle = isle; P.sit = P.path = null; routing = null; setupMain(); placeForage(); if (S.map === 'cave') { S.map = 'main'; S.x = CAVE.x + .5; S.y = CAVE.y + 1.6; } if (S.map === 'visit') { S.map = 'isle'; [S.x, S.y] = isle.spawn; } if (S.x == null) { S.x = DOCK.x + .5; S.y = DOCK.y - 1.5; } P.x = S.x; P.y = S.y; return true; }
 const readSave = () => { try { return localStorage.getItem(SAVE_KEY); } catch (e) { return null; } };
 
 // ── 하루 ──
@@ -124,7 +124,7 @@ function travel(to) {
 // ── 무엇을 할 수 있는지 살펴보기 ──
 const sq = (x, y) => (x + .5 - P.x) ** 2 + (y + .5 - P.y) ** 2;
 function actionAt(x, y) {
-  const m = cur(), o = m.at(x, y), i = m.i(x, y);
+  const m = cur(), o = m.at(x, y), i = m.i(x, y); if (S.map === 'visit' && o) return visitAction(o, x, y);
   if (o) switch (o.t) {
     case 'tree': return o.fix ? null : { label: '베기', x, y, fn: () => hit(o, x, y, 'axe') };
     case 'rock': return { label: '캐기', x, y, fn: () => hit(o, x, y, 'pick') };
@@ -148,6 +148,10 @@ function actionAt(x, y) {
   }
   return null;
 }
+function visitAction(o, x, y) { // 남의 섬에서는 구경만 한다
+  const mk = (label, w, fn) => ({ label, x, y, w, fn }); if (o.t === 'boat') return mk('배 타기', -.3, () => travel('isle')); if (o.t !== 'b') return null; const u = BUILD[o.id].use;
+  if (u === 'sit') return mk('앉기', .2, () => { P.sit = [P.x, P.y]; P.x = x + .5; P.y = y + .5; P.path = null; sfx('pick'); }); if (u === 'piano') return mk('연주하기', -.2, () => { sfx('piano'); floatAt('♪ ♬ ♪'); }); if (u === 'sign' && o.txt) return mk('읽기', -.2, () => hooks.open('talk', { n: '나무 간판', say: o.txt })); return null;
+}
 function getTarget() {
   if (fishing) return { label: fishing.phase === 'ring' ? '당기기' : '기다리는 중', fn: () => reel() }; if (P.sit) return { label: '일어나기', fn: stand };
   if (cur().at(Math.floor(P.x), Math.floor(P.y))?.t === 'ladder') return actionAt(Math.floor(P.x), Math.floor(P.y)); // 사다리 위에서는 내려가기가 먼저
@@ -155,6 +159,7 @@ function getTarget() {
   if (S.map === 'main') for (const n of npcs) { const d = Math.hypot(n.x - fx, n.y - fy) - .35; if (d < Math.min(bs, 1.5)) { bs = d; best = { label: '이야기', npc: n, fn: () => talk(n) }; } }
   const life = lifeTarget(fx, fy, Math.min(bs, 1.4)); if (life) { best = life; bs = life.bs; }
   for (const b of bugs) { const d = Math.hypot(b.x - fx, b.y - fy) - .3; if (d < Math.min(bs, 1.5)) { bs = d; best = { label: '잡기', bug: b, fn: () => net(b) }; } }
+  for (const o of Net.others.values()) { const d = Math.hypot(o.x - fx, o.y - fy) + .1; if (d < Math.min(bs, 1.2)) { bs = d; best = { label: o.n, fn: () => { lookAt(o.x, o.y); hooks.open('peer', o); } }; } }
   const X = Math.floor(P.x), Y = Math.floor(P.y), z = cur().hgt(X, Y);
   for (let y = Y - 2; y <= Y + 2; y++) for (let x = X - 2; x <= X + 2; x++) { if (Math.abs(cur().hgt(x, y) - z) > 1 || Math.sqrt(sq(x, y)) > 1.75) continue; const d = Math.hypot(x + .5 - fx, y + .5 - fy); if (d - .5 > bs) continue; const a = actionAt(x, y); if (a && d + (a.w || 0) < bs) { bs = d + (a.w || 0); best = a; } }
   if (!best || bs > .9) for (let y = Y - 2; y <= Y + 2; y++) for (let x = X - 2; x <= X + 2; x++) if (cur().at(x, y)?.t === 'boat' && Math.sqrt(sq(x, y)) < 2.7 && (x + .5 - P.x) * P.dx + (y + .5 - P.y) * P.dy > -.2) return actionAt(x, y); // 배는 부두에서 조금 멀어도 탄다
@@ -196,7 +201,7 @@ function water(x, y) { const m = cur(), r = Math.max(lv('farm') >= 6 ? 2 : lv('f
 function harvest(o, x, y) { const c = ITEMS[o.id], sp = isSpec(c.id); swing('hand'); const n = 1 + (Math.random() < (sp ? .35 : .08)); give(qk(c.id, rollQ('farm', sp ? .15 : 0)), n); xp('farm', 6 + c.p / 9); sfx('pick'); if (c.re) { o.d = c.d - c.re; o.w = o.w || 0; } else cur().del(x, y); }
 
 // ── 낚시 ──
-function waterKind(x, y) { const m = cur(); if (S.map === 'cave') return 'cave'; if (S.map === 'isle') return m.seaMask()[m.i(x, y)] ? 'sea' : 'lake'; if (Math.hypot(x - SPRING.x, y - SPRING.y) < 5) return 'spring'; if (Math.hypot(x - LAKE.x, y - LAKE.y) < 34) return 'lake'; if (lineDist(x, y, RIVER) < 6 && y < 214) return 'river'; return m.seaMask()[m.i(x, y)] ? 'sea' : 'lake'; }
+function waterKind(x, y) { const m = cur(); if (S.map === 'cave') return 'cave'; if (S.map === 'isle' || S.map === 'visit') return m.seaMask()[m.i(x, y)] ? 'sea' : 'lake'; if (Math.hypot(x - SPRING.x, y - SPRING.y) < 5) return 'spring'; if (Math.hypot(x - LAKE.x, y - LAKE.y) < 34) return 'lake'; if (lineDist(x, y, RIVER) < 6 && y < 214) return 'river'; return m.seaMask()[m.i(x, y)] ? 'sea' : 'lake'; }
 const inTime = t => !t || (h => (h >= t[0] && h < t[1]))(hour());
 function cast(x, y) {
   if (!spend(4, 'fish')) return; const w = waterKind(x, y), sp = w === 'spring', kind = sp ? 'lake' : w, pool = Object.values(ITEMS).filter(f => f.cat === 'fish' && f.w === kind && f.s.includes(season()) && inTime(f.t)), rare = 1 + lv('fish') * .08 + (S.news.ev === 'fish' ? .6 : 0) + (isWet(S.weather) ? .25 : S.weather === 'fog' ? .8 : 0);
