@@ -52,3 +52,5 @@ input,textarea,select{border-radius:14px!important;border:2px solid var(--line)!
 @media(prefers-reduced-motion:reduce){.panel.enter>.body{animation:none}}
 .sw7 i,.sw7 i::after,.sw7 i::before{border-radius:99px!important}.plate img,.cell img,.slot img,.item img,img{object-fit:contain}
 .chart7{background:#58c0dc!important;border:0!important;border-radius:24px;box-shadow:none}.sk7 i{border-radius:99px}
+#act{clip-path:none!important}
+:is(#hp,#air) b{color:#fff!important;text-shadow:0 1px 3px #3d2e33,0 0 2px #3d2e33!important}
