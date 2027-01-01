@@ -18,7 +18,7 @@
         },
         "look": {
           "$k": {
-            ".validate": "$k.matches(/^(hair|hc|sc|shirt|pants|hat)$/) && ((newData.isString() && newData.val().length <= 8) || newData.isNumber())"
+            ".validate": "($k.matches(/^(hair|hc|sc|shirt|pants|hat|top|bot|acc)$/) && ((newData.isString() && newData.val().length <= 8) || newData.isNumber())) || ($k === 'pat' && newData.isString() && newData.val().matches(/^[.0-9a-f]{120}$/))"
           }
         },
         "t": {
@@ -46,7 +46,7 @@
           },
           "look": {
             "$k": {
-              ".validate": "$k.matches(/^(hair|hc|sc|shirt|pants|hat)$/) && ((newData.isString() && newData.val().length <= 8) || newData.isNumber())"
+              ".validate": "($k.matches(/^(hair|hc|sc|shirt|pants|hat|top|bot|acc)$/) && ((newData.isString() && newData.val().length <= 8) || newData.isNumber())) || ($k === 'pat' && newData.isString() && newData.val().matches(/^[.0-9a-f]{120}$/))"
             }
           },
           "p": {
@@ -416,6 +416,76 @@
         ".read": "auth != null",
         ".write": "auth != null && ((!data.exists() && newData.exists() && newData.parent().parent().child('farms').child(newData.val()).child('code').val() === $c && newData.parent().parent().child('farms').child(newData.val()).child('own').val() === auth.uid) || (data.exists() && !newData.exists() && root.child('farms').child(data.val()).child('own').val() === auth.uid && newData.parent().parent().child('farms').child(data.val()).child('code').val() !== $c))",
         ".validate": "newData.isString() && newData.val().length <= 40"
+      }
+    },
+    "clubs": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "t"
+      ],
+      "$c": {
+        ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('own').val() === auth.uid && !root.child('bans').child(auth.uid).exists() && newData.parent().parent().child('clubm').child($c).child(auth.uid).exists()) || (data.exists() && data.child('own').val() === auth.uid && (!newData.exists() || !root.child('bans').child(auth.uid).exists())))",
+        ".validate": "$c.matches(/^[A-Za-z0-9_-]{1,40}$/) && newData.hasChildren(['n', 'd', 'em', 'own', 't'])",
+        "n": {
+          ".validate": "newData.isString() && newData.val().length > 1 && newData.val().length <= 12"
+        },
+        "d": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "em": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 95 && newData.val() % 1 === 0"
+        },
+        "own": {
+          ".validate": "newData.val() === auth.uid || root.child('clubm').child($c).child(newData.val()).exists()"
+        },
+        "t": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "$x": {
+          ".validate": false
+        }
+      }
+    },
+    "clubm": {
+      "$c": {
+        ".read": "auth != null",
+        "$u": {
+          ".write": "auth != null && ((auth.uid === $u && (!newData.exists() || (!root.child('bans').child(auth.uid).exists() && newData.parent().parent().parent().child('clubs').child($c).exists() && (!root.child('clubs').child($c).exists() || !root.child('blocks').child(root.child('clubs').child($c).child('own').val()).child(auth.uid).exists())))) || (!newData.exists() && root.child('clubs').child($c).child('own').val() === auth.uid))",
+          ".validate": "newData.hasChildren(['n', 'p', 'w', 't'])",
+          "n": {
+            ".validate": "newData.val() === root.child('players').child(auth.uid).child('n').val()"
+          },
+          "p": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000 && newData.val() % 1 === 0"
+          },
+          "w": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= now / 604800000 + 1"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$x": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "clubsay": {
+      "$c": {
+        ".read": "auth != null && root.child('clubm').child($c).child(auth.uid).exists()",
+        "$u": {
+          ".write": "auth != null && ((auth.uid === $u && (!newData.exists() || (root.child('clubm').child($c).child(auth.uid).exists() && !root.child('bans').child(auth.uid).exists() && (!data.exists() || now - data.child('t').val() > 2000)))) || (!newData.exists() && root.child('clubs').child($c).child('own').val() === auth.uid))",
+          ".validate": "newData.hasChildren(['m', 't'])",
+          "m": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+          },
+          "t": {
+            ".validate": "newData.val() === now"
+          },
+          "$x": {
+            ".validate": false
+          }
+        }
       }
     }
   }

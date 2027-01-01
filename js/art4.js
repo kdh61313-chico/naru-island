@@ -14,13 +14,6 @@ GRASS.push(['#a4c860', '#b8d870', '#88ac4c']); FOREST.push(['#94b858', '#a8cc68'
 CAVEC.push(['#d4e0f0', '#8494b8', '#f8fcff', '#e4eefa'], ['#d8a868', '#b87c4c', '#f0c888', '#dcb074']);
 
 const crown4 = (g, a, x, y, c) => { for (let k = 0; k < 9; k++) g.e(x + Math.cos(k * .7) * a, y + Math.sin(k * .7) * a * .3, 1.6, 1.5, c[k % c.length]); };
-{ // 모자
-  const old = personSprite; personSprite = (k, back, f) => { if (!['fur', 'wrap', 'flower'].includes(k.hat)) return old(k, back, f); const b = old({ ...k, hat: '' }, back, f); return spr(`h${k.hair}${k.hc}${k.sc}${k.shirt}${k.pants}${k.hat}|${back ? 1 : 0}|${f}`, 26, 34, 13, 31, g => { g.x.drawImage(b.cv, 0, 0); const y = (f === 1 || f === 3 ? -1 : 0) + (f === 4 ? 4 : 0);
-    if (k.hat === 'fur') { g.e(13, 6 + y, 8, 5, '#b85048').e(12, 4.5 + y, 5, 2.4, '#d87060').r(5, 7 + y, 16, 4, '#f4ecdc').r(5, 10 + y, 16, 1, '#d0c0a8').e(13, 1.5 + y, 2.4, 2, '#f4ecdc'); if (!back) g.r(4, 10 + y, 3, 6, '#f4ecdc').r(19, 10 + y, 3, 6, '#dccdb4'); }
-    else if (k.hat === 'wrap') { g.e(13, 6 + y, 8.4, 5.4, '#f8f0dc').r(5, 7 + y, 16, 3, '#e4d4b0').l(6, 8 + y, 18, 4 + y, '#d0bc90').l(8, 9 + y, 20, 6 + y, '#d0bc90'); if (back) g.r(9, 10 + y, 8, 9, '#f0e4c8'); else g.e(13, 7 + y, 1.6, 1.6, '#3fa39a').r(4, 10 + y, 2, 9, '#e4d4b0'); }
-    else crown4(g, 7, 13, 6.4 + y, ['#ff80a8', '#fff4d8', '#ffd24a', '#78c860']); g.out(); }); };
-}
-
 // ── 물건 그림 ──
 Object.assign(ICON3, {
   iceflower: g => { for (let k = 0; k < 6; k++) { const a = k * 1.047, X = 9 + Math.cos(a) * 7, Y = 9 + Math.sin(a) * 7, q = .32; g.poly([[9, 9], [9 + Math.cos(a - q) * 4.6, 9 + Math.sin(a - q) * 4.6], [X, Y], [9 + Math.cos(a + q) * 4.6, 9 + Math.sin(a + q) * 4.6]], k % 2 ? '#8cc8f8' : '#d8f4ff'); } g.e(9, 9, 2, 2, '#fff8c0'); },

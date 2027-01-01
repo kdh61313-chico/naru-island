@@ -7,7 +7,7 @@ Object.assign(ITEMS.coal, { buy: 22 }); Object.assign(ITEMS.copper, { buy: 34 })
 function upgradeSave(s) {
   for (const k in SKILLS) s.skills[k] ??= { lv: 0, xp: 0 }; for (const n of NPCS) s.npc[n.id] ??= { h: 0, gift: -1, talk: -1 };
   if (!s.stage) { s.cut = {}; s.picked = []; if (s.map === 'main') { s.x = null; } s.stage = 2; } // 대륙 크기가 달라져 칸 번호를 새로 센다
-  s.tools ??= TOOL0(); s.animals ??= []; s.workers ??= []; s.museum ??= {}; s.mined ??= {}; s.best ??= 0; s.floor ??= 1; s.harb ??= 0; s.stat.made ??= 0; s.buff ??= null; s.lock ??= {}; s.maps ??= []; s.gone ??= {}; s.seen ??= {}; s.own ??= {}; s.size ??= {}; s.tok ??= 0; s.ruin ??= 0; s.cont ??= null; s.fest ??= null; s.arms ??= { sword: 0, sling: 0, armor: 0 }; s.fog ??= { bag: {}, coin: 0, hp: 100, king: -1, solo: 1 }; s.stat.foe ??= 0; s.coop ??= null; s.sea ??= { at: 0, k: 'fruit', tank: 0, air: 0, seen: {}, n: 0 }; s.arc ??= { tk: 0, hi: {}, n: 0 }; return s;
+  s.tools ??= TOOL0(); s.animals ??= []; s.workers ??= []; s.museum ??= {}; s.mined ??= {}; s.best ??= 0; s.floor ??= 1; s.harb ??= 0; s.stat.made ??= 0; s.buff ??= null; s.lock ??= {}; s.maps ??= []; s.gone ??= {}; s.seen ??= {}; s.own ??= {}; s.size ??= {}; s.tok ??= 0; s.ruin ??= 0; s.cont ??= null; s.fest ??= null; s.arms ??= { sword: 0, sling: 0, armor: 0 }; s.fog ??= { bag: {}, coin: 0, hp: 100, king: -1, solo: 1 }; s.stat.foe ??= 0; s.coop ??= null; s.sea ??= { at: 0, k: 'fruit', tank: 0, air: 0, seen: {}, n: 0 }; s.arc ??= { tk: 0, hi: {}, n: 0 }; s.club ??= null; s.pats ??= []; s.arts ??= []; s.fits ??= []; s.oc ??= null; return s;
 }
 
 // ── 상자, 기계, 벨트 사이로 물건 옮기기 ──

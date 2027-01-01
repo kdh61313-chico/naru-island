@@ -2,7 +2,7 @@
 // ───────── 가방과 가게: 왼쪽에서 고르고 오른쪽에서 자세히 본다 ─────────
 const stars = q => (q ? `<span class="stars q${q}" aria-label="${QUAL[q]} 품질">${'★'.repeat(q)}</span>` : ''), won = n => n.toLocaleString();
 const slot = (k, sel, tag = '', at = '') => `<button type="button" class="slot${S.lock[k] ? ' locked' : ''}" data-k="${esc(k)}" aria-pressed="${!!sel}" title="${esc(nameOf(k))}" ${at}>${icon(k)}${stars(info(k).q)}<b>${esc(info(k).n)}</b><small>${tag}</small></button>`;
-const catIcon = { all: null, seed: 'seed_turnip', crop: 'strawberry', forage: 'herb', fish: 'koi', bug: 'monarch', ore: 'ruby', relic: 'ammonite', animal: 'egg', good: 'honey', spice: 'sugar', mat: 'wood' };
+const catIcon = { all: null, seed: 'seed_turnip', crop: 'strawberry', forage: 'herb', fish: 'koi', bug: 'whitebf', ore: 'ruby', relic: 'ammonite', animal: 'egg', good: 'honey', spice: 'sugar', mat: 'wood' };
 const catTab = (c, on, n) => `<button type="button" data-t="${c}" aria-pressed="${on}" ${n ? '' : 'disabled'}>${catIcon[c] && ITEMS[catIcon[c]] ? icon(catIcon[c]) : c === 'dish' ? `<img alt="" src="${iconUrl(dishIcon({ style: 'soup', main: 'turnip', adds: [] }))}">` : tool('hand')}<span>${c === 'all' ? '전부' : CATS[c]}</span></button>`;
 const FEEDS = i => i.r?.food || i.food || ['crop', 'forage', 'spice', 'fish'].includes(i.cat) && !['shell', 'conch', 'coral', 'starfish'].includes(i.id) || i.cat === 'animal' && i.id !== 'wool' || i.made === 'jar' || i.made === 'juice' || i.made === 'dry' || ['mayo', 'cheese', 'honey'].includes(i.id);
 /** 물건이 무엇에 쓰이는지 짧게 */

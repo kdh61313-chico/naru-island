@@ -337,27 +337,6 @@ function toolSprite(t) { return spr('tool' + t, 18, 18, 9, 9, g => { const H = '
 
 // ───────── 사람 ─────────
 const HAIRS = ['짧은 머리', '단발', '긴 머리', '똥머리'];
-function personSprite(k, back, f) { // 오른쪽을 보는 모습. 왼쪽은 뒤집어 쓴다. f: 0~3 걷기, 4 앉기, 5 눈 감기, 6 만세
-  return spr(`h${k.hair}${k.hc}${k.sc}${k.shirt}${k.pants}${k.hat || ''}|${back ? 1 : 0}|${f}`, 26, 34, 13, 31, g => {
-    const step = [0, 1, 0, -1][f] || 0, sit = f === 4, bob = f === 1 || f === 3 ? -1 : 0, y = bob + (sit ? 4 : 0), H = k.hc, h2 = dark(H, .22), hl = lite(H, .25);
-    if (sit) g.r(9, 27, 4, 3, k.pants).r(14, 27, 4, 3, k.pants).r(12, 29, 2, 2, '#5b3a3a').r(17, 29, 2, 2, '#5b3a3a');
-    else { g.r(9, 26 + y, 3, 4 - Math.max(0, step) - y, k.pants).r(14, 26 + y, 3, 4 - Math.max(0, -step) - y, dark(k.pants, .15)); g.r(9, 29 - Math.max(0, step), 3 + (back ? 0 : 1), 2, '#5b3a3a').r(14, 29 - Math.max(0, -step), 3 + (back ? 0 : 1), 2, '#5b3a3a'); }
-    if (k.hair === 2) g.r(7, 13 + y, 12, back ? 10 : 8, h2); if (k.hair === 3) g.e(13, 3 + y, 3.5, 3, H).p(12, 2 + y, hl);
-    g.r(8, 19 + y, 10, 7, k.shirt).r(15, 19 + y, 3, 7, dark(k.shirt, .18)).r(8, 25 + y, 10, 2, k.pants); if (!back) g.r(12, 19 + y, 3, 1, lite(k.shirt, .5));
-    if (f === 6) g.r(5, 14, 2, 6, k.shirt).r(4, 11, 2, 3, k.sc).r(19, 14, 2, 6, dark(k.shirt, .18)).r(20, 11, 2, 3, k.sc); else g.r(6, 20 + y + step, 2, 4, k.shirt).r(6, 24 + y + step, 2, 2, k.sc).r(18, 20 + y - step, 2, 4, dark(k.shirt, .18)).r(18, 24 + y - step, 2, 2, k.sc);
-    g.e(13, 12 + y, 7.4, 7, k.sc);
-    if (back) { g.e(13, 11.5 + y, 7.6, 7.2, H).e(11, 8 + y, 4, 2.6, hl); if (k.hair === 1) g.r(6, 13 + y, 14, 6, H).r(6, 18 + y, 14, 1, h2); if (k.hair === 2) g.r(6, 12 + y, 14, 12, H).r(6, 22 + y, 14, 2, h2); if (k.hair === 0) g.r(9, 17 + y, 8, 1, k.sc); }
-    else {
-      for (let yy = 4; yy < 12; yy++) for (let x = 5; x < 21; x++) if (((x + .5 - 13) / 7.6) ** 2 + ((yy + .5 - 11.5) / 7.4) ** 2 < 1 && (yy < 9 || x < 8 && yy < 13 || x > 18 && yy < 11)) g.p(x, yy + y, yy < 7 && x < 13 && x > 8 ? hl : H);
-      g.r(8, 8 + y, 4, 2, H).r(15, 8 + y, 3, 1, H); if (k.hair) g.r(5, 9 + y, 3, k.hair === 3 ? 4 : 9, H).r(5, 9 + y, 1, k.hair === 3 ? 4 : 9, h2); if (k.hair === 1 || k.hair === 2) g.r(19, 10 + y, 2, 7, h2);
-      if (f === 5) g.r(12, 14, 2, 1, INK).r(17, 14, 2, 1, INK); else if (f === 6) g.p(11, 13, INK).p(12, 12, INK).p(13, 13, INK).p(16, 13, INK).p(17, 12, INK).p(18, 13, INK).r(14, 16, 3, 2, '#b8404a'); else g.r(12, 12 + y, 2, 3, INK).r(17, 12 + y, 2, 3, INK).p(12, 12 + y, '#ffffff').p(17, 12 + y, '#ffffff'); g.r(10, 15 + y, 2, 1, mix(k.sc, '#ef5f6a', .5)).p(19, 15 + y, mix(k.sc, '#ef5f6a', .5)); if (f !== 6) g.r(15, 16 + y, 1, 1, dark(k.sc, .45));
-    }
-    if (k.hat === 'straw') g.e(13, 8 + y, 11, 3, '#e8c05a').e(13, 5 + y, 6, 4, '#f2d27a').r(7, 7 + y, 12, 1, '#e0604a');
-    if (k.hat === 'band') g.r(6, 7 + y, 14, 2, '#f2f0e8').r(6, 8 + y, 14, 1, '#c9c4d8');
-    if (k.hat === 'chef') g.r(8, 3 + y, 10, 5, '#ffffff').e(13, 3 + y, 6.5, 3.4, '#ffffff').r(8, 7 + y, 10, 1, '#d3dcec');
-    g.out();
-  });
-}
 function boatSprite() { return isoSpr('boat', 60, 50, 30, 34, 0, i => i.box(-.3, .1, 1.3, .9, 0, 7, '#b87a48', '#8a5535', (s, k, y0, x, y, c) => (y - y0 < 2 ? lite(c, .4) : (y - y0 | 0) % 3 === 0 ? dark(c, .15) : c)).box(.1, .1, .25, .9, 7, 8, '#d9a06a').box(.75, .1, .9, .9, 7, 8, '#d9a06a')); }
 const shadow = (rx, ry) => spr(`sh${rx}|${ry}`, rx * 2 + 2, ry * 2 + 2, rx + 1, ry + 1, g => g.e(rx + 1, ry + 1, rx, ry, 'rgba(40,25,70,.26)'));
 const _url = new Map();
