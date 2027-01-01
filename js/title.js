@@ -86,19 +86,10 @@ function titleBeam() {
 const T0joy = () => Title.t - Title.joy;
 
 // ── 섬처럼 생긴 글자 ──
-const GLYPH = [ // 51×60 칸 위의 획: 네모는 [x, y, 폭, 높이], 여러 점은 다각형
-  [[1, 6, 10, 40], [1, 36, 26, 10], [32, 0, 10, 60], [41, 22, 10, 10]],
-  [[6, 0, 38, 7], [35, 0, 9, 21], [6, 14, 38, 7], [6, 14, 9, 21], [6, 28, 39, 7], [0, 41, 51, 8], [21, 48, 10, 12]],
-  [{ p: [[13, 0], [22, 0], [22, 9], [10, 29], [0, 29]] }, { p: [[14, 8], [21, 3], [31, 29], [21, 29]] }, [39, 0, 10, 32], [30, 9, 10, 8], [8, 36, 41, 7], [8, 36, 9, 24], [40, 36, 9, 24], [8, 53, 41, 7]]];
+/** 풀 덮인 흙 글자. 겹겹이 칠한 둥근 글자에 꽃을 얹는다 */
 function logoLetter(n, s) {
-  const W = 66, H = 82, OX = 7, OY = 13, g = new Px(W, H, 1), on = new Uint8Array(W * H), top = ['#8fd36a', '#5fb556', '#e9b64c', '#ffffff'][s], tl = ['#c4ee8c', '#93d877', '#ffe08a', '#ffffff'][s], td = ['#4f9c48', '#35803f', '#b9722f', '#b9cfe8'][s];
-  for (const q of GLYPH[n]) { const pts = q.p ? q.p.map(([a, b]) => [a + OX, b + OY]) : null; g.mk = (x, y) => { on[y * W + x] = 1; }; g.poly(pts || [[q[0] + OX, q[1] + OY], [q[0] + q[2] + OX, q[1] + OY], [q[0] + q[2] + OX, q[1] + q[3] + OY], [q[0] + OX, q[1] + q[3] + OY]], () => null); } g.mk = null;
-  const at = (x, y) => x >= 0 && y >= 0 && x < W && y < H && on[y * W + x], D = 5;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(x, y)) for (let d = 1; d <= D; d++) if (!at(x, y + d)) g.p(x, y + d, d < 2 ? '#d98a4e' : d < 4 ? (hash(x, y + d, 5) < .2 ? '#a65a3a' : '#bd6a42') : '#8a4632');
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(x, y)) { const k = (y - OY) / 60, c = k + (hash(x, y, 9) - .5) * .22 > .55 ? '#ffe2ac' : '#fff6e0'; g.p(x, y, !at(x + 1, y) ? '#f0c68a' : !at(x - 1, y) ? '#ffffff' : c); }
-  for (let x = 0; x < W; x++) for (let y = 0, open = 1; open && y < H; y++) if (at(x, y)) { open = 0; const h = 3 + Math.floor(hash(x >> 1, 3, 31 + n) * 3); for (let d = -1; d < h; d++) if (d < 0 || at(x, y + d)) g.p(x, y + d, d < 0 ? tl : d === h - 1 ? td : d < 1 ? tl : top); }
-  g.out('#2c1f3d'); g.out('#2c1f3d'); const flower = (x, y, c) => g.r(x - 2, y - 7, 6, 4, '#2c1f3d').r(x - 1, y - 8, 4, 6, '#2c1f3d').r(x - 1, y - 7, 4, 4, c).r(x, y - 6, 2, 2, c === '#ffd45e' ? '#ff8f4a' : '#ffd45e').r(x, y - 2, 2, 2, td); if (s < 3) { if (n === 0) flower(OX + 5, OY + 6, '#ff8fbe'); if (n === 1) { flower(OX + 12, OY, '#ffffff'); flower(OX + 30, OY, '#ff7a5e'); } if (n === 2) flower(OX + 38, OY, '#ffd45e'); }
-  return g.cv;
+  const c = '나루섬'[n], [g0, g1] = [['#b5ec86', '#6cc45c'], ['#8fdc78', '#45a558'], ['#ffdc84', '#f0a04c'], ['#ffffff', '#d4e6f8']][s], T = (a, dy = 0) => `<text x="100" y="${158 + dy}" text-anchor="middle" font-family="Jua" font-size="172" stroke-linejoin="round" ${a}>${c}</text>`, fl = (x, y, r, a, k = '#ffd45e') => `<g transform="translate(${x} ${y})">${[0, 1, 2, 3, 4].map(i => `<circle cx="${(Math.cos(i * 1.257 - 1.57) * r).toFixed(1)}" cy="${(Math.sin(i * 1.257 - 1.57) * r).toFixed(1)}" r="${r * .72}" fill="${a}"/>`).join('')}<circle r="${r * .6}" fill="${k}"/></g>`;
+  return `<svg viewBox="0 0 200 206" aria-hidden="true"><defs><linearGradient id="lg${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf5"/><stop offset="1" stop-color="#ffe6bd"/></linearGradient><linearGradient id="lh${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g0}"/><stop offset="1" stop-color="${g1}"/></linearGradient></defs>${T('fill="#96573c" stroke="#96573c" stroke-width="18"', 13)}${T('fill="#c98659" stroke="#c98659" stroke-width="18"', 6)}${T(`fill="url(#lh${n})" stroke="url(#lh${n})" stroke-width="18"`)}${T(`fill="url(#lg${n})" stroke="url(#lg${n})" stroke-width="2"`)}${s === 3 ? '' : [fl(42, 50, 9, '#ff9cc0'), fl(150, 34, 8, '#ffffff') + fl(40, 176, 7, '#ffb08c'), fl(160, 52, 9, '#ffe27a', '#ff9a5c')][n]}</svg>`;
 }
 
 // ── 화면 ──
@@ -114,14 +105,13 @@ function showTitle(quick) {
   const s = season(), cnt = sv ? `${yearOf()}년째 ${SEASONS[s]} ${dayOf()}일` : '';
   $('title').innerHTML = `<div class="logo"><h1 aria-label="나루섬">${[0, 1, 2].map(i => `<span aria-hidden="true" style="--i:${i}"><b></b></span>`).join('')}</h1><p>내 섬에서, 하고 싶은 대로</p></div>
   <div class="btns">${has ? `<button type="button" class="go card" id="cont">${sv?.look ? `<img alt="" src="${manUrl(sv.look, false, 0)}">` : ''}<span><b>이어서 하기</b>${sv ? `<small>${esc(sv.isle || '')}의 ${esc(sv.name || '')}</small><small>${cnt} · ${Math.round(sv.coin || 0).toLocaleString()}코인</small>` : ''}</span></button>` : ''}<button type="button" id="new" class="${has ? 'plain' : 'go'}">${has ? '새로 시작하기' : '시작하기'}</button>${document.fullscreenEnabled && fine ? '<button type="button" id="full" class="plain">전체 화면</button>' : ''}</div><footer>${fine ? '<span><kbd>↑</kbd><kbd>↓</kbd> 고르기 <kbd>Enter</kbd> 정하기</span>' : ''}<span>${VERSION}</span></footer>`;
-  document.querySelectorAll('#title h1 b').forEach((b, i) => { const c = logoLetter(i, s); b.append(c); b.style.setProperty('--m', `url(${c.toDataURL()})`); });
-  logoSize(); $('title').classList.toggle('quick', !!quick); $('title').onpointerdown = () => { audioStart(); if (Title.t < 6 && !calm) $('title').classList.add('quick'); };
+  document.querySelectorAll('#title h1 b').forEach((b, i) => { b.innerHTML = logoLetter(i, s); });
+  $('title').classList.toggle('quick', !!quick); $('title').onpointerdown = () => { audioStart(); if (Title.t < 6 && !calm) $('title').classList.add('quick'); };
   if ($('cont')) $('cont').onclick = () => { audioStart(); hooks.fade(() => { try { importSave(has); enter(); } catch (e) { toast('저장을 읽지 못했어요. 새로 시작해 주세요.'); } }); };
   $('new').onclick = () => { audioStart(); if (has) return panel('새로 시작할까요?', '<p>지금 저장된 섬은 새 섬으로 바뀌어요. 남겨두고 싶다면 이어서 한 뒤 설정에서 저장 글을 먼저 복사해 두세요.</p><div class="acts"><button type="button" class="go" id="y">새로 시작</button><button type="button" class="plain" id="n">돌아가기</button></div>', { small: 1, bind: () => { $('y').onclick = openNew; $('n').onclick = closeTitlePanel; } }); openNew(); };
   if ($('full')) $('full').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); };
   if (fine) ($('cont') || $('new')).focus({ preventScroll: true });
 }
-/** 글자의 도트를 세계의 도트와 같은 크기로 */
-function logoSize() { const room = innerWidth < 760 ? innerWidth * .9 : innerWidth * .4, base = Math.max(2, Z + (innerWidth < 760 ? 0 : 1)) / DPR; $('title').style.setProperty('--px', Math.max(1, Math.round(Math.min(base, room / 200, innerHeight * .36 / 82) * DPR) / DPR)); }
-addEventListener('resize', () => { if (!running) setTimeout(logoSize); });
+
+
 function closeTitlePanel() { closePanel(); }

@@ -21,15 +21,15 @@ Object.assign(W3, {
   sweep() { this.acts = this.acts.filter(r => { if (r.fr === this.frame) return true; r.o.g.visible = false; if (this.frame - r.fr < 240) return true; this.dyn.remove(r.o.g); return false; }); if (this.line?.fr !== this.frame && this.line) this.line.visible = false; },
   /** 계절과 지역의 색, 보이는 땅 조각 */
   stage(m, E) {
-    const s = viewSeason(), cave = S.map === 'cave', k = cave ? 'c' + themeNow() : 's' + s; if (k !== this.sk3) { this.sk3 = k; const q = PAL3[cave ? 0 : s] || PAL3[0], C = cave ? CAVEC[themeNow()] : ['#a89cb0', '#948aa0']; [q[0], q[1], q[2], q[3], q[4], q[5], q[6], q[8], q[9], lite(C[0], .12), lite(C[1], .05), q[7]].forEach((c, i) => U3.uG.value[i].set(...linC(c))); q.slice(10, 13).forEach((c, i) => U3.uSea.value[i].set(...linC(c))); if (cave) ['#5c94b4', '#3c6c94', '#2c4c74'].forEach((c, i) => U3.uSea.value[i].set(...linC(c))); this.bg = linC(cave ? '#1c1828' : q[12]); FLOORS.forEach((f, i) => { if (!f) return; const c = FCOL[f[0]]; U3.uF0.value[i].set(...linC(lite(c[0], .08))); U3.uF1.value[i].set(...linC(c[1])); U3.uFk.value[i] = FK3[f[0]] ?? 0; }); U3.uSnowy.value = s === 3 && !cave ? 1 : 0; }
+    const s = viewSeason(), cave = S.map === 'cave', k = (cave ? 'c' + themeNow() : 's' + s) + (S.map === 'title'); if (k !== this.sk3) { this.sk3 = k; const q = PAL3[cave ? 0 : s] || PAL3[0], C = cave ? CAVEC[themeNow()] : ['#a89cb0', '#948aa0']; [q[0], q[1], q[2], q[3], q[4], q[5], q[6], q[8], q[9], lite(C[0], .12), lite(C[1], .05), q[7]].forEach((c, i) => U3.uG.value[i].set(...linC(c))); q.slice(10, 13).forEach((c, i) => U3.uSea.value[i].set(...linC(S.map === 'title' ? lite(c, [.05, .14, .22][i]) : c))); if (cave) ['#5c94b4', '#3c6c94', '#2c4c74'].forEach((c, i) => U3.uSea.value[i].set(...linC(c))); this.bg = linC(cave ? '#1c1828' : q[12]); FLOORS.forEach((f, i) => { if (!f) return; const c = FCOL[f[0]]; U3.uF0.value[i].set(...linC(lite(c[0], .08))); U3.uF1.value[i].set(...linC(c[1])); U3.uFk.value[i] = FK3[f[0]] ?? 0; }); U3.uSnowy.value = s === 3 && !cave ? 1 : 0; }
     const pts = [[0, 0], [1, 0], [0, 1], [1, 1]].flatMap(([u, v]) => [this.ray(u, v)(0), this.ray(u, v)(1.3)]), x0 = Math.min(...pts.map(p => p[0])) - 2, x1 = Math.max(...pts.map(p => p[0])) + 2, z0 = Math.min(...pts.map(p => p[1])) - 2, z1 = Math.max(...pts.map(p => p[1])) + 2, c = pts.map(p => [(p[0] + p[1]) * SQ, (p[0] - p[1]) * SQ]), a0 = Math.min(...c.map(p => p[0])) - 1, a1 = Math.max(...c.map(p => p[0])) + 3, b0 = Math.min(...c.map(p => p[1])) - 1, b1 = Math.max(...c.map(p => p[1])) + 1; W3.field(m, Math.floor(x0), Math.floor(z0), Math.ceil(x1), Math.ceil(z1)); let n = 0; const A = this.to.array; for (let z = Math.floor(z0 / 8) * 8; z < z1; z += 8) for (let x = Math.floor(x0 / 8) * 8; x < x1; x += 8) { const p = (x + z + 8) * SQ, q = (x - z) * SQ; if (p + 5.7 < a0 || p - 5.7 > a1 || q + 5.7 < b0 || q - 5.7 > b1 || n > 255) continue; A[n * 2] = x; A[n * 2 + 1] = z; n++; } this.tg.instanceCount = n; this.to.needsUpdate = true;
   },
 });
 //            풀1       풀2       모래1     모래2     숲1       숲2       흙벽1     흙벽2     밭1       밭2       얕은물    물        깊은물
-const PAL3 = [['#8ccf62', '#a5dd74', '#f6e3b2', '#fdf0cf', '#74bc5c', '#8acc68', '#c98f5e', '#a46a45', '#a8704c', '#bf8860', '#8ce8dc', '#50c4d8', '#3a9ccc'],
-  ['#7cc656', '#96d868', '#f8e2a8', '#fff0c8', '#62b052', '#7ac45e', '#c98f5e', '#a46a45', '#a8704c', '#bf8860', '#84ecdc', '#40c0dc', '#2c94cc'],
-  ['#d4b45c', '#e6ca74', '#f4dcae', '#fcecca', '#cc9450', '#dca860', '#c08458', '#9c6444', '#a06a48', '#b8805c', '#90dcd4', '#54b4cc', '#4088b8'],
-  ['#e6eef8', '#f8fbff', '#ece6dc', '#f8f4ec', '#d8e4f0', '#ecf4fc', '#b49484', '#94746c', '#9c7c6c', '#b4948064'.slice(0, 7), '#b4e4f0', '#78bcdc', '#4c8cbc'],
+const PAL3 = [['#8ccf62', '#a5dd74', '#f6e3b2', '#fdf0cf', '#74bc5c', '#8acc68', '#c98f5e', '#a46a45', '#a8704c', '#bf8860', '#8ce8dc', '#5cd0e0', '#4cb8dc'],
+  ['#7cc656', '#96d868', '#f8e2a8', '#fff0c8', '#62b052', '#7ac45e', '#c98f5e', '#a46a45', '#a8704c', '#bf8860', '#84ecdc', '#4cccE4'.toLowerCase(), '#3cb0dc'],
+  ['#d4b45c', '#e6ca74', '#f4dcae', '#fcecca', '#cc9450', '#dca860', '#c08458', '#9c6444', '#a06a48', '#b8805c', '#90dcd4', '#60c0d4', '#54a4c8'],
+  ['#e6eef8', '#f8fbff', '#ece6dc', '#f8f4ec', '#d8e4f0', '#ecf4fc', '#b49484', '#94746c', '#9c7c6c', '#b4948064'.slice(0, 7), '#b4e4f0', '#84c8e0', '#64a8d0'],
   ['#ecd098', '#f6e2b4', '#f0d8a0', '#faeac4', '#e0bc80', '#ecce94', '#d49c64', '#b47c50', '#b88458', '#cc9c6c', '#84e4d4', '#3cb8c4', '#2c8cac'],
   ['#84a894', '#98bca4', '#c8c8b4', '#d8d8c4', '#688c80', '#7ca090', '#8c8078', '#6c645c', '#7c6c60', '#948474', '#98c8c8', '#6ca0b0', '#4c7c94'],
   ['#e8dcb8', '#f4ecd0', '#ecdcb0', '#faf0d0', '#7cc4a8', '#94d4b4', '#a8a0a8', '#8c8490', '#a09080', '#b4a490', '#68c8dc', '#3c98c4', '#2c6ca0']];
@@ -40,6 +40,9 @@ pickTile = (X, Y) => { const f = W3.ray(X / innerWidth, Y / innerHeight), m = cu
 drawGround = (m, x, y, sx, sy, s, occ) => { if (occ) return; const f = m.floor(x, y); if (f && m.ground(x, y) === G.WATER) W3.add(kit('deck3' + f), x + .5, y + .5, m.px(x, y) * UZ); };
 blit = () => {};
 const kitRoof = (s, n, e, q, w, ed, rg) => kit(`r${s}|${n}${e}${q}${w}|${ed}|${rg}`);
+const ROOFY = (WALL_H + 3.3) * UZ;
+/** 뻗어 나가는 위험 자리 */
+function zone3(x, y, a, b, len, w, q, h) { const g = kit('zone3b'), f = Math.atan2(-b, a); W3.add(g, x, y, h, false, { r: f, sx: len, sz: w * 2 }, .28); W3.add(g, x, y, h + .01, false, { r: f, sx: Math.max(.01, len * q), sz: w * 2 }, .45); }
 const at3 = (k, x, y, h, al, o, f) => W3.add(typeof k === 'string' ? kit(k) : k, x, y, h, f, o, al);
 
 // ── 사람과 짐승 ──
