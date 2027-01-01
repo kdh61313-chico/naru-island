@@ -6,7 +6,7 @@ Object.assign(Gfx, {
   init() { const c = $('gl'); this.ok = W3.init(c); this.on = true; }, warm() {}, blob() {},
   begin() { W3.dt = Math.min(.1, Math.max(0, T - (W3.lt ?? T))); W3.lt = T; W3.begin(); this.n = 0; },
   put(sp, x, y, flip, h, al, o) { if (!sp || sp.key === 'nil') return; const k = sp.key, b = y + h + W3.CY, a = x + W3.CX, X = (a / 16 + b / 8) / 2, Z3 = (b / 8 - a / 16) / 2; let H = h; const m = cur(), g = m.px(Math.floor(X), Math.floor(Z3)); if (H < g && H > g - 7) H = g; if (/^r\d+\|/.test(k)) H += 3.3; if (sp.rig) return W3.actor(sp, X, Z3, H * UZ, flip, o); if (al == null && hides(k, X, Z3)) al = .5; W3.add(sp, X, Z3, H * UZ, flip, o, al); },
-  end(E) { const m = cur(); for (const l of E.lights) { const a = l[0] + W3.CX, b = l[4] + W3.CY; W3.lampAt((a / 16 + b / 8) / 2, (b / 8 - a / 16) / 2, l[5] * UZ + .1, Math.max(.8, l[2] * UX * 1.25), l[3], l[6] * 1.1); } W3.q = VIEW.gfx; W3.size(ov.width, ov.height); W3.stage(m, E); W3.draw(E); W3.sweep(); },
+  end(E) { const m = cur(); for (const l of E.lights) { const a = l[0] + W3.CX, b = l[4] + W3.CY; W3.lampAt((a / 16 + b / 8) / 2, (b / 8 - a / 16) / 2, l[5] * UZ + .1, Math.max(1.2, l[2] * UX * 1.9), l[3], l[6] * (1.1 + E.uNight * 2.6)); } W3.q = VIEW.gfx; W3.size(ov.width, ov.height); W3.stage(m, E); W3.draw(E); W3.sweep(); },
 });
 /** 나를 가리는 나무와 집은 비쳐 보이게 */
 function hides(k, x, z) { if (!running || S.map === 'title') return false; const big = /^giant|^mill|^lhouse/.test(k), c = k[0]; if (!big && !(/^t(oak|birch|blossom|pine|palm|mist)/.test(k) || /^r\d+\|/.test(k) || /^(wall|win|door|flw|aww)_.*full/.test(k))) return false; const dx = x - P.x, dz = z - P.y, d = (dx + dz) * SQ, l = Math.abs(dx - dz) * SQ; return d > .35 && d < (big ? 6 : c === 'r' ? 2.9 : c === 't' ? 2.5 : 1.5) && l < (big ? 2 : .95); }
@@ -26,8 +26,8 @@ Object.assign(W3, {
   },
 });
 //            풀1       풀2       모래1     모래2     숲1       숲2       흙벽1     흙벽2     밭1       밭2       얕은물    물        깊은물
-const PAL3 = [['#8ccf62', '#a5dd74', '#f6e3b2', '#fdf0cf', '#74bc5c', '#8acc68', '#c98f5e', '#a46a45', '#a8704c', '#bf8860', '#8ce8dc', '#5cd0e0', '#4cb8dc'],
-  ['#7cc656', '#96d868', '#f8e2a8', '#fff0c8', '#62b052', '#7ac45e', '#c98f5e', '#a46a45', '#a8704c', '#bf8860', '#84ecdc', '#4cccE4'.toLowerCase(), '#3cb0dc'],
+const PAL3 = [['#7cc455', '#8dd05c', '#f0d496', '#f8e2ae', '#55a452', '#64b258', '#b87848', '#965a3c', '#9c6242', '#b47a50', '#7cd8e4', '#44a8dc', '#3488c8'],
+  ['#68b84a', '#7ac652', '#f2d892', '#fae4a8', '#459848', '#54a64e', '#b87848', '#965a3c', '#9c6242', '#b47a50', '#74dce4', '#38a8e0', '#2c88cc'],
   ['#d4b45c', '#e6ca74', '#f4dcae', '#fcecca', '#cc9450', '#dca860', '#c08458', '#9c6444', '#a06a48', '#b8805c', '#90dcd4', '#60c0d4', '#54a4c8'],
   ['#e6eef8', '#f8fbff', '#ece6dc', '#f8f4ec', '#d8e4f0', '#ecf4fc', '#b49484', '#94746c', '#9c7c6c', '#b4948064'.slice(0, 7), '#b4e4f0', '#84c8e0', '#64a8d0'],
   ['#ecd098', '#f6e2b4', '#f0d8a0', '#faeac4', '#e0bc80', '#ecce94', '#d49c64', '#b47c50', '#b88458', '#cc9c6c', '#84e4d4', '#3cb8c4', '#2c8cac'],
