@@ -119,7 +119,7 @@ body:has(#shade.talk:not([hidden])) #dock{opacity:0}#dock{transition:opacity .2s
 body:has(#shade.talk:not([hidden])) #toasts{bottom:auto!important;top:112px}
 
 /* ───── 장소 이름, 날아가는 물건, 말풍선 글자 ───── */
-#place{position:fixed;left:0;right:0;top:11vh;display:grid;justify-items:center;gap:4px;pointer-events:none;opacity:0;z-index:4;color:#fff}#place b{font-weight:400;font-size:clamp(30px,3.6vw,54px);line-height:1.2;text-shadow:var(--ts)}#place span{font-size:16px;background-color:var(--hud);padding:4px 16px 5px;border-radius:var(--rad)}
+#place{position:fixed;left:0;right:0;top:17vh;display:grid;justify-items:center;gap:4px;pointer-events:none;opacity:0;z-index:4;color:#fff}#place b{font-weight:400;font-size:clamp(30px,3.6vw,54px);line-height:1.2;text-shadow:var(--ts)}#place span{font-size:16px;background-color:var(--hud);padding:4px 16px 5px;border-radius:var(--rad)}
 #place.on{animation:placeAll 3.2s both}#place.on b{animation:placeB .7s var(--out) both}#place.on span{animation:placeS .5s .28s var(--ease) both}
 .fly{position:fixed;width:36px;height:36px;margin:-18px;z-index:14;pointer-events:none}#menu .got img{animation:bag .42s var(--out)}
 .say .w{display:inline-block}.say i{font-style:normal;opacity:0;animation:type .01s calc(.12s + var(--n)*26ms) forwards}.panel.enter .who img{animation:breathe 2.4s ease-in-out infinite,hop .34s .1s 3 ease-in-out}

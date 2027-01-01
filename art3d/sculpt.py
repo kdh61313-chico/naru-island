@@ -2,7 +2,7 @@
 실행: python people.py (bpy, numpy, scikit-image 필요)"""
 import os
 for _k in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS'): os.environ.setdefault(_k, '1')
-import sys, re, pickle, subprocess, tempfile
+import sys, re, time, pickle, subprocess, tempfile
 import bpy, numpy as np, base64, json, math
 from skimage.measure import marching_cubes
 from mathutils.bvhtree import BVHTree
@@ -106,8 +106,13 @@ def mesh(f, h=.014, tris=900):
     n = normals(f, V); a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]; s = (np.cross(b - a, c - a) * (n[F[:, 0]] + n[F[:, 1]] + n[F[:, 2]])).sum(-1); F[s < 0] = F[s < 0][:, ::-1]
     return V, n, F
 OUT = {}; _r = np.random.default_rng(3); _d = _r.normal(size=(40, 3)); DIRS = _d / np.linalg.norm(_d, axis=1)[:, None]
-_no = [0]; WORK = int(os.environ.get('PART', -1)); ONLY = re.compile(os.environ.get('ONLY', '.'))
-def mine(name): _no[0] += 1; return _no[0] % 4 == WORK and bool(ONLY.search(name))
+WORK = int(os.environ.get('PART', -1)); ONLY = re.compile(os.environ.get('ONLY', '.'))
+TMP = ''; T0 = [0.]
+def mine(name): # 먼저 집는 쪽이 빚는다
+    if not ONLY.search(name): return False
+    try: os.close(os.open(os.path.join(TMP, name + '.lock'), os.O_CREAT | os.O_EXCL)); T0[0] = time.time(); return True
+    except FileExistsError: return False
+def keep(name): pickle.dump(OUT[name], open(os.path.join(TMP, name + '.pkl'), 'wb')); print('%s 점 %d 면 %d %.0f초' % (name, len(OUT[name]['p']), len(OUT[name]['i']), time.time() - T0[0]), flush=True)
 def part(name, *S, ao=.34, tint=None):
     """S: (색 이름, 모양, 삼각형 수, 촘촘함)"""
     if not mine(name): return
@@ -125,7 +130,7 @@ def part(name, *S, ao=.34, tint=None):
             if r[0] is not None: hit += k * (1 - r[3] / ao)
         sh[i] = 1 - .62 * hit / w
     if tint: sh = sh * tint(P, N, np.array(C), names)
-    OUT[name] = dict(c=names, p=P, n=N, k=np.array(C), a=sh, i=I); print(name, n, len(I), flush=True)
+    OUT[name] = dict(c=names, p=P, n=N, k=np.array(C), a=sh, i=I); keep(name)
 def decal(name, f, U, Vr, nu, nv, z0=.8, sign=1, off=.004):
     """겉면에 붙는 그림 자리. 앞(또는 뒤)에서 본 모습으로 그림을 입힌다"""
     if not mine(name): return
@@ -135,16 +140,15 @@ def decal(name, f, U, Vr, nu, nv, z0=.8, sign=1, off=.004):
     if sign < 0: F = F[:, ::-1]
     uv = np.stack([(u.ravel() - U[0]) / (U[1] - U[0]), (v.ravel() - Vr[0]) / (Vr[1] - Vr[0])], -1)
     if sign < 0: uv[:, 0] = 1 - uv[:, 0]
-    OUT[name] = dict(c=['x'], p=P, n=n, k=np.zeros(len(P), int), a=np.ones(len(P)), i=F, uv=uv); print(name, len(P), len(F), flush=True)
+    OUT[name] = dict(c=['x'], p=P, n=n, k=np.zeros(len(P), int), a=np.ones(len(P)), i=F, uv=uv); keep(name)
 def run(file, build, path, var):
     """네 묶음으로 나눠 함께 빚는다. 뒤에 이름(정규식)을 주면 그것만 다시 빚는다"""
-    tmp = os.path.join(tempfile.gettempdir(), 'naru_' + var); os.makedirs(tmp, exist_ok=True)
-    if WORK >= 0:
-        build()
-        for k, m in OUT.items(): pickle.dump(m, open(os.path.join(tmp, k + '.pkl'), 'wb'))
-        return
+    global TMP
+    TMP = tmp = os.path.join(tempfile.gettempdir(), 'naru_' + var); os.makedirs(tmp, exist_ok=True)
+    if WORK >= 0: return build()
+    for k in os.listdir(tmp): os.remove(os.path.join(tmp, k)) if k.endswith('.lock') else 0
     env = dict(os.environ, ONLY=sys.argv[1] if len(sys.argv) > 1 else '.'); ps = [subprocess.Popen([sys.executable, file], env=dict(env, PART=str(i))) for i in range(4)]; bad = [p.wait() for p in ps]; assert not any(bad), bad
-    for k in sorted(os.listdir(tmp)): OUT[k[:-4]] = pickle.load(open(os.path.join(tmp, k), 'rb'))
+    for k in sorted(k for k in os.listdir(tmp) if k.endswith('.pkl')): OUT[k[:-4]] = pickle.load(open(os.path.join(tmp, k), 'rb'))
     save(path, var)
 def save(path, var):
     o = {}
