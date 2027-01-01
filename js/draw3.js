@@ -9,7 +9,7 @@ Object.assign(Gfx, {
   end(E) { const m = cur(); for (const l of E.lights) { const a = l[0] + W3.CX, b = l[4] + W3.CY; W3.lampAt((a / 16 + b / 8) / 2, (b / 8 - a / 16) / 2, l[5] * UZ + .1, Math.max(1.2, l[2] * UX * 1.9), l[3], l[6] * (1.1 + E.uNight * 2.6)); } W3.q = VIEW.gfx; W3.size(ov.width, ov.height); W3.stage(m, E); W3.draw(E); W3.sweep(); },
 });
 /** 나를 가리는 나무와 집은 비쳐 보이게 */
-function hides(k, x, z) { if (!running || S.map === 'title') return false; const big = /^giant|^mill|^lhouse/.test(k), c = k[0]; if (!big && !(/^t(oak|birch|blossom|pine|palm|mist)/.test(k) || /^r\d+\|/.test(k) || /^(wall|win|door|flw|aww)_.*full/.test(k))) return false; const dx = x - P.x, dz = z - P.y, d = (dx + dz) * SQ, l = Math.abs(dx - dz) * SQ; return d > .35 && d < (big ? 6 : c === 'r' ? 2.9 : c === 't' ? 2.5 : 1.5) && l < (big ? 2 : .95); }
+function hides(k, x, z) { if (!running || S.map === 'title') return false; const big = /^giant|^mill|^lhouse/.test(k), c = k[0]; if (!big && !(/^t(oak|birch|blossom|pine|palm|mist)/.test(k) || /^r\d+\|/.test(k) || /^(wall|win|door|flw|aww)_.*full/.test(k))) return false; const dx = x - P.x, dz = z - P.y, d = (dx + dz) * SQ, l = Math.abs(dx - dz) * SQ; return d > .35 && d < (big ? 7 : c === 'r' ? 4 : c === 't' ? 3.9 : 2.1) && l < (big ? 2 : 1.15); }
 Object.assign(W3, {
   CX: 0, CY: 0, acts: [],
   /** 살아 있는 것: 지난번 가까이 있던 같은 모습의 뼈대를 이어 쓴다 */

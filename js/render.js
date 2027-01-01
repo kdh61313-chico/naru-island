@@ -81,7 +81,7 @@ function render(dt) {
   if (S.riding) push(pk + .001, bikeSprite(P.moving ? Math.floor(P.walkT * 2) % 2 : 0), sxP, syP, flip); ps = S.demo || !running ? null : drawPerson(P, S.look, pk, sxP, syP - up, P.back, flip);
   drawFx(CX, CY, lights);
   items.sort((a, b) => a[0] - b[0]);
-  for (const it of items) { if (!it[1]) { drawGround(m, it[2], it[3], it[4], it[5], s, true); continue; } if (Gfx.on) { if (it[1].key.startsWith('sh') && /^sh\d/.test(it[1].key)) Gfx.blob(it[1], it[2], it[3], it[6]); else Gfx.put(it[1], it[2], it[3], it[4], it[6], it[7]); } else blit(it[1], it[2], it[3], it[4], it[5], it[7]); }
+  for (const it of items) { if (!it[1]) { drawGround(m, it[2], it[3], it[4], it[5], s, true); continue; } if (Gfx.on) { if (it[1].key.startsWith('sh') && /^sh\d/.test(it[1].key)) Gfx.blob(it[1], it[2], it[3], it[6]); else Gfx.put(it[1], it[2], it[3], it[4], it[6], it[5], it[7]); } else blit(it[1], it[2], it[3], it[4], it[5], it[7]); }
   // 무언가에 가렸을 때만 내 모습을 은은하게 비춘다
   if (ps && items.some(it => it[1] && it[0] > pk + .01 && it[1].h > 30 && Math.abs(it[2] - it[1].ax + it[1].w / 2 - sxP) < it[1].w / 2 - 3 && it[3] - it[1].ay < syP - 14 && it[3] - it[1].ay + it[1].h > syP - 4)) blit(ps, sxP, syP - up, flip, .42);
   marks(m, CX, CY); if (fishing) drawLine(CX, CY, sxP, syP, flip); weather(dt, s, CX, CY);
