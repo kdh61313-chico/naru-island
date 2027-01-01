@@ -1,7 +1,7 @@
 'use strict';
 // ───────── 입력과 게임 돌리기 ─────────
 const keys = new Set(); let stick = null, painting = false, lastPaint = '', running = false, last = 0;
-cv = $('cv'); cx = cv.getContext('2d'); ov = $('ov'); ox = ov.getContext('2d'); lightCv = document.createElement('canvas'); lx = lightCv.getContext('2d'); calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+cv = $('cv'); ov = $('ov'); ox = ov.getContext('2d'); lightCv = document.createElement('canvas'); lx = lightCv.getContext('2d'); calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function stickOff() { stick = null; $('stick').hidden = true; keys.clear(); painting = false; }
 const typing = e => /INPUT|TEXTAREA/.test(e.target.tagName);
 addEventListener('keydown', e => {

@@ -8,9 +8,9 @@ const glow = (r, c) => spr(`gl${r}${c}`, r * 2, r * 2, r, r, g => { const q = g.
 
 function resize() {
   DPR = window.devicePixelRatio || 1; const w = Math.max(200, innerWidth), h = Math.max(200, innerHeight), dw = Math.round(w * DPR), dh = Math.round(h * DPR); Z = Math.max(1, 2 * Math.round(Math.min(dw, dh * 1.3) / 620) + (running ? VIEW.zoom : zoomAdd)); VW = Math.ceil(dw / Z); VH = Math.ceil(dh / Z);
-  cv.width = VW * HD; cv.height = VH * HD; cx.scale(HD, HD); cv.style.width = VW * Z / DPR + 'px'; cv.style.height = VH * Z / DPR + 'px'; ov.width = dw; ov.height = dh; ov.style.width = w + 'px'; ov.style.height = h + 'px'; lightCv.width = VW; lightCv.height = VH; cx.imageSmoothingEnabled = false; cam.snap = true;
+  cv.style.width = w + 'px'; cv.style.height = h + 'px'; ov.width = dw; ov.height = dh; ov.style.width = w + 'px'; ov.style.height = h + 'px'; lightCv.width = VW; lightCv.height = VH; cx.imageSmoothingEnabled = false; cam.snap = true;
 }
-const toCss = (wx, wy, up = 0) => { const [a, b] = iso(wx, wy); return [(a - cam.x + VW / 2) * Z, (b - cam.y + VH / 2 - up) * Z]; };
+let toCss = (wx, wy, up = 0) => { const [a, b] = iso(wx, wy); return [(a - cam.x + VW / 2) * Z, (b - cam.y + VH / 2 - up) * Z]; };
 function pickTile(clientX, clientY) {
   const px = clientX * DPR / Z - VW / 2 + cam.x, py = clientY * DPR / Z - VH / 2 + cam.y, m = cur();
   for (let h = 3; h >= 0; h--) { const q = py + h * 8, x = Math.floor((px / 16 + q / 8) / 2), y = Math.floor((q / 8 - px / 16) / 2); if (m.in(x, y) && m.hgt(x, y) === h) return [x, y]; } const q = py; return [Math.floor((px / 16 + q / 8) / 2), Math.floor((q / 8 - px / 16) / 2)];
@@ -39,7 +39,7 @@ const iceSide = r => spr('bsi' + r, 17, 12, 0, 0, g => { for (let x = 0; x < 16;
 const bridgeSide = r => spr('bs' + r, 17, 16, 0, 0, g => { for (let x = 0; x < 16; x++) { const y0 = r ? Math.floor((15 - x) / 2) : Math.floor(x / 2); g.r(x, y0 + 1, 1, 3, r ? '#6b4430' : '#8f5f3f'); if (x > 11 && !r || x < 3 && r) g.r(x, y0 + 4, 1, 3, '#4f3330'); } });
 
 const items = []; const push = (k, sp, x, y, flip, al, o) => items.push([k, sp, x, y, flip, al, gz + gy - y, o]), lamp = (L, x, y, r, c, i = 1) => L.push([x, y, r, c, gy + gz, gz + gy - y, i]);
-/** 땅 그림 한 장 */ const gput = (sp, x, y, h) => { if (Gfx.on) Gfx.put(sp, x, y, false, h); else cx.drawImage(sp.cv, x - sp.ax, y - sp.ay); };
+/** 땅 그림 한 장 */ const gput = () => {};
 /** 가끔 눈을 깜빡인다 */
 const blink = k => !calm && ((T + k * 1.37) % 3.7 < .13 || (T + k * 1.37) % 9.1 < .12);
 /** 걷는 쪽을 조금 더 보여준다 */
@@ -61,7 +61,7 @@ function drawPerson(o, look, key, sx, sy, back, flip) { const f = frameOf(o, o =
 
 function render(dt) {
   T += dt; const m = cur(), s = viewSeason(); findInside(); if (Gfx.on) { Gfx.begin(); cx.clearRect(0, 0, VW, VH); } const pz = m.px(Math.floor(P.x), Math.floor(P.y)); P.z = P.z == null ? pz : P.z + (pz - P.z) * Math.min(1, dt * 14); const [px, py] = iso(P.x, P.y), ty = py - P.z - 12; const snap = cam.snap; if (cam.snap) { cam.lx = cam.ly = 0; cam.x = px; cam.y = ty; cam.snap = false; } const k = 1 - Math.exp(-dt * 7); if (S.map === 'title') titleCam(dt, snap); else { lead(dt); cam.x += (px + cam.lx - cam.x) * k; cam.y += (ty + cam.ly - cam.y) * k; }
-  const qx = shakeV ? Math.sin(T * 71) * shakeV : 0, qy = shakeV ? Math.sin(T * 93) * shakeV * .7 : 0, CX = fr(cam.x - VW / 2 + qx), CY = fr(cam.y - VH / 2 + qy); lifeTick(dt, CX, CY); const cavey = S.map === 'cave'; if (!Gfx.on) { cx.fillStyle = cavey ? CAVEC[themeNow()][3] : '#4bacd0'; cx.fillRect(0, 0, VW, VH); }
+  const qx = shakeV ? Math.sin(T * 71) * shakeV : 0, qy = shakeV ? Math.sin(T * 93) * shakeV * .7 : 0, CX = fr(cam.x - VW / 2 + qx), CY = fr(cam.y - VH / 2 + qy); W3.CX = CX; W3.CY = CY; W3.size(ov.width, ov.height); W3.aim(cam.x + qx, cam.y + qy); lifeTick(dt, CX, CY); const cavey = S.map === 'cave'; if (!Gfx.on) { cx.fillStyle = cavey ? CAVEC[themeNow()][3] : '#4bacd0'; cx.fillRect(0, 0, VW, VH); }
   const a0 = Math.floor(CX / 16) - 4, a1 = Math.ceil((CX + VW) / 16) + 4, b0 = Math.floor(CY / 8) - 2, b1 = Math.ceil((CY + VH) / 8) + 10; items.length = 0; const lights = [], night = cavey || S.t >= 1110 || S.t < 380, rc = m.roofCorners(), RW = m.w + 1;
   for (let b = b0; b <= b1; b++) for (let a = a0 + ((a0 + b) & 1); a <= a1; a += 2) {
     const x = (a + b) >> 1, y = (b - a) >> 1, h = m.px(x, y), sx = a * 16 - CX, sy = (b + 1) * 8 - h - CY; if (sy < -12 && b < b0 + 2) continue;
@@ -69,7 +69,7 @@ function render(dt) {
     if (h > 0 && (h > m.px(x - 1, y) || h > m.px(x, y - 1))) items.push([x + y, null, x, y, sx, sy]);
     const o = m.obj.get(i), ins = inside.has(i), key = x + y + .4;
     if (o) drawObj(m, o, x, y, i, sx, sy, key, s, ins, lights, night);
-    if (m.rf[i] && !ins) { const N = rc.get(y * RW + x), E = rc.get(y * RW + x + 1), W = rc.get((y + 1) * RW + x), Q = rc.get((y + 1) * RW + x + 1), e = (m.roof(x, y + 1) ? 0 : 1) | (m.roof(x + 1, y) ? 0 : 2) | (m.roof(x, y - 1) ? 0 : 4) | (m.roof(x - 1, y) ? 0 : 8); push(x + y + .9, roofTile(m.rf[i], N, E, Q, W, e), sx, sy - WALL_H); }
+    if (m.rf[i] && !ins) { const N = rc.get(y * RW + x), E = rc.get(y * RW + x + 1), W = rc.get((y + 1) * RW + x), Q = rc.get((y + 1) * RW + x + 1), e = (m.roof(x, y + 1) ? 0 : 1) | (m.roof(x + 1, y) ? 0 : 2) | (m.roof(x, y - 1) ? 0 : 4) | (m.roof(x - 1, y) ? 0 : 8); const up = Math.max(N, E, Q, W), g9 = (m.roof(x, y - 1) && N === up && E === up && !(rc.get((y - 1) * RW + x) >= up && rc.get((y - 1) * RW + x + 1) >= up) ? 1 : 0) | (m.roof(x - 1, y) && N === up && W === up && !(rc.get(y * RW + x - 1) >= up && rc.get((y + 1) * RW + x - 1) >= up) ? 2 : 0); push(x + y + .9, kitRoof(m.rf[i], N, E, Q, W, e, g9), sx, sy - WALL_H); }
   }
   const from = Gfx.n; // 여기부터는 물에 비치는 것들
   const ekey = (x, y) => Math.floor(x) + Math.floor(y) + .45 + ((x % 1) + (y % 1)) * .05;
@@ -137,7 +137,7 @@ let clickAt = null, hovA = null, hovK = '';
 function marks(m, CX, CY) {
   if (clickAt) { const q = (T - clickAt.t) / .38; if (q >= 1) clickAt = null; else mark(m, clickAt.x, clickAt.y, CX, CY, '#ffffff', 0, (1 - q) * .9); }
   if (fine && running && mode === 'hand') { const k = hover && !panelOpen ? hover + ',' + Math.floor(T * 3) : ''; if (k !== hovK) { hovK = k; hovA = k && m.in(...hover) ? actionAt(...hover) : null; cv.style.cursor = hovA ? 'var(--curp)' : ''; } if (hovA && hover) mark(m, hover[0], hover[1], CX, CY, '#ffd45e', 0, .6 + Math.sin(T * 6) * .2); }
-  if (mode === 'build') { if (!hover || !buildSel) return; const [x, y] = hover, ok = canBuild(x, y), c = ok ? '#ffffff' : '#ff5a5a'; if (buildSel.startsWith('plan:')) { const p = PLANS[buildSel.slice(5)]; p.rows.forEach((r, b) => [...r].forEach((q, a) => mark(m, x + a, y + b, CX, CY, q === 'D' ? '#ffd45e' : c, q !== '.', .75))); return; } mark(m, x, y, CX, CY, c, 0); const b = BUILD[buildSel]; if (!b || !ok) return; const [a, d] = iso(x, y), sp = b.wall ? wallSprite(b.id, 'full') : b.floor ? floorTile(b.floor) : b.roof ? roofTile(b.roof, 0, 0, 0, 0, 15) : b.id === 'belt' || b.id === 'sorter' ? beltTile(buildRot, 0, b.id === 'sorter') : b.worker ? workerSprite(b.worker, 0) : furnSprite(b.id, buildRot); blit(sp, a - CX, d + 8 - m.px(x, y) - CY - (b.roof ? WALL_H : 0), false, .65); return; }
+  if (mode === 'build') { if (!hover || !buildSel) return; const [x, y] = hover, ok = canBuild(x, y), c = ok ? '#ffffff' : '#ff5a5a'; if (buildSel.startsWith('plan:')) { const p = PLANS[buildSel.slice(5)]; p.rows.forEach((r, b) => [...r].forEach((q, a) => mark(m, x + a, y + b, CX, CY, q === 'D' ? '#ffd45e' : c, q !== '.', .75))); return; } mark(m, x, y, CX, CY, c, 0); const b = BUILD[buildSel]; if (!b || !ok) return; const [a, d] = iso(x, y), sp = b.wall ? wallSprite(b.id, 'full') : b.floor ? floorTile(b.floor) : b.roof ? roofTile(b.roof, 0, 0, 0, 0, 15) : b.id === 'belt' || b.id === 'sorter' ? beltTile(buildRot, 0, b.id === 'sorter') : b.worker ? workerSprite(b.worker, 0) : furnSprite(b.id, buildRot); W3.add(sp.rig ? kit('mk3#ffffff|1') : sp, x + .5, y + .5, m.px(x, y) * UZ + (b.roof ? 1.5 : .03), false, null, .6); return; }
   if (['hoe', 'seed', 'shovel'].includes(mode)) { const [x, y] = hover && Math.hypot(hover[0] + .5 - P.x, hover[1] + .5 - P.y) < 2.3 ? hover : toolTile(); mark(m, x, y, CX, CY, '#ffffff', 0, .9); }
 }
 function drawLine(CX, CY, sx, sy, flip) { const f = fishing, [a, b] = iso(f.x + .5, f.y + .5), x = fr(a - CX), y = fr(b - CY + 3 + Math.sin(T * 3) * 1.2 + (f.phase === 'ring' ? 3 : 0)), ring = f.phase === 'ring', D = flip ? -1 : 1, hx = sx + (ring ? 12.3 : 30.6) * D, hy = sy - (ring ? 45 : 31); if (P.act?.tool === 'rod' && P.act.t < P.act.d * .5) return; cx.fillStyle = '#ffffff'; for (let k = 0; k <= 90; k++) { const t = k / 90; cx.fillRect(fr(hx + (x - hx) * t), fr(hy + (y - hy) * t + Math.sin(t * 3.14) * (ring ? 1 : 9)), .5, .5); } if (f.phase === 'got') blit(iconSprite(f.fish.id), sx, sy - 42 - Math.round(Math.sin(Math.min(1, f.t * 2) * 1.57) * 5)); else { cx.fillStyle = '#ef4f4f'; cx.fillRect(x - 1, y - 3, 3, 2); cx.fillStyle = '#fff'; cx.fillRect(x - 1, y - 1, 3, 2); if (f.phase === 'ring') { cx.fillStyle = '#eafcff'; for (let k = 0; k < 6; k++) cx.fillRect(Math.round(x + Math.cos(k + T * 6) * 7), Math.round(y + Math.sin(k + T * 6) * 3), 2, 1); } } }

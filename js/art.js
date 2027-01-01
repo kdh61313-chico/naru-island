@@ -1,7 +1,7 @@
 'use strict';
 // ───────── 도트 그림 엔진: 모든 그림을 코드로 한 점씩 찍는다 ─────────
 const INK = '#33243a';
-const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const rgb = h => h.length === 4 ? rgb('#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3]) : [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const mix = (a, b, t) => { const x = rgb(a), y = rgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 const dark = (c, t = .25) => mix(c, '#2a1f45', t), lite = (c, t = .3) => mix(c, '#fff6d8', t);
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -9,7 +9,7 @@ const hash = (x, y = 0, z = 0) => { let h = Math.imul(x | 0, 374761393) + Math.i
 
 // 그림은 예전 칸으로 적되, 한 칸을 HD x HD 개의 잔 점으로 나누어 찍는다
 const HD = 2;
-{ const di = CanvasRenderingContext2D.prototype.drawImage; CanvasRenderingContext2D.prototype.drawImage = function (im, ...a) { const k = im._k; if (k > 1) { if (a.length === 2) a.push(im.width / k, im.height / k); else if (a.length === 8) for (let i = 0; i < 4; i++) a[i] *= k; } return di.call(this, im, ...a); }; }
+{ const di = CanvasRenderingContext2D.prototype.drawImage; CanvasRenderingContext2D.prototype.drawImage = function (im, ...a) { if (im.px && im.real) im = im.real; const k = im._k; if (k > 1) { if (a.length === 2) a.push(im.width / k, im.height / k); else if (a.length === 8) for (let i = 0; i < 4; i++) a[i] *= k; } return di.call(this, im, ...a); }; }
 /** 그림 정의를 점이 아니라 모양(공, 통, 잎, 면, 상자)으로 적어 둔다. 3D 모형과 아이콘은 모두 여기서 만든다 */
 class Cv { // 필요할 때만 그리는 그림판
   constructor(px) { this.px = px; this._k = RK; this.width = Math.round(px.w * RK); this.height = Math.round(px.h * RK); }
