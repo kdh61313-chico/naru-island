@@ -1,6 +1,6 @@
 'use strict';
 // ───────── art3d/world.py에서 빚은 모델을 나무, 풀, 바위, 짐승, 괴물, 도구에 입힌다 ─────────
-Object.assign(MODELS, MODELS2, MODELS3);
+Object.assign(MODELS, MODELS2, MODELS3, MODELS4);
 const m9 = (re, f) => M3.unshift([re, f]), SNOW9 = '#f6faff', BARK9 = { oak: '#9a6c48', blossom: '#8c5f52', birch: '#f0eae0', fruit: '#9a6c48' };
 m9(/^t(oak|birch|blossom)(\d)(\d)/, (b, [, k, s, v]) => {
   const c = LEAF13[k][s], K = [1, .93, 1.07][v % 3]; b.in(0, 0, 0, 0, v * 2.1 + .3, 0, K);
