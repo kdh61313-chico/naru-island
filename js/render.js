@@ -97,7 +97,7 @@ function drawObj(m, o, x, y, i, sx, sy, key, s, ins, lights, night) {
   const roofed = m.rf[i] && !ins, sw = k => popIn(o, { sh: breeze(x, y, k) + (o.shake || 0) * Math.sin(T * 42) * .09 }), pop = popIn(o), fl = o.shake > .7 ? { fl: .5 } : null; const wob = o.shake ? (o.shake = Math.max(0, o.shake - .06), Math.round(Math.sin(T * 60) * 2 * o.shake)) : 0;
   switch (o.t) {
     case 'tree': push(key - .3, shadow(13, 6), sx, sy + 1); push(key, treeSprite(o.k, s, o.v), sx, sy + 2, false, null, { ...sw(.022), ...fl }); break;
-    case 'rock': push(key - .3, shadow(11, 4), sx, sy + 1); push(key, rockSprite(o.v, s), sx + wob, sy + 2, false, null, { ...pop, ...fl }); break;
+    case 'rock': push(key - .3, shadow(11, 4), sx, sy + 1); push(key, S.map === 'cave' ? kit('rockc' + o.v + themeNow()) : rockSprite(o.v, s), sx + wob, sy + 2, false, null, { ...pop, ...fl }); break;
     case 'wild': case 'tuft': case 'bush': case 'reed': push(o.t === 'bush' ? key : x + y + .05, plantSprite(o.t, s, o.v), sx, sy + (o.t === 'bush' ? 2 : 0), false, null, { sh: brush(x, y, sw(o.t === 'bush' ? .03 : .1).sh) }); break;
     case 'forage': push(x + y + .1, shadow(6, 2), sx, sy + 2); push(x + y + .2, iconSprite(o.id), sx, sy + 1, false, null, pop); break;
     case 'crop': { const c = ITEMS[o.id], st = cropStage(o, c); if (o.f && st !== 3) push(x + y + .06, fedSprite(), sx, sy); push(x + y + (st === 0 || st === 1 ? .1 : .4), cropSprite(o.id, st), sx, sy, false, null, popIn(o, { sh: brush(x, y, breeze(x, y, .05)) })); break; }

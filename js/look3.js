@@ -36,3 +36,12 @@ M3.unshift([/^r(\d+)\|/, (b, m, sp) => {
   const cp = lite(c, .16), C = [[n, 0, 0], [e, 1, 0], [s, 1, 1], [w, 0, 1]], M = Math.max(...q); if (odd != null && q[odd] === M) { const o = C[odd], p = C[(odd + 2) % 4], ext = (x, lo, hi) => (x ? hi : lo), corner = ed && hx(p[1], p[2]) < .01; bar(corner ? [ext(p[1], u0, u1), ext(p[2], v0, v1)] : [p[1], p[2]], [o[1], o[2]], .12, .075, cp); }
   if (M) for (const i of [0, 3]) { if (!(rg & (i ? 2 : 1))) continue; const a = C[i], d = C[(i + 1) % 4], o = C[(i + 2) % 4]; if (a[0] === M && d[0] === M && o[0] < M) bar([a[1], a[2]], [d[1], d[2]], .13, .085, cp); }
 }]);
+/** 동굴 바위: 이끼 대신 그 층의 돌빛 */
+M3.unshift([/^rockc(\d)(\d)/, (b, [, v, th]) => { const c = mix(CAVEC[th][2], '#c8ccd8', .35); b.model('rock' + v % 3, { rock: c, moss: lite(c, .22) }); for (let i = 0; i < 4; i++) { const a = i * 1.7 + +v; b.ball(Math.cos(a) * .46, .03, Math.sin(a) * .44, .07 + (i % 2) * .03, .06, .07, dark(c, .1 + (i % 2) * .08), 0, 6); } }]);
+/** 광석: 넓적한 바위 곁에 작은 돌, 보이는 쪽에 굵은 광맥 */
+M3.unshift([/^ore([a-z]+)\d/, (b, [, id]) => {
+  const it = ITEMS[id], gem = it.look === 'gem', c = { coal: '#2c2a38', copper: '#e87834', iron: '#7ca4c8', silver: '#f0f6fc', gold: '#ffc428' }[id] || it.c, base = id === 'coal' ? '#a8a2ac' : '#9a96a8', hi = id === 'coal' ? '#6a6880' : lite(c, .4);
+  b.in(0, 0, 0, 0, 0, 0).model('rock' + (it.p || id.length) % 3, { rock: base, moss: lite(base, .16) }).out(); b.ball(.42, .06, -.3, .15, .13, .15, dark(base, .12), 0, 5).ball(-.34, .05, .4, .13, .11, .13, dark(base, .06), 0, 5).ball(-.2, .03, .5, .07, .06, .07, lite(base, .08), 0, 5);
+  const S = [[.12, .42, .3, .13], [.36, .3, .1, .1], [-.02, .22, .44, .09], [.3, .16, .34, .1], [-.16, .48, .12, .1], [.14, .56, -.04, .1]];
+  S.forEach(([x, y, z, r], i) => { b.in(x, y, z, .5, .785 + (i - 2) * .22, (i % 3 - 1) * .35); if (gem) b.cyl(0, r * .5, 0, r * .55, r * .7, r * 1.7, c, .5, 6).cone(0, r * 1.75, 0, r * .55, r * .9, hi, .55, 6); else b.box(0, 0, 0, r * 1.5, r * 1.25, r * 1.4, c, .03, id === 'coal' ? 0 : .12).box(-r * .3, r * .4, r * .55, r * .55, r * .4, r * .4, hi, .015, id === 'coal' ? 0 : .3); b.out(); });
+}]);

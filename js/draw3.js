@@ -5,7 +5,7 @@ cx = new Proxy({}, { get: (t, k) => t[k] ?? (() => {}), set: (t, k, v) => (t[k] 
 Object.assign(Gfx, {
   init() { const c = $('gl'); this.ok = W3.init(c); this.on = true; }, warm() {}, blob() {},
   begin() { W3.dt = Math.min(.1, Math.max(0, T - (W3.lt ?? T))); W3.lt = T; W3.begin(); this.n = 0; },
-  put(sp, x, y, flip, h, al, o) { if (!sp || sp.key === 'nil') return; const k = sp.key, b = y + h + W3.CY, a = x + W3.CX, X = (a / 16 + b / 8) / 2, Z3 = (b / 8 - a / 16) / 2; let H = h; const m = cur(), g = m.px(Math.floor(X), Math.floor(Z3)); if (H < g && H > g - 7) H = g; if (/^r\d+\|/.test(k)) H += 3.3; if (sp.rig) return W3.actor(sp, X, Z3, H * UZ, flip, o); if (al == null && hides(k, X, Z3)) al = .5; W3.add(sp, X, Z3, H * UZ, flip, o, al); },
+  put(sp, x, y, flip, h, al, o) { if (!sp || sp.key === 'nil') return; const k = sp.key, b = y + h + W3.CY, a = x + W3.CX, X = (a / 16 + b / 8) / 2, Z3 = (b / 8 - a / 16) / 2; let H = h; const m = cur(), g = m.px(Math.floor(X), Math.floor(Z3)); if (H < g && H > g - 7) H = g; if (/^r\d+\|/.test(k)) H += 3.3; if (sp.rig) return W3.actor(sp, X, Z3, H * UZ, flip, o); if (al == null && hides(k, X, Z3)) { if (k[0] === 't') al = .5; else W3.hole = 1; } W3.add(sp, X, Z3, H * UZ, flip, o, al); },
   end(E) { const m = cur(); for (const l of E.lights) { const a = l[0] + W3.CX, b = l[4] + W3.CY; W3.lampAt((a / 16 + b / 8) / 2, (b / 8 - a / 16) / 2, l[5] * UZ + .1, Math.max(1.2, l[2] * UX * 1.9), l[3], l[6] * (1.1 + E.uNight * 2.6)); } W3.q = VIEW.gfx; W3.size(ov.width, ov.height); W3.stage(m, E); W3.draw(E); W3.sweep(); },
 });
 /** 나를 가리는 나무와 집은 비쳐 보이게 */
