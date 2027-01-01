@@ -1,6 +1,6 @@
 'use strict';
 // ───────── art3d/world.py에서 빚은 모델을 나무, 풀, 바위, 짐승, 괴물, 도구에 입힌다 ─────────
-Object.assign(MODELS, MODELS2);
+Object.assign(MODELS, MODELS2, MODELS3);
 const m9 = (re, f) => M3.unshift([re, f]), SNOW9 = '#f6faff', BARK9 = { oak: '#9a6c48', blossom: '#8c5f52', birch: '#f0eae0', fruit: '#9a6c48' };
 m9(/^t(oak|birch|blossom)(\d)(\d)/, (b, [, k, s, v]) => {
   const c = LEAF13[k][s], K = [1, .93, 1.07][v % 3]; b.in(0, 0, 0, 0, v * 2.1 + .3, 0, K);
@@ -35,3 +35,7 @@ const TC9 = { wood: '#c8925e', steel: '#b4c0d2', wrap: '#8a5638', red: '#ec6a58'
 for (const k of ['hoe', 'shovel', 'axe', 'pick', 'sickle', 'sword', 'can', 'build', 'rod', 'net', 'seed', 'sling']) TOOL3[k] = b => b.model(k, TC9);
 /** 도구 그림도 같은 모델로 */
 m9(/^tool(hoe|shovel|axe|pick|sickle|sword|can|build|net|sling)(\d?)$/, (b, [, k, L]) => { const s = { hoe: 1.55, shovel: 1.45, axe: 1.75, pick: 1.75, sickle: 2, sword: 1.6, can: 2.5, build: 2.2, net: 1.3, sling: 3.4 }[k], c = { hoe: .33, shovel: .42, axe: .28, pick: .28, sickle: .3, sword: .4, can: .1, build: .2, net: .48, sling: .1 }[k]; const side = { axe: 1, pick: 1, hoe: 1, sickle: 1, sword: 1, can: 1, build: 1 }[k]; b.in(0, 0, 0, 0, YA).in(0, 0, 0, 0, 0, k === 'can' ? 0 : k === 'sling' ? Math.PI : -2.35, s).in(0, c, 0, 0, side ? Math.PI / 2 : 0); b.model(k, L && SWC[L] ? { ...TC9, steel: SWC[L][0], ...(k === 'sling' ? { wood: SWC[L][0] } : {}) } : TC9); b.out().out().out(); });
+// 가구와 마당 장식
+const FA9 = { jangdok: 'jars', redlantern: 'lantern' }, FB9 = { r: ['#f2586a', '#ff92a0'], y: ['#ffc440', '#ffe488'], b: ['#5c8cea', '#a4c4ff'], p: ['#ff8cb8', '#ffc4d8'], w: ['#ffffff', '#ffe9ee'], v: ['#9a70e0', '#ccaef8'] };
+m9(/^(?:fu_)?([a-z]+\d?)(?:\|(\d))?$/, (b, [, n, r]) => { const k = 'h_' + (FA9[n] || n); if (!MODELS[k]) return 0; b.in(0, 0, 0, 0, r == 1 ? 0 : Math.PI / 2); b.model(k); b.out(); });
+m9(/^flowers_([a-z])$/, (b, [, c]) => { const [A, B] = FB9[c] || FB9.p; b.model('h_flowers', { a: A, b: B }); });
