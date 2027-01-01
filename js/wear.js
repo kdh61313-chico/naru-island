@@ -3,7 +3,7 @@
 HATS.push(...HATS7);
 const face7 = (l, back, f = 0) => manUrl(l, !!back, f);
 const swN = { hc: '머리 색', sc: '피부색', shirt: '윗옷 색', pants: '아래옷 색' };
-const sw7 = (k, L, v) => `<div class="opts dots">${L.map((c, i) => `<button type="button" data-l="${k}" data-v="${c}" aria-label="${swN[k]} ${i + 1}" aria-pressed="${v === c}" style="background-color:${c}"></button>`).join('')}</div>`;
+const sw7 = (k, L, v) => `<div class="opts dots">${L.map((c, i) => `<button type="button" data-l="${k}" data-v="${c}" aria-label="${swN[k]} ${i + 1}" aria-pressed="${v === c}" style="--c9:${c};background-color:${c}"></button>`).join('')}</div>`;
 /** 고르는 것마다 그 모습을 한 내 얼굴을 보여 준다 */
 const lk = (l, k, L, body) => `<div class="looks${body ? ' body7' : ''}">${L.map(([v, n]) => `<button type="button" data-l="${k}" data-v="${v}" aria-pressed="${String(l[k] ?? '') === String(v)}"><i><img alt="" src="${face7({ ...l, [k]: k === 'hair' ? +v : v })}"></i><span>${n}</span></button>`).join('')}</div>`;
 let lkHair = l => `<h3>머리 모양</h3>${lk(l, 'hair', HAIRS.map((n, i) => [i, n]))}<h3>머리 색</h3>${sw7('hc', HAIRC, l.hc)}<h3>피부</h3>${sw7('sc', SKIN, l.sc)}`;
