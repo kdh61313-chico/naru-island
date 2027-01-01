@@ -39,7 +39,7 @@ function xp(sk, n) { const s = S.skills[sk]; if (s.lv >= 10) return; s.xp += n; 
 const lv = sk => S.skills[sk].lv;
 const maxEnergy = () => 100 + Object.values(S.skills).reduce((a, s) => a + s.lv, 0) * 2;
 function spend(n, sk) { n *= (sk ? 1 - .04 * lv(sk) : 1) * (buff('nutty') ? .55 : 1); if (S.energy < n) { toast('너무 지쳤어요. 뭔가 먹거나 쉬어 가요.'); sfx('no'); return false; } S.energy -= n; hooks.hud(); return true; }
-const rollQ = (sk, bonus = 0) => { const r = Math.random(), a = .06 + lv(sk) * .05 + bonus; return r < a * .15 ? 3 : r < a * .5 ? 2 : r < a * 1.3 ? 1 : 0; };
+let rollQ = (sk, bonus = 0) => { const r = Math.random(), a = .06 + lv(sk) * .05 + bonus; return r < a * .15 ? 3 : r < a * .5 ? 2 : r < a * 1.3 ? 1 : 0; };
 const qk = (id, q) => q ? id + '*' + q : id;
 const isSpec = id => S.spec.includes(id);
 
@@ -91,7 +91,7 @@ function newDay(slept) {
   const oldS = season(), m = M.isle; S.day++; S.t = DAY_START; const s = season(); S.picked = []; S.gone = {}; if (petal) endPetals(1); if (S.cont?.on) endContest();
   for (const [i, o] of m.obj) {
     if (o.t === 'crop') { const c = ITEMS[o.id], ripe = o.d >= c.d; if (!ripe && (o.w || isWet(S.weather))) o.d++; o.w = 0; if (s !== oldS && !c.any && c.s !== s && o.d < c.d && !isGlass(m, i)) { m.obj.delete(i); report.wither = (report.wither || 0) + 1; } }
-    if (o.t === 'b' && BUILD[o.id].fruit) fruitDay(o); if (o.t === 'b' && o.id === 'hive') hiveDay(m, o, i);
+    if (o.t === 'b' && BUILD[o.id].fruit) fruitDay(o); if (o.t === 'b' && o.id === 'hive') hiveDay(m, o, i); if (o.t === 'b' && o.id === 'fishtrap') trapDay(m, o, i);
     if (o.t === 'b' && o.id === 'sapling') { o.d = (o.d || 0) + 1; if (o.d >= 4) m.obj.set(i, { t: 'tree', k: pick(['oak', 'birch', 'blossom', 'pine']), v: Math.floor(Math.random() * 3) }); }
   }
   rollNews(); if (isWet(S.weather)) for (const o of m.obj.values()) if (o.t === 'crop') o.w = 1;
@@ -208,7 +208,7 @@ function harvest(o, x, y) { const c = ITEMS[o.id], sp = isSpec(c.id); swing('han
 function waterKind(x, y) { const m = cur(); if (S.map === 'cave') return 'cave'; if (isRegion(S.map)) return REGION[S.map].w; if (onFarm() || S.map === 'visit') return m.seaMask()[m.i(x, y)] ? 'sea' : 'lake'; if (Math.hypot(x - SPRING.x, y - SPRING.y) < 5) return 'spring'; if (Math.hypot(x - LAKE.x, y - LAKE.y) < 34) return 'lake'; if (lineDist(x, y, RIVER) < 6 && y < 214) return 'river'; return m.seaMask()[m.i(x, y)] ? 'sea' : 'lake'; }
 const inTime = t => !t || (h => (h >= t[0] && h < t[1]))(hour());
 function cast(x, y) {
-  if (!spend(4, 'fish')) return; const w = waterKind(x, y), sp = w === 'spring', kind = sp ? 'lake' : w, pool = Object.values(ITEMS).filter(f => f.cat === 'fish' && f.w === kind && f.s.includes(season()) && inTime(f.t)), rare = 1 + lv('fish') * .08 + (S.news.ev === 'fish' ? .6 : 0) + (takeAny('bait', haveAny('bait') ? 1 : 0) ? .8 : 0) + (isWet(S.weather) ? .25 : S.weather === 'fog' ? .8 : 0);
+  if (!spend(4, 'fish')) return; const w = waterKind(x, y), sp = w === 'spring', kind = sp ? 'lake' : w, pool = Object.values(ITEMS).filter(f => f.cat === 'fish' && f.w === kind && f.s.includes(season()) && inTime(f.t)), rare = 1 + lv('fish') * .08 + (S.news.ev === 'fish' ? .6 : 0) + lureBoost(w) + (atShoal(x, y) ? 1.3 : 0) + (isWet(S.weather) ? .25 : S.weather === 'fog' ? .8 : 0);
   const ws = pool.map(f => (f.id === 'mooncarp' ? (sp ? 4 : .35) : [0, 10, 5, 2, .7][f.r]) * (f.r > 1 ? rare : 1)); let q = Math.random() * ws.reduce((a, b) => a + b, 0), k = 0; while (k < ws.length - 1 && (q -= ws[k]) > 0) k++;
   P.path = null; fishing = { phase: 'wait', t: 0, wait: 1.2 + Math.random() * 2.2, x, y, fish: pool[k] }; swing('rod', .4); sfx('cast');
 }

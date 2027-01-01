@@ -116,7 +116,7 @@ const CROPART = {
 };
 const FTREE = { peach: '#74b850', apple: '#5cac50', persimmon: '#68a448', plum: '#5c9c54', tangerine: '#3f9450' };
 /** 과일나무. g: 0 묘목 1 어린 나무 2 다 자란 나무, n: 달린 열매 */
-const fruitTree = (id, g, n, s) => spr(`toak_f${id}${g}${n}${s}`, 44, 52, 22, 46, p => {
+let fruitTree = (id, g, n, s) => spr(`toak_f${id}${g}${n}${s}`, 44, 52, 22, 46, p => {
   const it = ITEMS[id], fall = s === 2 && !n ? mix(FTREE[id], '#e8a040', .55) : FTREE[id], bare = s === 3 && id !== 'tangerine', r = rngOf(id.length * 7 + g); if (g === 0) { p.r(21, 36, 2, 10, '#8a5a3c').e(19, 34, 3.4, 2.4, FTREE[id]).e(25, 32, 3.4, 2.6, lite(FTREE[id], .2)); p.out(); return; }
   const k = g === 1 ? .62 : 1, cy = 46 - 28 * k; p.poly([[20, 46 - 16 * k], [24, 46 - 16 * k], [25, 47], [18, 47]], '#8a5a3c').r(23, 46 - 15 * k, 1, 15 * k, '#5c3a2c');
   if (bare) { p.l(22, 34, 12, 20, '#8a5a3c', 2).l(22, 32, 32, 18, '#8a5a3c', 2).l(22, 34, 22, 12, '#8a5a3c', 2); for (const [x, y] of [[11, 19], [30, 17], [21, 11]]) p.r(x, y, 4, 2, '#f7fbff'); p.out('#4a3340'); return; }
@@ -129,7 +129,7 @@ const fruitTree = (id, g, n, s) => spr(`toak_f${id}${g}${n}${s}`, 44, 52, 22, 46
 /** 벽에 다는 꽃 상자와 차양. 벽보다 조금 튀어나온다 */
 function wallExtra(b, iso) {
   if (b.fb) for (const [u0, v0, u1, v1] of [[.14, 1, .86, 1.2], [1, .14, 1.2, .86]]) iso.box(u0, v0, u1, v1, 4, 8, '#a86d43').box(u0, v0, u1, v1, 8, 11, '#4f9f56', '#6cc068', (s, k, y0, x, y, c) => { const q = hash(x, y, b.id.length); return q > .72 ? ['#ff7fa8', '#ffd24a', '#ffffff', '#ff6a5c'][Math.floor(q * 97) % 4] : c; });
-  if (b.aw) { const st = (s, k, y0, x, y, c) => (Math.floor(k * 5) % 2 ? '#fff8ea' : c), col = { wood: '#e0604a', blue: '#f0b030', plaster: '#3f9a80', brick: '#f0b030', stone: '#4c84c8', log: '#4a9a50', hanok: '#b04858' }[b.wall]; for (const [u0, v0, u1, v1, d] of [[.02, 1, .98, 1.14, 0], [.02, 1.14, .98, 1.28, 2], [1, .02, 1.14, .98, 0], [1.14, .02, 1.28, .98, 2]]) iso.box(u0, v0, u1, v1, 18 - d, 21 - d, col, lite(col, .15), st); }
+  if (b.aw) { const st = (s, k, y0, x, y, c) => (Math.floor(k * 5) % 2 ? '#fff8ea' : c), col = { wood: '#e0604a', blue: '#f0b030', plaster: '#3f9a80', brick: '#f0b030', stone: '#4c84c8', log: '#4a9a50', hanok: '#b04858', ivy: '#3f9a60', mint: '#f08ca8', rosy: '#e0607c', navy: '#f0b030', adobe: '#3f9aa0', bamboo: '#d86048', marblew: '#4c64a8', timber: '#58a860' }[b.wall] || '#e0604a'; for (const [u0, v0, u1, v1, d] of [[.02, 1, .98, 1.14, 0], [.02, 1.14, .98, 1.28, 2], [1, .02, 1.14, .98, 0], [1.14, .02, 1.28, .98, 2]]) iso.box(u0, v0, u1, v1, 18 - d, 21 - d, col, lite(col, .15), st); }
 }
 const WALLTEX = {
   log: (s, k, y0, x, y, c) => { const t = (y - Math.floor(y0)) % 6; return k < .09 || k > .91 ? (t < 5 && t > 0 ? '#e8bc84' : '#8c5834') : t === 5 ? dark(c, .42) : t === 0 ? lite(c, .28) : t > 3 ? dark(c, .16) : hash(x >> 2, y) > .9 ? dark(c, .12) : c; },

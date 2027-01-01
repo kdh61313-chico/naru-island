@@ -35,6 +35,7 @@ class GMap {
     for (let i = 0; i < this.rf.length; i++) if (this.rf[i]) { const x = i % this.w, y = i / this.w | 0; for (const [a, b] of [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]]) m.set(b * W + a, 9); }
     for (const k of m.keys()) { const x = k % W, y = k / W | 0; if (!(this.roof(x, y) && this.roof(x - 1, y) && this.roof(x, y - 1) && this.roof(x - 1, y - 1))) { m.set(k, 0); open.push(k); } }
     for (let n = 0; n < open.length; n++) { const k = open[n], v = m.get(k); if (v >= 3) continue; for (const d of [1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1]) if (m.has(k + d) && m.get(k + d) > v + 1) { m.set(k + d, v + 1); open.push(k + d); } }
+    for (const [k, v] of m) if (v > 3) m.set(k, 3);
     this._rcV = this.roofV; return this._rc = m;
   }
 }
@@ -44,7 +45,7 @@ function isSolid(o) { if (o.t === 'b') return !!BUILD[o.id].solid; return !['for
 function stampPlan(m, plan, x0, y0, rf) {
   const H = plan.rows.length, W = plan.rows[0].length, z = m.hgt(x0 + (W >> 1), y0 + H - 1);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const X = x0 + x, Y = y0 + y, i = m.i(X, Y), c = plan.rows[y][x]; m.z[i] = z; if (m.g[i] !== G.SAND) m.g[i] = G.GRASS; m.fl[i] = plan.floor; m.rf[i] = rf || plan.roof; m.obj.delete(i);
+    const X = x0 + x, Y = y0 + y, i = m.i(X, Y), c = plan.rows[y][x]; if (c === ' ') continue; m.z[i] = z; if (m.g[i] !== G.SAND) m.g[i] = G.GRASS; m.fl[i] = plan.floor; m.rf[i] = rf || plan.roof; m.obj.delete(i);
     if ('#WDFA'.includes(c)) m.obj.set(i, { t: 'b', id: { '#': 'wall_', W: 'win_', D: 'door_', F: 'flw_', A: 'aww_' }[c] + plan.wall }); else if (c === '~') { m.g[i] = G.SOIL; m.fl[i] = 0; } else if (c !== '.') m.obj.set(i, { t: 'b', id: PLAN_KEY[c], r: 0 });
   }
   m.roofV++; m.objV++;

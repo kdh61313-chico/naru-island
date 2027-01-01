@@ -33,6 +33,6 @@ bld('정원', [
   { id: 'kingthrone', n: '안개 임금의 의자', solid: 1, use: 'sit', prize: 1, cost: { s: 30, c: 800, i: { crownshard: 1 } }, d: '안개 임금을 이긴 사람만 만들 수 있어요.' },
 ]);
 // ── 공동 농장에서 지을 수 있는 칸 ──
-const COOP_TABS = ['집', '벽', '바닥', '지붕', '가구', '정원', '축제'], COOP_MAX = 4;
+const COOP_TABS = ['집', '벽', '바닥', '지붕', '가구', '정원', '명소', '축제'], COOP_MAX = 4;
 const MOBS_BY = { mistdew: '안개방울이', hardthorn: '가시멧돼지', ghostfire: '등불도깨비', stoneheart: '이끼돌이', crownshard: '안개 임금' };
 const coopOk = b => !b || !!b.rows || COOP_TABS.includes(b.tab) && b.id !== 'sapling' && !b.worker && !MACH[b.id];

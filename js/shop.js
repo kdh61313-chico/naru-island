@@ -31,7 +31,7 @@ const SHOPSAY = { buy: ['천천히 골라 보세요. 구경만 해도 좋아요.
 const CAN_SELL = { cook: ['dish'], bugs: ['bug'], fishshop: ['fish'], forest: ['forage'], smith: ['ore', 'good'], ranch: ['animal', 'good'], cave: ['ore', 'relic'] };
 function shopStock(n) { // [{t: 갈래, k, p: 값, left: 남은 수}]
   const mk = (t, L) => L.map(k => ({ t, k, p: ITEMS[k].buy, left: Infinity })); switch (n.role) {
-    case 'matshop': return mk('재료', ['wood', 'stone', 'soil']); case 'smith': return mk('재료', ['coal', 'copper']); case 'ranch': return mk('목장', ['hay']); case 'fishshop': return mk('낚시', ['bait']);
+    case 'matshop': return mk('재료', ['wood', 'stone', 'soil']); case 'smith': return mk('재료', ['coal', 'copper']); case 'ranch': return mk('목장', ['hay']); case 'fishshop': return mk('낚시', ['bait', 'paste', 'squidbait', 'glowlure', 'spinner']);
     case 'wander': return wanderStock().map(([k, p, left]) => ({ t: ITEMS[k].cat === 'seed' ? '씨앗' : '진귀한 물건', k, p, left }));
     default: return [...mk(`${SEASONS[season()]} 씨앗`, Object.values(ITEMS).filter(i => i.cat === 'seed' && ITEMS[i.crop].s === season() && !ITEMS[i.crop].rare).map(i => i.id)), ...mk('부엌 재료', Object.values(ITEMS).filter(i => i.cat === 'spice').map(i => i.id)), ...mk('밭 돌보기', ['compost'])]; }
 }

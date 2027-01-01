@@ -34,6 +34,6 @@ const fishChest = () => { if (Math.random() > (buff('fresh') ? .13 : .08)) retur
 // ── 떠돌이 상인 ──
 /** 날마다 정해지는 물건. [이름, 값, 개수] */
 function wanderStock() {
-  const r = rngOf(S.day * 7331 + 17), L = [], off = Object.values(ITEMS).filter(i => i.cat === 'seed' && !ITEMS[i.crop].rare && ITEMS[i.crop].s !== season()); L.push(['tmap', 380, 1], [r() < .5 ? 'seed_starfruit' : 'seed_ginseng', r() < .5 ? 620 : 540, 2]); for (let k = 0; k < 4 && off.length; k++) { const i = off.splice(Math.floor(r() * off.length), 1)[0]; L.push([i.id, Math.round(i.buy * 1.4), 10]); }
+  const r = rngOf(S.day * 7331 + 17), L = [], off = Object.values(ITEMS).filter(i => i.cat === 'seed' && !ITEMS[i.crop].rare && ITEMS[i.crop].s !== season()); L.push(['tmap', 380, 1], [r() < .5 ? 'seed_starfruit' : 'seed_ginseng', r() < .5 ? 620 : 540, 2]); { const q = Object.entries(WANDER8).sort(() => r() - .5); for (const [k, p] of q.slice(0, 2)) L.push(['seed_' + k, p, 2]); } for (let k = 0; k < 4 && off.length; k++) { const i = off.splice(Math.floor(r() * off.length), 1)[0]; L.push([i.id, Math.round(i.buy * 1.4), 10]); }
   const odd = ['honey', 'truffle', 'coral', 'quartz', 'jade', 'sapphire', 'perfume', 'rooftile', 'clayman', 'silverbar', 'oil', 'flour'].sort(() => r() - .5).slice(0, 3); for (const k of odd) L.push([k, Math.round(ITEMS[k].p * 1.8), 1 + Math.floor(r() * 3)]); L.push(['compost', 24, 20], ['bait', 16, 20]); if (S.wan?.day !== S.day) S.wan = { day: S.day, got: {} }; return L.map(([k, p, n]) => [k, p, n - (S.wan.got[k] || 0)]);
 }
