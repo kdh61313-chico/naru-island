@@ -100,7 +100,7 @@ document.getElementById('energy').insertAdjacentHTML('beforebegin', '<div id="ai
   } old(m, o, x, y, i, sx, sy, key, s, ins, lights, night); }; }
 { const old = overlay; overlay = (CX, CY) => { if (inDeep() && S.sea.air < 18) { const q = (1 - S.sea.air / 18) * .55, g = ox.createRadialGradient(ov.width / 2, ov.height / 2, ov.height * .3, ov.width / 2, ov.height / 2, ov.width * .62); g.addColorStop(0, 'rgba(6,20,50,0)'); g.addColorStop(1, `rgba(6,20,50,${q})`); ox.fillStyle = g; ox.fillRect(0, 0, ov.width, ov.height); } old(CX, CY); }; }
 /** 바닷속의 빛: 푸르게 가라앉은 물빛에 위에서 햇살이 든다 */
-{ const old = skyNow; skyNow = () => { const r = old(); if (S.map !== 'deep') return r; const n = r.uNight; return { ...r, uSunC: [.5 - n * .38, .86 - n * .6, .98 - n * .6], uAmb: [.2, .44 - n * .1, .64 - n * .1], uSky: [.16, .5, .72], uNight: Math.max(.55, n), uCloud: 0, uWet: 0, uSnow: 0, uFogC: [.03, .18, .3], fog: [.0034, 40], exp: 1.08 }; }; }
+{ const old = skyNow; skyNow = () => { const r = old(); if (S.map !== 'deep') return r; const n = r.uNight; return { ...r, uSunC: [.62 - n * .48, .84 - n * .6, .9 - n * .58], uAmb: [.17, .36 - n * .1, .5 - n * .1], uSky: [.16, .5, .72], uNight: Math.max(.55, n), uCloud: 0, uWet: 0, uSnow: 0, uFogC: [.03, .18, .3], fog: [.0012, 40], exp: 1 }; }; }
 
 // ── 창 ──
 Object.assign(OPEN5, {
