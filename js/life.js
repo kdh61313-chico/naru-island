@@ -41,7 +41,7 @@ function lifeTick(dt, CX, CY) {
 let shakeV = 0; const quake = v => { if (!calm) shakeV = Math.max(shakeV, v); };
 function drawFx(CX, CY, lights) {
   const ground = []; for (const p of fx) { const x = fr(p.x - CX), y = fr(p.y - p.z - CY); if (x < -8 || y < -8 || x > VW + 8 || y > VH + 8) continue; gz = 0; gy = p.y - CY; const key = p.y / 8 + .3; if (p.k === 'spark') push(key, sparkSprite(p.c, p.n), x, y); else if (p.k === 'flake') push(key, flakeSprite(p.c, Math.floor(p.l * 7) & 1), x, y); else push(key, dotSprite(p.c, p.l > p.d * .7 ? 1 : p.n), x, y); }
-  for (const f of felled) { const [a, b] = iso(f.x, f.y), t = clamp(f.t / .62, 0, 1), q = t * t; gz = f.z; gy = b + 8 - f.z - CY; push(f.x + f.y + .42, f.sp, fr(a - CX), Math.round(gy + 2), false, null, { sh: f.d * q * 2.6, sy: Math.max(.22, 1 - q * .74) * (f.t > .8 ? Math.max(.02, 1 - (f.t - .8) * 4) : 1) }); }
+  for (const f of felled) { const [a, b] = iso(f.x + .5, f.y + .5), t = clamp(f.t / .62, 0, 1), q = t * t; gz = f.z; gy = b - f.z - CY; push(f.x + f.y + .42, f.sp, fr(a - CX), Math.round(gy + 2), false, null, { sh: f.d * q * 2.6, sy: Math.max(.22, 1 - q * .74) * (f.t > .8 ? Math.max(.02, 1 - (f.t - .8) * 4) : 1) }); }
   if (!Gfx.on) return; const glowN = S.t > 1130 || S.t < 320; let n = 0; for (const p of flyers) { const on = !glowN || Math.sin(p.k * 1.9) > -.2; if (!on) continue; const x = fr(p.x - CX), y = fr(p.y - p.z - CY); gz = 0; gy = p.y - CY; if (glowN) { push(p.y / 8 + 1, glowSprite(), x, y); if (n++ < 8) lamp(lights, x, y, 11, '#c8ff70', .8); } else push(p.y / 8 + 1, dotSprite('#fff8dc', 1), x, y); }
 }
 const glowSprite = () => spr('glowbug', 2, 2, 1, 1, g => g.r(0, 0, 2, 2, '#d8ff7a'));
@@ -53,7 +53,7 @@ function setGfx(q) { VIEW.gfx = q; Gfx.on = !!(Gfx.ok && q); Gfx.q = q || 1; doc
 
 /** 화면이 계속 버벅이면 빛 효과를 한 단계씩 낮춘다. 직접 고른 뒤에는 건드리지 않는다 */
 let slowN = 0, slowS = 0;
-function watchSpeed(ms) { if (!VIEW.auto || !Gfx.on || !running || document.hidden || ms > 400) return; slowS += ms; if (++slowN < 150) return; const a = slowS / slowN; slowN = slowS = 0; if (a > (VIEW.gfx === 2 ? 30 : 48)) { setGfx(VIEW.gfx - 1); toast('화면이 부드럽게 움직이도록 빛 효과를 낮췄어요. 설정에서 바꿀 수 있어요.'); } }
+function watchSpeed(ms) { if (F2 || !VIEW.auto || !Gfx.on || !running || document.hidden || ms > 400) return; slowS += ms; if (++slowN < 150) return; const a = slowS / slowN; slowN = slowS = 0; if (a > (VIEW.gfx === 2 ? 30 : 48)) { setGfx(VIEW.gfx - 1); toast('화면이 부드럽게 움직이도록 빛 효과를 낮췄어요. 설정에서 바꿀 수 있어요.'); } }
 
 // ───────── 하루의 빛 ─────────
 // [시각, 해 색, 하늘빛, 비치는 하늘, 밤 정도]

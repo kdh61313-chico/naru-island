@@ -46,7 +46,7 @@ function zone3(x, y, a, b, len, w, q, h) { const g = kit('zone3b'), f = Math.ata
 const at3 = (k, x, y, h, al, o, f) => W3.add(typeof k === 'string' ? kit(k) : k, x, y, h, f, o, al);
 
 // ── 사람과 짐승 ──
-class Act3 { constructor(rig, rk, f, back, make, look) { this.rig = rig; this.rk = rk; this.f = f; this.back = back; this.make = make; this.look = look; this.key = rk; this.ax = 24; this.ay = 50; this.w = this.h = 0; } get cv() { return PIC3[this.rk] ??= (() => { const o = this.make(); o.pose(this.rig === 'man' ? 'i0' : 'i0', 1, 0); o.g.rotation.y = Math.PI / 4 - .35; return W3.snap(o.g, {}); })(); } }
+class Act3 { constructor(rig, rk, f, back, make, look) { this.rig = rig; this.rk = rk; this.f = f; this.back = back; this.make = make; this.look = look; this.key = rk; this.ax = 24; this.ay = 50; this.w = this.h = 0; } get cv() { return PIC3[this.rk] ??= this.rig === 'man' ? pic2(this.look, 0, 'i0', 22, 22, 6) : this.rig === 'beast' ? big2(pet2(this.rk.slice(2), 1, 0).cv, 4) : (() => { const o = this.make(); o.pose(this.rig === 'man' ? 'i0' : 'i0', 1, 0); o.g.rotation.y = Math.PI / 4 - .35; return W3.snap(o.g, {}); })(); } }
 const PIC3 = {}, lookK = new WeakMap(), lookN = l => { const s = JSON.stringify(l), c = lookK.get(l); if (c && c[0] === s) return c[1]; const v = 'man' + s; lookK.set(l, [s, v]); return v; };
 personSprite = (k, back, f = 'i0') => { if (typeof f === 'number') f = OLDF[f] || 'i0'; return new Act3('man', lookN(k), f, back, () => new Man({ ...k }), k); };
 animalSprite = (k, f = 'i0', back) => new Act3('beast', 'an' + k, typeof f === 'number' ? 'i0' : f, back, () => new Beast(k));

@@ -167,7 +167,7 @@ personSprite = (k, back, f) => {
 
 // ── 창에 쓰는 사람 그림: 몸에 딱 맞게 오려 낸다 ──
 const _man = new Map();
-const manUrl = (look, back, f) => { const k = lookKey12(look) + back + f; let u = _man.get(k); if (!u) { const o = new Man(look); for (let i = 0; i < 6; i++) o.pose(typeof f === 'string' ? f : f === 4 ? 's' : 'i0', .2, 0, .5); o.g.rotation.y = Math.PI / 4 + (back ? 3.5 : -.3); const q = document.createElement('canvas'); q.width = 196; q.height = 256; q.getContext('2d').drawImage(W3.snap(o.g, { n: 256 }), -30, 0); u = q.toDataURL(); if (_man.size > 200) _man.clear(); _man.set(k, u); } return u; };
+const manUrl = (look, back, f) => { const k = lookKey12(look) + back + f; let u = _man.get(k); if (!u) { const q = pic2(look, back ? 2 : 0, typeof f === 'string' ? f : f === 4 ? 's' : 'i0', 18, 36, 5); u = q.toDataURL(); if (_man.size > 200) _man.clear(); _man.set(k, u); } return u; };
 /** 쉬는 틈에 자주 쓸 몸짓을 하나씩 미리 그려 둔다 */
 let warmQ = [], warmK = '';
 function warm12() { const k = S && S.look && !S.demo ? lookKey12(S.look) : ''; if (!k) return; if (k !== warmK) { warmK = k; warmQ = []; for (const b of [false, true]) for (const p of ['r', 'i', 'w']) for (let n = 0; n < (p === 'i' ? 4 : 8); n++) warmQ.push([b, p + n]); for (const t of ['hand', 'hoe', 'axe', 'pick', 'can', 'seed']) for (const b of [false, true]) for (let n = 1; n < 6; n++) warmQ.push([b, t + ':' + n]); } const q = warmQ.shift(); if (q) { const s = personSprite(S.look, q[0], q[1]); if (Gfx.on) Gfx.warm(s); } }

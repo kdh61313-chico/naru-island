@@ -114,7 +114,8 @@ function moveBody(o, dx, dy, r = .22) {
   const m = cur(), z = m.hgt(Math.floor(o.x), Math.floor(o.y)), ok = (x, y) => canStand(m, x - r, y - r, z) && canStand(m, x + r, y - r, z) && canStand(m, x - r, y + r, z) && canStand(m, x + r, y + r, z), stuck = !ok(o.x, o.y);
   let moved = false; if (dx && (ok(o.x + dx, o.y) || stuck && m.in(o.x + dx, o.y) && !m.water(Math.floor(o.x + dx), Math.floor(o.y)))) { o.x += dx; moved = true; } if (dy && (ok(o.x, o.y + dy) || stuck && !m.water(Math.floor(o.x), Math.floor(o.y + dy)))) { o.y += dy; moved = true; } return moved;
 }
-function face(o, dx, dy) { const sx = dx - dy, sy = dx + dy; if (Math.abs(sx) > .05) o.sx = sx > 0 ? 1 : -1; if (Math.abs(sy) > .05) o.back = sy < 0; }
+/** 보는 쪽: d2는 0 앞, 1 옆, 2 뒤 */
+function face(o, dx, dy) { if (Math.abs(dx) > .05) o.sx = dx > 0 ? 1 : -1; if (Math.abs(dx) >= Math.abs(dy) * .9) { o.d2 = 1; o.back = false; } else { o.d2 = dy < 0 ? 2 : 0; o.back = dy < 0; } }
 function findPath(tx, ty, near) {
   const m = cur(), sx = Math.floor(P.x), sy = Math.floor(P.y), W = m.w, start = sy * W + sx, prev = new Map([[start, -1]]), q = [start]; let best = start, bd = Math.hypot(sx - tx, sy - ty);
   for (let n = 0; n < q.length && n < 6000; n++) { const k = q[n], x = k % W, y = k / W | 0, d = Math.hypot(x - tx, y - ty); if (d < bd) { bd = d; best = k; } if (d <= (near ? 1 : 0)) { best = k; break; }

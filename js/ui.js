@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"
 let panelOpen = null, repaint = null;
 const icon = k => `<img alt="" src="${iconUrl(iconSprite(isDish(k) ? k : parse(k)[0]))}">`, tool = t => `<img alt="" src="${iconUrl(toolSprite(t))}">`;
 const bsp = b => b.wall ? wallSprite(b.id, 'full') : b.floor ? floorTile(b.floor) : b.roof ? roofTile(b.roof, 0, 0, 0, 0, 15) : b.id === 'fence' ? fenceSprite(5) : b.worker ? workerSprite(b.worker, 0) : b.id === 'belt' || b.id === 'sorter' ? beltTile(0, 0, b.id === 'sorter') : furnSprite(b.id);
-const _plan3 = {}, planThumb = p => _plan3[p.n] ??= { key: 'plan' + p.n, get cv() { return this._c ??= W3.snap(plan3(p), { n: 200, pitch: .3 }); } };
+const _plan3 = {}, planThumb = p => _plan3[p.n] ??= { key: 'plan' + p.n, get cv() { return this._c ??= plan2(p); } };
 /** 설계도대로 쌓은 작은 모형 */
 function plan3(p) {
   const H = p.rows.length, W = p.rows[0].length, m = new GMap('t', W + 2, H + 2), g = new THREE.Group(), put = (sp, x, y, z) => { const e = W3.geoOf(sp); if (!e) return; const q = new THREE.Mesh(e, W3.mat); q.position.set(x + .5, z, y + .5); g.add(q); }; stampPlan(m, p, 1, 1); const rc = m.roofCorners(), R = W + 3;
