@@ -23,3 +23,16 @@ M3.unshift([/^pwild([012])(\d)/, (b, [, s, v]) => {
 }]);
 /** 다 익은 작물의 반짝임 */
 M3.unshift([/^twk3/, b => { b.ball(0, 0, 0, .03, .15, .03, '#fff8d0', 1.4, 6).ball(0, 0, 0, .035, .035, .035, '#ffffff', 1.5, 6).tube([[-.11, 0, .11], [0, 0, 0], [.11, 0, -.11]], t => .03 * Math.sin(t * 3.14) + .002, '#fff8d0', 1.4, 6, 6); }]);
+/** 지붕: 반듯한 기와 줄, 접힌 모서리, 도톰한 처마 */
+M3.unshift([/^r(\d+)\|/, (b, m, sp) => {
+  const R = ROOFS[+m[1]]; if (R[0] === 'glass') return 0; const [, H, E, rg = 15] = sp.key.split('|'), q = [...H].map(Number), [n, e, s, w] = q, ed = +E, RS = .62, c = lite(R[2], .06), straw = R[0] === 'straw', OV = .26;
+  const odd = [0, 1, 2, 3].find(i => { const o = q.filter((_, j) => j !== i); return o[0] === o[1] && o[1] === o[2] && q[i] !== o[0]; }), fold = (u, v) => { if (odd == null) return (n * (1 - u) + e * u) * (1 - v) + (w * (1 - u) + s * u) * v; const a = odd === 1 || odd === 2 ? u : 1 - u, d = odd > 1 ? v : 1 - v, B = q[(odd + 2) % 4]; return B + (q[odd] - B) * Math.min(a, d); }, hx = (u, v) => fold(u, v) * RS;
+  const u0 = ed & 8 ? -OV : 0, u1 = ed & 2 ? 1 + OV : 1, v0 = ed & 4 ? -OV : 0, v1 = ed & 1 ? 1 + OV : 1, us = [u0, ...(u0 < 0 ? [0] : []), .25, .5, .75, ...(u1 > 1 ? [1] : []), u1], vs = [v0, ...(v0 < 0 ? [0] : []), .25, .5, .75, ...(v1 > 1 ? [1] : []), v1], P = [], N = [], I = []; let k = 0;
+  const tri = (...L) => { const V = L.map(([u, v]) => V3(u - .5, hx(u, v) + .1, v - .5)), nn = V[1].clone().sub(V[0]).cross(V[2].clone().sub(V[0])).normalize(); for (const p of V) { P.push(p.x, p.y, p.z); N.push(nn.x, nn.y, nn.z); I.push(k++); } };
+  const dia = odd == null || odd % 2 === 0; for (let j = 0; j < vs.length - 1; j++) for (let i = 0; i < us.length - 1; i++) { const A = [us[i], vs[j]], B = [us[i + 1], vs[j]], C = [us[i + 1], vs[j + 1]], D = [us[i], vs[j + 1]]; if (dia) { tri(A, C, B); tri(A, D, C); } else { tri(A, D, B); tri(B, D, C); } }
+  b.put({ p: P, n: N, i: I, c: k }, (v, X, Y, Z) => v.set(X, Y, Z), (v, X, Y, Z) => v.set(X, Y, Z), c, straw ? -3 : -2);
+  const at = (u, v, y = 0) => [u - .5, hx(u, v) + y, v - .5], bar = (a, d, y, r, col) => b.tube([at(...a, y), at((a[0] + d[0]) / 2, (a[1] + d[1]) / 2, y), at(...d, y)], r, col, 0, 3, 6), L = [[1, [u0, v1], [u1, v1]], [2, [u1, v0], [u1, v1]], [4, [u0, v0], [u1, v0]], [8, [u0, v0], [u0, v1]]];
+  for (const [f, a, d] of L) if (ed & f) { bar(a, d, .06, straw ? .1 : .07, straw ? dark(c, .12) : lite(c, .12)); bar(a, d, -.05, .05, '#7c4e34'); }
+  const cp = lite(c, .16), C = [[n, 0, 0], [e, 1, 0], [s, 1, 1], [w, 0, 1]], M = Math.max(...q); if (odd != null && q[odd] === M) { const o = C[odd], p = C[(odd + 2) % 4], ext = (x, lo, hi) => (x ? hi : lo), corner = ed && hx(p[1], p[2]) < .01; bar(corner ? [ext(p[1], u0, u1), ext(p[2], v0, v1)] : [p[1], p[2]], [o[1], o[2]], .12, .075, cp); }
+  if (M) for (const i of [0, 3]) { if (!(rg & (i ? 2 : 1))) continue; const a = C[i], d = C[(i + 1) % 4], o = C[(i + 2) % 4]; if (a[0] === M && d[0] === M && o[0] < M) bar([a[1], a[2]], [d[1], d[2]], .13, .085, cp); }
+}]);
