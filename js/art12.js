@@ -1,9 +1,9 @@
 'use strict';
 // ───────── 1.9 사람: 관절이 있는 몸, 여덟 박자 걸음, 도구를 쥔 동작, 열 가지 종족 ─────────
-const deepC = c => mix(c, '#2a1240', .62);
+const deepC = c => mix(c, '#2a1240', .62) + 'fe'; // 윤곽선 색. 매끈한 그림에서는 그리지 않는다
 /** 어두운 테를 두른 통 */
-const limb = (g, p, r, c, tex) => { const f = typeof r === 'function' ? t => r(t) + .5 : r + .5; TB(g, p, f, deepC(c), () => deepC(c)); return TB(g, p, r, c, tex); };
-const ball = (g, x, y, a, b, c, tex) => { g.e(x, y, a + .5, b + .5, deepC(c)); return B(g, x, y, a, b, c, tex); };
+const limb = (g, p, r, c, tex) => TB(g, p, r, c, tex);
+const ball = (g, x, y, a, b, c, tex) => B(g, x, y, a, b, c, tex);
 /** 머리 다발 하나. 끝으로 갈수록 가늘다 */
 const lock = (g, p, w, c, line = 1) => { const f = t => w * (1 - t * .82) + .15; if (line) TB(g, p, t => f(t) + .4, deepC(c), () => deepC(c)); return TB(g, p, f, c, (t, q, x, y) => (Math.abs(t - .3) < .09 && q < .5 && q > -.7 ? lite(c, .32) : hash(x * 2, 7) > .82 ? dark(c, .12) : 0)); };
 

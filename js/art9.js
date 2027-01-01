@@ -2,8 +2,8 @@
 // ───────── 밭에 서 있는 작물, 과일나무, 물고기, 곤충, 채집물 ─────────
 const _mini = new Map();
 /** 물건 그림을 작게 줄여 열매로 단다. green이면 풋열매 */
-function mini(id, n, green) { const k = id + n + (green ? 'g' : ''); let m = _mini.get(k); if (!m) { const g = new Px(36, 36), it = ITEMS[id] || {}; (FRUIT8[id] || ICON8[id] || (typeof bigIcon === 'function' && bigIcon(id)) || (() => 0))(g, it.c, it.c2, it); const q = shrink(g.cv, n, green && '#9ccc58', .72).cv, e = new Px(q.width / HD + 2, q.height / HD + 2); e.x.drawImage(q, 1, 1); _mini.set(k, m = edge(e, .6).cv); } return m; }
-const stamp = (g, id, x, y, n, green) => { const m = mini(id, n, green); g.x.drawImage(m, Math.round(x * HD - m.width / 2) / HD, Math.round(y * HD - m.height / 2) / HD); return g; };
+function mini(id, n, green) { const k = id + n + (green ? 'g' : ''); let m = _mini.get(k); if (!m) { const g = new Px(36, 36), it = ITEMS[id] || {}; (FRUIT8[id] || ICON8[id] || (typeof bigIcon === 'function' && bigIcon(id)) || (() => 0))(g, it.c, it.c2, it); const q = shrink(g.cv, n, green && '#9ccc58', .72).cv, e = new Px(q.px.w + 2, q.px.h + 2); e.x.drawImage(q, 1, 1); _mini.set(k, m = edge(e, .6).cv); } return m; }
+const stamp = (g, id, x, y, n, green) => { const m = mini(id, n, green); g.x.drawImage(m, x - m.px.w / 2, y - m.px.h / 2); return g; };
 /** 밭에서는 꼭지와 잎을 뺀 알맹이만 단다 */
 const FRUIT8 = {
   grape: g => { for (const [x, y] of [[8, 8], [16, 7], [24, 7], [30, 9], [12, 16], [20, 16], [27, 17], [16, 25], [23, 25], [19, 32]]) B(g, x, y, 5, 5, (x + y) % 3 ? '#9450cc' : '#6c34a4'); }, coffee: g => B(g, 18, 18, 15, 15, '#e03c38'), cranberry: g => B(g, 18, 18, 15, 15, '#d02848'), frostberry: g => { B(g, 18, 18, 15, 15, '#70a8f0'); g.r(9, 5, 14, 4, '#fff'); },
