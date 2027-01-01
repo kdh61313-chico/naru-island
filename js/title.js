@@ -1,6 +1,6 @@
 'use strict';
 // ───────── 첫 화면: 새벽 바다를 건너 작은 섬에 닿는 짧은 장면 ─────────
-const MAKING = '어떤 사람으로 시작할까요?', VERSION = '1.8.0';
+const MAKING = '어떤 사람으로 시작할까요?', VERSION = '1.9.0';
 let zoomAdd = 0; // 첫 화면에서만 쓰는 확대
 const Title = { t: 0, look: null, key: '', turn: 0, joy: -9, mx: 0, my: 0, sx: 0, sy: 0, fish: null, fishT: 5, hens: [] };
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { Title.mx = e.clientX / innerWidth - .5; Title.my = e.clientY / innerHeight - .5; } }, { passive: true });
@@ -105,7 +105,7 @@ function showTitle(quick) {
   const s = season(), cnt = sv ? `${yearOf()}년째 ${SEASONS[s]} ${dayOf()}일` : '';
   $('title').innerHTML = `<div class="logo"><h1 aria-label="나루섬">${[0, 1, 2].map(i => `<span aria-hidden="true" style="--i:${i}"><b></b></span>`).join('')}</h1><p>내 섬에서, 하고 싶은 대로</p></div>
   <div class="btns">${has ? `<button type="button" class="go card" id="cont">${sv?.look ? `<img alt="" src="${manUrl(sv.look, false, 0)}">` : ''}<span><b>이어서 하기</b>${sv ? `<small>${esc(sv.isle || '')}의 ${esc(sv.name || '')}</small><small>${cnt} · ${Math.round(sv.coin || 0).toLocaleString()}코인</small>` : ''}</span></button>` : ''}<button type="button" id="new" class="${has ? 'plain' : 'go'}">${has ? '새로 시작하기' : '시작하기'}</button>${document.fullscreenEnabled && fine ? '<button type="button" id="full" class="plain">전체 화면</button>' : ''}</div><footer>${fine ? '<span><kbd>↑</kbd><kbd>↓</kbd> 고르기 <kbd>Enter</kbd> 정하기</span>' : ''}<span>${VERSION}</span></footer>`;
-  document.querySelectorAll('#title h1 b').forEach((b, i) => { b.innerHTML = logoLetter(i, s); });
+  document.querySelectorAll('#title h1 b').forEach((b, i) => { b.innerHTML = logoLetter(i, s); pixLogo(b); });
   $('title').classList.toggle('quick', !!quick); $('title').onpointerdown = () => { audioStart(); if (Title.t < 6 && !calm) $('title').classList.add('quick'); };
   if ($('cont')) $('cont').onclick = () => { audioStart(); hooks.fade(() => { try { importSave(has); enter(); } catch (e) { toast('저장을 읽지 못했어요. 새로 시작해 주세요.'); } }); };
   $('new').onclick = () => { audioStart(); if (has) return panel('새로 시작할까요?', '<p>지금 저장된 섬은 새 섬으로 바뀌어요. 남겨두고 싶다면 이어서 한 뒤 설정에서 저장 글을 먼저 복사해 두세요.</p><div class="acts"><button type="button" class="go" id="y">새로 시작</button><button type="button" class="plain" id="n">돌아가기</button></div>', { small: 1, bind: () => { $('y').onclick = openNew; $('n').onclick = closeTitlePanel; } }); openNew(); };

@@ -38,3 +38,4 @@ kbd{box-shadow:none}input,textarea,select{border:0!important;box-shadow:var(--fr
 .rail7 img{width:30px;height:30px}#menu kbd,#bar kbd{font-size:10px;opacity:.85}
 @media(max-width:760px){#menu button{width:48px;height:62px;padding:6px 1px 8px!important}#bar button{width:60px;height:72px;padding:7px 2px 9px!important}}
 #palette .row img{width:66px!important;height:54px!important}
+#title h1 canvas.pix9{display:block;height:clamp(96px,19vh,190px);width:auto;filter:drop-shadow(0 8px 0 #1d3d5a66)}@media(max-width:760px){#title h1 canvas.pix9{height:26vw}}
