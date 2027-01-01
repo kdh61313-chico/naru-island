@@ -52,7 +52,7 @@ personSprite = (k, back, f = 'i0') => { if (typeof f === 'number') f = OLDF[f] |
 animalSprite = (k, f = 'i0', back) => new Act3('beast', 'an' + k, typeof f === 'number' ? 'i0' : f, back, () => new Beast(k));
 workerSprite = (k, f = 'i0', back) => new Act3('beast', 'wk' + k, typeof f === 'number' ? 'i0' : f, back, () => new Beast(k));
 class Mob { constructor(k) { this.k = k; this.g = new THREE.Group(); const m = this.m = new THREE.Mesh(pg('mob' + k, MOB3[k]), W3.mat); m.castShadow = m.receiveShadow = true; this.g.add(m); this.ph = Math.random() * 9; } pose(f, dt, mv, q, o) { this.ph += mv * 5 + dt * 1.5; const s = Math.sin(this.ph), sq = 1 + s * .035; this.m.scale.set((o?.sx || 1) / sq, (o?.sy || 1) * sq, (o?.sx || 1) / sq); this.m.position.y = mv > .002 && this.k !== 'golem' && this.k !== 'king' ? Math.abs(s) * .09 : 0; this.m.rotation.z = this.k === 'golem' || this.k === 'boar' ? s * .05 : 0; this.m.rotation.x = f === 'w' ? -.16 : 0; } }
-mobSprite = (k, f, w) => new Act3('mob', 'mob' + k, w ? 'w' : 'i', 0, () => new Mob(k));
+const mobFlat = mobSprite; mobSprite = (k, f, w) => new Act3('mob', 'mob' + k, w ? 'w' : 'i', 0, () => new Mob(k));
 drawPerson = (o, look, key, sx, sy, back, flip) => { const f = frameOf(o, o === P); push(key, personSprite(look, f[0] === 'j' ? false : back, f), sx, sy, flip); return null; };
 
 // ── 가리키는 칸, 짓기 미리보기, 낚싯줄 ──
