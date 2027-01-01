@@ -1,7 +1,7 @@
 'use strict';
 // ───────── 3단계: 이웃과 만나기 (Firebase 실시간 데이터베이스) ─────────
 const Net = { state: 'off', uid: null, db: null, others: new Map(), room: null, zone: null, mail: {}, blocks: {}, log: [], join: 0, sent: '', sendT: 0, sayT: 0, upT: 0, upLast: '', skew: 0 };
-const netOn = () => Net.state === 'on', netReady = () => !!(ONLINE.apiKey && ONLINE.databaseURL), NOW = () => firebase.database.ServerValue.TIMESTAMP, ref = p => Net.db.ref(p);
+const netOn = () => Net.state === 'on', srvOn = () => !!(ONLINE.apiKey && ONLINE.databaseURL), netReady = () => srvOn() || !!window.RTCPeerConnection, NOW = () => (srvOn() ? firebase.database.ServerValue.TIMESTAMP : { '.sv': 'timestamp' }), ref = p => Net.db.ref(p);
 const EMOTE = ['안녕!', '♥', 'ㅎㅎ', '♪', '고마워요', '?!'], ROOM_MAX = 20;
 
 // ── 받은 자료는 믿지 않고 하나하나 확인한다 ──
@@ -10,7 +10,7 @@ const BADR = new RegExp(BADW.map(w => [...w].join('[\\s.,~!@1-9_*-]*')).join('|'
 /** 욕설, 전화번호, 메일, 바깥 주소를 가린다 */
 const clean = (t, n = 60) => String(t ?? '').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(BADR, '♡♡').replace(/\d{2,4}[-\s.]?\d{3,4}[-\s.]?\d{4}/g, '♡♡').replace(/\S+@\S+\.\S+/g, '♡♡').replace(/(https?:\/\/|www\.)\S*/gi, '♡♡').trim().slice(0, n);
 const numIn = (v, a, b, d = a) => (typeof v === 'number' && isFinite(v) ? clamp(v, a, b) : d), own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
-const okLook = l => { l = l && typeof l === 'object' ? l : {}; const c = (L, v) => (L.includes(v) ? v : L[0]); return { hair: Math.floor(numIn(l.hair, 0, HAIRS.length - 1)), hc: c(HAIRC, l.hc), sc: c(SKIN, l.sc), shirt: c(SHIRT, l.shirt), pants: c(PANTS, l.pants), hat: HATS.some(h => h[0] === l.hat) ? l.hat : '', ...Object.fromEntries([['top', TOPS], ['bot', BOTS], ['acc', ACCS]].filter(([k, L]) => l[k] && L.some(h => h[0] === l[k])).map(([k]) => [k, l[k]])), ...(typeof l.pat === 'string' && PAT_RE.test(l.pat) ? { pat: l.pat } : {}) }; };
+let okLook = l => { l = l && typeof l === 'object' ? l : {}; const c = (L, v) => (L.includes(v) ? v : L[0]); return { hair: Math.floor(numIn(l.hair, 0, HAIRS.length - 1)), hc: c(HAIRC, l.hc), sc: c(SKIN, l.sc), shirt: c(SHIRT, l.shirt), pants: c(PANTS, l.pants), hat: HATS.some(h => h[0] === l.hat) ? l.hat : '', ...Object.fromEntries([['top', TOPS], ['bot', BOTS], ['acc', ACCS]].filter(([k, L]) => l[k] && L.some(h => h[0] === l[k])).map(([k]) => [k, l[k]])), ...(typeof l.pat === 'string' && PAT_RE.test(l.pat) ? { pat: l.pat } : {}) }; };
 const okName = n => clean(n, 10) || '이웃';
 /** 다른 사람의 물건: {k, r?} → 내 가방 이름표. 이상하면 null */
 function okItem(g) {

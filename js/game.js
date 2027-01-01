@@ -176,7 +176,7 @@ function doAction() { // 하기 버튼
   const [x, y] = toolTile(); useTool(x, y);
 }
 function lookAt(x, y) { const d = Math.hypot(x - P.x, y - P.y); if (d < .1) return; P.dx = (x - P.x) / d; P.dy = (y - P.y) / d; face(P, P.dx, P.dy); }
-function swing(tool, d = .32) { P.act = { tool, t: 0, d }; }
+function swing(tool, d = .4) { P.act = { tool, t: 0, d }; }
 const stand = () => { if (P.sit) { [P.x, P.y] = P.sit; P.sit = null; } };
 
 function useTool(x, y) {
@@ -210,7 +210,7 @@ const inTime = t => !t || (h => (h >= t[0] && h < t[1]))(hour());
 function cast(x, y) {
   if (!spend(4, 'fish')) return; const w = waterKind(x, y), sp = w === 'spring', kind = sp ? 'lake' : w, pool = Object.values(ITEMS).filter(f => f.cat === 'fish' && f.w === kind && f.s.includes(season()) && inTime(f.t)), rare = 1 + lv('fish') * .08 + (S.news.ev === 'fish' ? .6 : 0) + lureBoost(w) + (atShoal(x, y) ? 1.3 : 0) + (isWet(S.weather) ? .25 : S.weather === 'fog' ? .8 : 0);
   const ws = pool.map(f => (f.id === 'mooncarp' ? (sp ? 4 : .35) : [0, 10, 5, 2, .7][f.r]) * (f.r > 1 ? rare : 1)); let q = Math.random() * ws.reduce((a, b) => a + b, 0), k = 0; while (k < ws.length - 1 && (q -= ws[k]) > 0) k++;
-  P.path = null; fishing = { phase: 'wait', t: 0, wait: 1.2 + Math.random() * 2.2, x, y, fish: pool[k] }; swing('rod', .4); sfx('cast');
+  P.path = null; fishing = { phase: 'wait', t: 0, wait: 1.2 + Math.random() * 2.2, x, y, fish: pool[k] }; swing('rod', .55); sfx('cast');
 }
 function startRing() { const r = fishing.fish.r; Object.assign(fishing, { phase: 'ring', a: Math.random() * 6.28, spd: 1.9 + r * .55, size: (buff('fresh') ? .4 : 0) + Math.max(.5, 1.5 - r * .22 + lv('fish') * .05 + S.tools.rod * .14), need: r > 2 ? 4 : r > 1 ? 3 : 2, hits: 0, miss: 0, perf: 0, dir: 1 }); fishing.z = (fishing.a + 2 + Math.random() * 2.4) % 6.283; sfx('bite'); }
 function reel() {
@@ -225,7 +225,7 @@ function updateBugs(dt) {
   const m = cur(); if (bugs.length < (S.news.ev === 'bugs' ? 9 : 5) && !isWet(wxNow()) && S.map !== 'cave' && Math.random() < dt * .7) {
     const a = Math.random() * 6.28, d = 7 + Math.random() * 6, x = P.x + Math.cos(a) * d, y = P.y + Math.sin(a) * d, X = Math.floor(x), Y = Math.floor(y), g = m.ground(X, Y), pool = Object.values(ITEMS).filter(b => b.cat === 'bug' && b.s.includes(season()) && inTime(b.t) && (isRegion(S.map) ? b.at === S.map : !isRegion(b.at) && (b.at === 'beach') === (g === G.SAND))), W = [0, 10, 5, S.weather === 'fog' ? 4 : 1.6];
     if (pool.length && (g === G.SAND || g === G.GRASS || g === G.FOREST || g === G.SOIL) && !m.roof(X, Y) && !m.floor(X, Y)) { let q = Math.random() * pool.reduce((n, b) => n + W[b.r], 0), k = 0; while (k < pool.length - 1 && (q -= W[pool[k].r]) > 0) k++; bugs.push({ id: pool[k].id, x, y, a: 0, t: Math.random() * 9, tx: x, ty: y, flee: 0 }); } }
-  const speed = P.moving ? (S.riding ? 3.4 : P.slow ? .8 : 2.1 - S.tools.net * .35) * (buff('aroma') ? .4 : 1) : .7;
+  const speed = P.moving ? (S.riding ? 3.4 : P.slow ? .8 : 2.1 - S.tools.net * .35) * (buff('aroma') ? .4 : 1) * (isSp('cat') ? .65 : 1) : .7;
   for (const b of bugs) { b.t += dt; const d = Math.hypot(b.x - P.x, b.y - P.y); if (d < speed && !b.flee && !(P.act?.tool === 'net')) b.flee = 1.6; if (b.flee > 0) { b.flee = Math.max(0, b.flee - dt); b.x += (b.x - P.x) / (d || 1) * dt * 4.2; b.y += (b.y - P.y) / (d || 1) * dt * 4.2; b.tx = b.x; b.ty = b.y; } else { if (Math.hypot(b.tx - b.x, b.ty - b.y) < .1) { if (Math.random() < dt * .8) { b.tx = b.x + (Math.random() - .5) * 3; b.ty = b.y + (Math.random() - .5) * 3; } } else { const l = Math.hypot(b.tx - b.x, b.ty - b.y); b.x += (b.tx - b.x) / l * dt * .9; b.y += (b.ty - b.y) / l * dt * .9; } } }
   bugs = bugs.filter(b => Math.hypot(b.x - P.x, b.y - P.y) < 17 && inTime(ITEMS[b.id].t));
 }

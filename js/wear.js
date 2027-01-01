@@ -1,12 +1,12 @@
 'use strict';
 // ───────── 1.7 옷장, 무늬 그리기, 그림판 ─────────
 HATS.push(...HATS7);
-const face7 = (l, back, f = 0) => iconUrl(personSprite(l, !!back, f));
+const face7 = (l, back, f = 0) => manUrl(l, !!back, f);
 const swN = { hc: '머리 색', sc: '피부색', shirt: '윗옷 색', pants: '아래옷 색' };
 const sw7 = (k, L, v) => `<div class="opts dots">${L.map((c, i) => `<button type="button" data-l="${k}" data-v="${c}" aria-label="${swN[k]} ${i + 1}" aria-pressed="${v === c}" style="background-color:${c}"></button>`).join('')}</div>`;
 /** 고르는 것마다 그 모습을 한 내 얼굴을 보여 준다 */
 const lk = (l, k, L, body) => `<div class="looks${body ? ' body7' : ''}">${L.map(([v, n]) => `<button type="button" data-l="${k}" data-v="${v}" aria-pressed="${String(l[k] ?? '') === String(v)}"><i><img alt="" src="${face7({ ...l, [k]: k === 'hair' ? +v : v })}"></i><span>${n}</span></button>`).join('')}</div>`;
-const lkHair = l => `<h3>머리 모양</h3>${lk(l, 'hair', HAIRS.map((n, i) => [i, n]))}<h3>머리 색</h3>${sw7('hc', HAIRC, l.hc)}<h3>피부</h3>${sw7('sc', SKIN, l.sc)}`;
+let lkHair = l => `<h3>머리 모양</h3>${lk(l, 'hair', HAIRS.map((n, i) => [i, n]))}<h3>머리 색</h3>${sw7('hc', HAIRC, l.hc)}<h3>피부</h3>${sw7('sc', SKIN, l.sc)}`;
 const lkWear = l => `<h3>윗옷</h3>${lk(l, 'top', TOPS, 1)}<h3>윗옷 색</h3>${sw7('shirt', SHIRT, l.shirt)}<h3>아래옷</h3>${['over', 'dress', 'hanbok'].includes(l.top) ? '<p>지금 입은 윗옷은 아래옷까지 한 벌이에요.</p>' : lk(l, 'bot', BOTS, 1)}<h3>아래옷 색</h3>${sw7('pants', PANTS, l.pants)}`;
 const lkHat = l => `<h3>모자</h3>${lk(l, 'hat', HATS)}<h3>소품</h3>${lk(l, 'acc', ACCS, 1)}`;
 const lookForm = l => lkHair(l) + lkWear(l) + lkHat(l);
@@ -38,7 +38,7 @@ function openDress(t) {
     $('rand').onclick = () => { Object.assign(l, { shirt: pick(SHIRT), pants: pick(PANTS), top: pick(TOPS)[0], bot: pick(BOTS)[0], hat: pick(HATS)[0], acc: pick(ACCS)[0], pat: Math.random() < .5 ? '' : pick(PATS)[1] }); sfx('pick'); openDress(); };
     if (wTab === 'brush') { const at = () => (PAT_RE.test(l.pat || '') ? l.pat : NOPAT); pixPad($('pad'), { w: 10, h: 6, clear: '.', bg: (x, y) => ((x + y) % 2 ? l.shirt : mix(l.shirt, '#ffffff', .07)), get: () => at().slice(wBack * 60, wBack * 60 + 60), set: s => { const p = at(); l.pat = wBack ? p.slice(0, 60) + s : s + p.slice(60); if (l.pat === NOPAT) l.pat = ''; seen(); } });
       on(b, '[data-side]', d => { wBack = +d.side; openDress(); }); $('nopat').onclick = () => { l.pat = ''; openDress(); }; on(b, '[data-p]', d => { l.pat = [...PATS, ...S.pats][d.p][1]; sfx('pick'); openDress(); }); $('keep').onclick = () => { if (!l.pat) return toast('먼저 무늬를 그려 주세요.'); if ([...PATS, ...S.pats].some(p => p[1] === l.pat)) return toast('이미 보관된 무늬예요.'); if (S.pats.length >= 12) return toast('무늬는 12개까지 보관할 수 있어요.'); S.pats.push([`내 무늬 ${S.pats.length + 1}`, l.pat]); S.stat.drew = (S.stat.drew || 0) + 1; toast('무늬를 보관했어요.'); openDress(); }; }
-    on(b, '[data-fit]', d => { S.look = { ...S.fits[d.fit] }; sfx('level'); openDress(); }); on(b, '[data-del]', d => { S.fits.splice(d.del, 1); openDress(); }); on(b, '[data-rm]', d => { S.pats.splice(d.rm, 1); openDress(); }); if ($('hang')) $('hang').onclick = () => { S.fits.push({ ...l }); toast('옷걸이에 걸어 두었어요.'); openDress(); };
+    on(b, '[data-fit]', d => { S.look = { ...S.fits[d.fit], sp: S.look.sp || '' }; sfx('level'); openDress(); }); on(b, '[data-del]', d => { S.fits.splice(d.del, 1); openDress(); }); on(b, '[data-rm]', d => { S.pats.splice(d.rm, 1); openDress(); }); if ($('hang')) $('hang').onclick = () => { S.fits.push({ ...l }); toast('옷걸이에 걸어 두었어요.'); openDress(); };
   } });
 }
 

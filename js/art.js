@@ -7,29 +7,36 @@ const dark = (c, t = .25) => mix(c, '#2a1f45', t), lite = (c, t = .3) => mix(c, 
 const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const hash = (x, y = 0, z = 0) => { let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(z | 0, 2147483647 ^ 1274126177); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 
+// 그림은 예전 칸으로 적되, 한 칸을 HD x HD 개의 잔 점으로 나누어 찍는다
+const HD = 2;
+{ const di = CanvasRenderingContext2D.prototype.drawImage; CanvasRenderingContext2D.prototype.drawImage = function (im, ...a) { const k = im._k; if (k > 1) { if (a.length === 2) a.push(im.width / k, im.height / k); else if (a.length === 8) for (let i = 0; i < 4; i++) a[i] *= k; } return di.call(this, im, ...a); }; }
 class Px {
-  constructor(w, h) { this.w = w; this.h = h; this.cv = document.createElement('canvas'); this.cv.width = w; this.cv.height = h; this.x = this.cv.getContext('2d', { willReadFrequently: true }); this.mk = null; }
+  constructor(w, h, k = HD) { this.w = w; this.h = h; this.k = k; this.cv = document.createElement('canvas'); this.cv.width = Math.round(w * k); this.cv.height = Math.round(h * k); this.cv._k = k; this.x = this.cv.getContext('2d', { willReadFrequently: true }); this.x.scale(k, k); this.x.imageSmoothingEnabled = false; this.mk = null; }
   p(x, y, c) { this.x.fillStyle = c; this.x.fillRect(x | 0, y | 0, 1, 1); return this; }
-  r(x, y, w, h, c) { this.x.fillStyle = c; this.x.fillRect(x, y, w, h); return this; }
+  /** 잔 점 하나 */
+  q(x, y, c) { this.x.fillStyle = c; this.x.fillRect(Math.floor(x * this.k) / this.k, Math.floor(y * this.k) / this.k, 1 / this.k, 1 / this.k); return this; }
+  /** 그 자리에 칠이 있는가 */
+  a(x, y) { const k = this.k; return this.x.getImageData(Math.floor(x * k), Math.floor(y * k), 1, 1).data[3]; }
+  r(x, y, w, h, c) { const k = this.k, X = Math.round(x * k) / k, Y = Math.round(y * k) / k; this.x.fillStyle = c; this.x.fillRect(X, Y, Math.max(1, Math.round(w * k)) / k, Math.max(1, Math.round(h * k)) / k); return this; }
   e(cx, cy, rx, ry, c) {
-    this.x.fillStyle = c;
-    for (let y = Math.floor(cy - ry); y <= cy + ry; y++) { const k = 1 - ((y + .5 - cy) / ry) ** 2; if (k <= 0) continue; const a = Math.round(cx - rx * Math.sqrt(k)), b = Math.round(cx + rx * Math.sqrt(k)); if (b > a) this.x.fillRect(a, y, b - a, 1); }
+    this.x.fillStyle = c; const s = this.k;
+    for (let y = Math.floor((cy - ry) * s); y <= (cy + ry) * s; y++) { const k = 1 - (((y + .5) / s - cy) / ry) ** 2; if (k <= 0) continue; const a = Math.round((cx - rx * Math.sqrt(k)) * s), b = Math.round((cx + rx * Math.sqrt(k)) * s); if (b > a) this.x.fillRect(a / s, y / s, (b - a) / s, 1 / s); }
     return this;
   }
-  l(x0, y0, x1, y1, c, w = 1) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); this.x.fillStyle = c; for (let i = 0; i <= n; i++) this.x.fillRect(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), w, w); return this; }
-  poly(pts, c) { // 점 배열을 픽셀 단위로 채운다. c는 색이나 (x,y)=>색
-    const ys = pts.map(p => p[1]), y0 = Math.max(0, Math.floor(Math.min(...ys))), y1 = Math.min(this.h - 1, Math.ceil(Math.max(...ys)));
+  l(x0, y0, x1, y1, c, w = 1) { const s = this.k, n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * s; this.x.fillStyle = c; for (let i = 0; i <= n; i++) this.x.fillRect(Math.round((x0 + (x1 - x0) * i / n) * s) / s, Math.round((y0 + (y1 - y0) * i / n) * s) / s, w, w); return this; }
+  poly(pts, c) { // 점 배열을 잔 점 단위로 채운다. c는 색이나 (x,y)=>색
+    const s = this.k, W = this.cv.width, ys = pts.map(p => p[1]), y0 = Math.max(0, Math.floor(Math.min(...ys) * s)), y1 = Math.min(this.cv.height - 1, Math.ceil(Math.max(...ys) * s));
     for (let y = y0; y <= y1; y++) {
-      const xs = [], yc = y + .5;
+      const xs = [], yc = (y + .5) / s;
       for (let i = 0; i < pts.length; i++) { const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length]; if ((ay <= yc) !== (by <= yc)) xs.push(ax + (yc - ay) / (by - ay) * (bx - ax)); }
       xs.sort((a, b) => a - b);
-      for (let i = 0; i + 1 < xs.length; i += 2) { const a = Math.round(xs[i]), b = Math.round(xs[i + 1]); if (this.mk) for (let x = Math.max(0, a); x < Math.min(b, this.w); x++) this.mk(x, y); if (typeof c === 'string') { this.x.fillStyle = c; this.x.fillRect(a, y, b - a, 1); } else for (let x = a; x < b; x++) { const k = c(x, y); if (k) this.p(x, y, k); } }
+      for (let i = 0; i + 1 < xs.length; i += 2) { const a = Math.max(0, Math.round(xs[i] * s)), b = Math.min(W, Math.round(xs[i + 1] * s)); if (this.mk) for (let x = a; x < b; x++) this.mk(x, y); if (typeof c === 'string') { this.x.fillStyle = c; this.x.fillRect(a / s, y / s, (b - a) / s, 1 / s); } else for (let x = a; x < b; x++) { const k = c(x / s, y / s); if (k) { this.x.fillStyle = k; this.x.fillRect(x / s, y / s, 1 / s, 1 / s); } } }
     }
     return this;
   }
   out(c = INK) { // 바깥 윤곽선
-    const d = this.x.getImageData(0, 0, this.w, this.h).data, on = (x, y) => x >= 0 && y >= 0 && x < this.w && y < this.h && d[(y * this.w + x) * 4 + 3] > 127;
-    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) this.p(x, y, c);
+    const W = this.cv.width, H = this.cv.height, s = this.k, d = this.x.getImageData(0, 0, W, H).data, on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && d[(y * W + x) * 4 + 3] > 127; this.x.fillStyle = c;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) this.x.fillRect(x / s, y / s, 1 / s, 1 / s);
     return this;
   }
 }
@@ -43,7 +50,7 @@ const FOREST = [['#6fb85e', '#80c86a', '#5aa152'], ['#4c9f55', '#5cae5e', '#3d8a
 const G = { WATER: 1, GRASS: 2, SAND: 3, FOREST: 4, SOIL: 5, CAVE: 6, WALL: 7 };
 function tileSprite(key, shade) {
   return spr(key, 32, 16, 16, 8, g => {
-    for (let y = 0; y < 16; y++) { const hw = y < 8 ? (y + 1) * 2 : (16 - y) * 2; for (let x = 16 - hw; x < 16 + hw; x++) { const dx = (x - 15.5) / 16, dy = (y + .5) / 8, c = shade((dy + dx) / 2, (dy - dx) / 2, x, y); if (c) g.p(x, y, c); } }
+    const n = 16 * HD, x0 = g.x; for (let y = 0; y < n; y++) { const hw = y < n / 2 ? (y + 1) * 2 : (n - y) * 2; for (let x = n - hw; x < n + hw; x++) { const dx = (x + .5 - n) / n, dy = (y + .5) / (n / 2), c = shade((dy + dx) / 2, (dy - dx) / 2, x, y); if (c) { x0.fillStyle = c; x0.fillRect(x / HD, y / HD, 1 / HD, 1 / HD); } } }
   });
 }
 function groundTile(t, s, v, wet) {
@@ -101,15 +108,18 @@ class Iso {
   box(u0, v0, u1, v1, z0, z1, c, top, tex) { this.q.push([...this.tf(u0, v0, u1, v1), z0, z1, c, top, tex]); return this; }
   draw() {
     this.q.sort((a, b) => { if (a[2] <= b[0] + .001 || a[3] <= b[1] + .001 || a[5] <= b[4]) return -1; if (b[2] <= a[0] + .001 || b[3] <= a[1] + .001 || b[5] <= a[4]) return 1; return 0; });
-    const g = this.g, W = g.w; g.face ??= new Uint8Array(W * g.h); g.zz ??= new Float32Array(W * g.h); // 빛 계산에 쓸 면과 높이
+    const g = this.g, W = g.cv.width, s = g.k; g.face ??= new Uint8Array(W * g.cv.height); g.zz ??= new Float32Array(W * g.cv.height); // 빛 계산에 쓸 면과 높이
     for (const [a, b, c, d, z0, z1, col, top, tex] of this.q) {
-      const at = (f, z) => (x, y) => { const i = y * W + x; g.face[i] = f; g.zz[i] = z(x + .5, y + .5); }, k0 = this.ax, k1 = this.ay - 8;
-      const P = (u, v, z) => this.pt(u, v, z), L = lite(col, .08), R = dark(col, .2), T = top || lite(col, .28);
+      const at = (f, z) => (x, y) => { const i = y * W + x; g.face[i] = f; g.zz[i] = z((x + .5) / s, (y + .5) / s); }, k0 = this.ax, k1 = this.ay - 8;
+      const P = (u, v, z) => this.pt(u, v, z), L = lite(col, .08), R = dark(col, .2), T = top || lite(col, .28), big = z1 - z0 > 2.4, seed = Math.round(z0 * 7 + a * 31 + b * 53);
+      // 면마다 결, 윗모서리 빛, 아랫단 그늘을 넣는다
+      const skin = (c, s1, t, e0, e1, x, y) => { if (!c) return c; const bot = z1 - z0 - t; if (big && t < .6) return lite(c, .3); if (big && bot < 2.6 && z0 < 1) c = dark(c, .2 - bot * .07); else if (bot < .6) c = dark(c, .18); if (e0 < .55) c = lite(c, .16); else if (e1 < .55) c = dark(c, .16); const h = hash(x * 2 | 0, (y * 2 | 0) + seed, 11), w = hash((x * 2 | 0) + seed, (y * 2 | 0) >> 3, 12); return w > .86 ? dark(c, .07) : w < .1 ? lite(c, .08) : h > .93 ? lite(c, .09) : h < .06 ? dark(c, .09) : c; };
+      const face2 = (s1, x0, x1, yTop, C) => (x, y) => { const px = x + .25, y0 = yTop(px), t = y - y0; return skin(tex ? tex(s1, (px - x0) / (x1 - x0), y0, x, y, C) : C, s1, t, px - x0, x1 - px, x, y); }, xa = P(a, d, 0)[0], xm = P(c, d, 0)[0], xb = P(c, b, 0)[0], ya = P(a, d, z1)[1], ym = P(c, d, z1)[1];
       g.mk = at(1, (x, y) => k1 + (d * 2 + (x - k0) / 16) * 8 - y);
-      this.g.poly([P(a, d, z1), P(c, d, z1), P(c, d, z0), P(a, d, z0)], tex ? (x, y) => tex(0, (x - P(a, d, z1)[0]) / (P(c, d, 0)[0] - P(a, d, 0)[0]), P(a, d, z1)[1] + (x - P(a, d, z1)[0]) / 2, x, y, L) : L);
+      this.g.poly([P(a, d, z1), P(c, d, z1), P(c, d, z0), P(a, d, z0)], face2(0, xa, xm, x => ya + (x - xa) / 2, L));
       g.mk = at(2, (x, y) => k1 + (c * 2 - (x - k0) / 16) * 8 - y);
-      this.g.poly([P(c, d, z1), P(c, b, z1), P(c, b, z0), P(c, d, z0)], tex ? (x, y) => tex(1, (x - P(c, d, z1)[0]) / (P(c, b, 0)[0] - P(c, d, 0)[0]), P(c, d, z1)[1] - (x - P(c, d, z1)[0]) / 2, x, y, R) : R);
-      g.mk = at(3, () => z1); this.g.poly([P(a, b, z1), P(c, b, z1), P(c, d, z1), P(a, d, z1)], T); g.mk = null;
+      this.g.poly([P(c, d, z1), P(c, b, z1), P(c, b, z0), P(c, d, z0)], face2(1, xm, xb, x => ym - (x - xm) / 2, R));
+      g.mk = at(3, () => z1); this.g.poly([P(a, b, z1), P(c, b, z1), P(c, d, z1), P(a, d, z1)], T === null ? T : (x, y) => { const X = (x + .25 - k0) / 16, Y = (y + .25 - (k1 - z1)) / 8, u = (X + Y) / 2, v = (Y - X) / 2, e = Math.min(c - u, d - v) * 16, f = Math.min(u - a, v - b) * 16; if (typeof T !== 'string') return T; if (e < .6) return lite(T, .34); if (f < .6) return dark(T, .1); const w = hash(u * 32 >> 2, v * 32 | 0, seed), h = hash(x * 2 | 0, y * 2 | 0, seed); return w > .84 ? dark(T, .06) : w < .12 ? lite(T, .12) : h > .94 ? lite(T, .14) : h < .05 ? dark(T, .08) : T; }); g.mk = null;
     }
     return this;
   }
@@ -155,11 +165,11 @@ function roofTile(style, n, e, s, w, edge) { // 네 꼭짓점 높이로 기울�
       const pts = [a, b, c], du = pts.reduce((m, p) => m + (p === P.e || p === P.s ? p[2] : 0), 0) / pts.filter(p => p === P.e || p === P.s).length - pts.reduce((m, p) => m + (p === P.n || p === P.w ? p[2] : 0), 0) / pts.filter(p => p === P.n || p === P.w).length;
       const dv = pts.reduce((m, p) => m + (p === P.w || p === P.s ? p[2] : 0), 0) / pts.filter(p => p === P.w || p === P.s).length - pts.reduce((m, p) => m + (p === P.n || p === P.e ? p[2] : 0), 0) / pts.filter(p => p === P.n || p === P.e).length;
       const base = du < -.3 && du <= dv ? dark(col, .22) : dv < -.3 ? col : du > .3 || dv > .3 ? lite(col, .1) : lite(col, .18);
-      for (let y = 0; y < 70; y++) for (let x = 0; x < 34; x++) {
-        const px = x + .5, py = y + .5, l1 = ((b[1] - c[1]) * (px - c[0]) + (c[0] - b[0]) * (py - c[1])) / D, l2 = ((c[1] - a[1]) * (px - c[0]) + (a[0] - c[0]) * (py - c[1])) / D, l3 = 1 - l1 - l2;
+      for (let y = 0; y < 70; y += .5) for (let x = 0; x < 34; x += .5) {
+        const px = x + .25, py = y + .25, l1 = ((b[1] - c[1]) * (px - c[0]) + (c[0] - b[0]) * (py - c[1])) / D, l2 = ((c[1] - a[1]) * (px - c[0]) + (a[0] - c[0]) * (py - c[1])) / D, l3 = 1 - l1 - l2;
         if (l1 < -.02 || l2 < -.02 || l3 < -.02) continue; const z = (l1 * a[2] + l2 * b[2] + l3 * c[2]) * RS, row = Math.floor(z / 3);
-        const fx = ((x + row * 3) % 6 + 6) % 6, f = z / 3 - row, sh = hash(Math.floor((x + row * 3) / 6), row, style), flatR = !((n + e + s + w) % 4) && n === s;
-        g.p(x, y, style === GLASSROOF ? ((x + y * 2) % 16 < 1 || (x - y * 2 + 320) % 16 < 1 ? '#d4e8ec' : (x + y) % 17 < 2 ? '#a8dcec' : base) : style === 4 ? (hash(x, y >> 2) > .75 ? dark(base, .14) : f < .2 && !flatR ? dark(base, .16) : hash(x >> 1, y >> 1, 3) > .9 ? lite(base, .25) : base) : flatR ? (y % 4 === 0 || fx === 0 ? dark(base, .12) : base) : f < .16 ? dark(base, .34) : f < .3 && (fx < 1 || fx > 4) ? dark(base, .28) : fx === 0 ? dark(base, .16) : f > .8 ? lite(base, .2) : sh > .8 ? lite(base, .13) : sh < .16 ? dark(base, .1) : base);
+        const fx = ((x + row * 3) % 6 + 6) % 6, f = z / 3 - row, kx = Math.floor((x + row * 3) / 6), sh = hash(kx, row, style), flatR = !((n + e + s + w) % 4) && n === s, c9 = (fx - 3) / 3, rim = .12 + c9 * c9 * .3, gr = hash(x * 2 | 0, y * 2 | 0, 6);
+        g.r(x, y, .5, .5, style === GLASSROOF ? ((x + y * 2) % 16 < 1 || (x - y * 2 + 320) % 16 < 1 ? '#d4e8ec' : (x + y) % 17 < 2 ? '#a8dcec' : base) : style === 4 ? (() => { const st = hash(x * 2 | 0, (y + hash(x * 2 | 0, 1) * 6) >> 2, 3); return f < .18 && !flatR ? dark(base, .24) : st > .78 ? dark(base, .16) : st < .18 ? lite(base, .22) : gr > .92 ? lite(base, .32) : base; })() : flatR ? (y % 4 < .5 || fx < .5 ? dark(base, .14) : gr > .9 ? lite(base, .1) : base) : f < rim ? dark(base, .36) : f < rim + .16 ? dark(base, .18) : fx < .5 ? dark(base, .24) : f > .84 && fx > 1 && fx < 5 ? lite(base, .3) : Math.abs(fx - 1.6) < .5 && f > .45 ? lite(base, .2) : sh > .8 ? lite(base, .12) : sh < .18 ? dark(base, .1) : gr > .93 ? lite(base, .1) : gr < .05 ? dark(base, .08) : base);
       }
     };
     if (Math.abs(n - s) >= Math.abs(e - w)) { tri(P.n, P.e, P.s); tri(P.n, P.s, P.w); } else { tri(P.n, P.e, P.w); tri(P.e, P.s, P.w); }
@@ -232,11 +242,11 @@ function treeSprite(kind, s, v) {
     if (!c) { g.l(24, 40, 14, 24, bark, 2).l(24, 38, 34, 22, bark, 2).l(24, 40, 24, 16, bark, 2).l(17, 29, 11, 29, bark).l(31, 27, 37, 28, bark).l(24, 24, 29, 15, bark); for (const [x, y] of [[13, 22], [33, 20], [23, 14], [10, 28], [35, 27], [28, 14]]) g.r(x, y, 4, 2, '#f7fbff'); g.out('#4a3340'); return; }
     const bl = [[24, 24, 17, 14], [14, 30, 10, 8], [34, 30, 10, 8], [24, 15, 12, 10], [24, 33, 13, 7]];
     for (const [x, y, a, b] of bl) g.e(x + r() * 2 - 1, y + r() * 2, a, b, dark(c, .24)); for (const [x, y, a, b] of bl) g.e(x - 1, y - 2, a - 2, b - 2, c); g.e(18, 16, 8, 6, lite(c, .22)).e(12, 27, 5, 3, lite(c, .18)).e(31, 26, 5, 3, lite(c, .12));
-    for (let k = 0; k < 46; k++) { const x = 8 + r() * 32, y = 8 + r() * 28; if (g.x.getImageData(x | 0, y | 0, 1, 1).data[3]) { const q = r() > .5 ? dark(c, .16) : lite(c, .34); g.p(x, y, q).p(x + 1, y, q); } }
+    for (let k = 0; k < 46; k++) { const x = 8 + r() * 32, y = 8 + r() * 28; if (g.a(x, y)) { const q = r() > .5 ? dark(c, .16) : lite(c, .34); g.p(x, y, q).p(x + 1, y, q); } }
     g.out(dark(c, .62));
   });
 }
-function giantTree(s) { return spr('giant' + s, 150, 170, 75, 158, g => { const c = LEAF.oak[s] || '#dfeaf6', b = '#7a4f3c', r = rngOf(5); g.poly([[58, 90], [92, 90], [96, 140], [112, 160], [38, 160], [54, 140]], b); g.poly([[80, 90], [92, 90], [96, 140], [112, 160], [84, 160]], dark(b, .24)); g.e(74, 128, 8, 11, '#3a2433').e(73, 130, 6, 9, '#241628'); const bl = [[75, 58, 58, 44], [32, 80, 28, 20], [118, 80, 28, 20], [75, 32, 40, 28], [75, 92, 46, 14]]; for (const [x, y, a, d] of bl) g.e(x, y, a, d, dark(c, .26)); for (const [x, y, a, d] of bl) g.e(x - 2, y - 5, a - 5, d - 5, c); for (const [x, y, a, d] of [[52, 34, 24, 15], [24, 72, 14, 8], [104, 66, 18, 9], [70, 60, 20, 10]]) g.e(x, y, a, d, lite(c, .2)); for (let k = 0; k < 420; k++) { const x = 6 + r() * 138, y = 6 + r() * 96; if (g.x.getImageData(x | 0, y | 0, 1, 1).data[3]) g.r(x | 0, y | 0, 2, 1, r() > .5 ? dark(c, .15) : lite(c, .32)); } g.out(dark(c, .62)); }); }
+function giantTree(s) { return spr('giant' + s, 150, 170, 75, 158, g => { const c = LEAF.oak[s] || '#dfeaf6', b = '#7a4f3c', r = rngOf(5); g.poly([[58, 90], [92, 90], [96, 140], [112, 160], [38, 160], [54, 140]], b); g.poly([[80, 90], [92, 90], [96, 140], [112, 160], [84, 160]], dark(b, .24)); g.e(74, 128, 8, 11, '#3a2433').e(73, 130, 6, 9, '#241628'); const bl = [[75, 58, 58, 44], [32, 80, 28, 20], [118, 80, 28, 20], [75, 32, 40, 28], [75, 92, 46, 14]]; for (const [x, y, a, d] of bl) g.e(x, y, a, d, dark(c, .26)); for (const [x, y, a, d] of bl) g.e(x - 2, y - 5, a - 5, d - 5, c); for (const [x, y, a, d] of [[52, 34, 24, 15], [24, 72, 14, 8], [104, 66, 18, 9], [70, 60, 20, 10]]) g.e(x, y, a, d, lite(c, .2)); for (let k = 0; k < 420; k++) { const x = 6 + r() * 138, y = 6 + r() * 96; if (g.a(x, y)) g.r(x | 0, y | 0, 2, 1, r() > .5 ? dark(c, .15) : lite(c, .32)); } g.out(dark(c, .62)); }); }
 function windmill(f) { return spr('mill' + f, 100, 130, 50, 118, g => { g.poly([[36, 56], [64, 56], [72, 112], [50, 122], [28, 112]], '#f3e6cf'); g.poly([[50, 56], [64, 56], [72, 112], [50, 122]], dark('#f3e6cf', .18)); g.poly([[50, 34], [68, 58], [50, 64], [32, 58]], '#e0604a'); g.poly([[50, 34], [68, 58], [50, 64]], dark('#e0604a', .22)); g.r(41, 100, 9, 18, '#8f5a35').r(38, 78, 7, 8, '#79b4d6').r(57, 86, 6, 8, '#5b8fb4'); g.out(); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + f * Math.PI / 16, cx = 45, cy = 56, X = Math.cos(a), Y = Math.sin(a), P = (d, w) => [cx + X * d - Y * w, cy + Y * d + X * w]; g.poly([P(8, 1), P(40, 1), P(40, 11), P(8, 9)], '#fff8ea'); g.l(cx, cy, cx + X * 42, cy + Y * 42, '#7a4c36', 2); for (let d = 14; d < 40; d += 8) g.l(...P(d, 1), ...P(d, 10), '#c9a27a'); } g.e(45.5, 56.5, 3, 3, '#7a4c36'); }); }
 function plantSprite(kind, s, v) {
   return spr(`p${kind}${s}${v}`, 32, 28, 16, 22, g => {

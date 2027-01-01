@@ -18,7 +18,7 @@
         },
         "look": {
           "$k": {
-            ".validate": "($k.matches(/^(hair|hc|sc|shirt|pants|hat|top|bot|acc)$/) && ((newData.isString() && newData.val().length <= 8) || newData.isNumber())) || ($k === 'pat' && newData.isString() && newData.val().matches(/^[.0-9a-f]{120}$/))"
+            ".validate": "($k.matches(/^(hair|hc|sc|shirt|pants|hat|top|bot|acc|sp)$/) && ((newData.isString() && newData.val().length <= 8) || newData.isNumber())) || ($k === 'pat' && newData.isString() && newData.val().matches(/^[.0-9a-f]{120}$/))"
           }
         },
         "t": {
@@ -46,7 +46,7 @@
           },
           "look": {
             "$k": {
-              ".validate": "($k.matches(/^(hair|hc|sc|shirt|pants|hat|top|bot|acc)$/) && ((newData.isString() && newData.val().length <= 8) || newData.isNumber())) || ($k === 'pat' && newData.isString() && newData.val().matches(/^[.0-9a-f]{120}$/))"
+              ".validate": "($k.matches(/^(hair|hc|sc|shirt|pants|hat|top|bot|acc|sp)$/) && ((newData.isString() && newData.val().length <= 8) || newData.isNumber())) || ($k === 'pat' && newData.isString() && newData.val().matches(/^[.0-9a-f]{120}$/))"
             }
           },
           "p": {

@@ -2,8 +2,8 @@
 // ───────── 밭에 서 있는 작물, 과일나무, 물고기, 곤충, 채집물 ─────────
 const _mini = new Map();
 /** 물건 그림을 작게 줄여 열매로 단다. green이면 풋열매 */
-function mini(id, n, green) { const k = id + n + (green ? 'g' : ''); let m = _mini.get(k); if (!m) { const g = new Px(36, 36), it = ITEMS[id] || {}; (FRUIT8[id] || ICON8[id] || (typeof bigIcon === 'function' && bigIcon(id)) || (() => 0))(g, it.c, it.c2, it); const q = shrink(g.cv, n, green && '#9ccc58', .72).cv, e = new Px(q.width + 2, q.height + 2); e.x.drawImage(q, 1, 1); _mini.set(k, m = edge(e, .6).cv); } return m; }
-const stamp = (g, id, x, y, n, green) => { const m = mini(id, n, green); g.x.drawImage(m, Math.round(x - m.width / 2), Math.round(y - m.height / 2)); return g; };
+function mini(id, n, green) { const k = id + n + (green ? 'g' : ''); let m = _mini.get(k); if (!m) { const g = new Px(36, 36), it = ITEMS[id] || {}; (FRUIT8[id] || ICON8[id] || (typeof bigIcon === 'function' && bigIcon(id)) || (() => 0))(g, it.c, it.c2, it); const q = shrink(g.cv, n, green && '#9ccc58', .72).cv, e = new Px(q.width / HD + 2, q.height / HD + 2); e.x.drawImage(q, 1, 1); _mini.set(k, m = edge(e, .6).cv); } return m; }
+const stamp = (g, id, x, y, n, green) => { const m = mini(id, n, green); g.x.drawImage(m, Math.round(x * HD - m.width / 2) / HD, Math.round(y * HD - m.height / 2) / HD); return g; };
 /** 밭에서는 꼭지와 잎을 뺀 알맹이만 단다 */
 const FRUIT8 = {
   grape: g => { for (const [x, y] of [[8, 8], [16, 7], [24, 7], [30, 9], [12, 16], [20, 16], [27, 17], [16, 25], [23, 25], [19, 32]]) B(g, x, y, 5, 5, (x + y) % 3 ? '#9450cc' : '#6c34a4'); }, coffee: g => B(g, 18, 18, 15, 15, '#e03c38'), cranberry: g => B(g, 18, 18, 15, 15, '#d02848'), frostberry: g => { B(g, 18, 18, 15, 15, '#70a8f0'); g.r(9, 5, 14, 4, '#fff'); },
@@ -92,7 +92,7 @@ function fruitTree8(id, g0, n, s) {
     const k = g0 === 1 ? .64 : 1, top = 53 - 30 * k; TB(p, [[26, 54], [25, 53 - 12 * k], [26, top]], t => (4.4 - 2 * t) * k + .6, '#94643c', (t, q, x, y) => (hash(x, y >> 2) > .76 ? '#70462c' : 0)); for (const [x, y] of [[12, 20], [40, 19], [18, 11], [34, 10], [26, 8]]) TB(p, [[26, 53 - 16 * k], [26 + (x - 26) * .5 * k, 53 - 24 * k], [26 + (x - 26) * k, 53 - (53 - y) * k]], t => 1.8 * k * (1 - t) + .6, '#94643c'); g0 === 2 && (p.l(22, 53, 18, 56, '#7c5030', 2), p.l(29, 53, 33, 56, '#7c5030', 2));
     if (bare) { for (const [x, y] of [[11, 19], [38, 18], [17, 10], [33, 9], [25, 7]]) p.r(26 + (x - 26) * k, 52 - (53 - y) * k, 4, 2, '#f7fbff'); edge(p); return; }
     const C = [[26, 24, 15, 9], [12, 25, 9, 7], [40, 25, 9, 7], [18, 15, 10, 7], [34, 15, 10, 7], [26, 10, 9, 6]]; for (const [i, [x, y, a, b]] of C.entries()) { const X = 26 + (x - 26) * k, Y = 53 - (53 - y) * k; p.e(X, Y + 1, a * k, b * k, mix(lf, '#1c3c48', .5)); leafy(p, X, Y, a * k, b * k, x > 30 ? mix(lf, '#245048', .16) : x < 22 ? lite(lf, .08) : lf, Math.round(30 * k), i * 17 + id.length, 5.4, { w: .44 }); }
-    if (fl && s === (ITEMS[id].s + 3) % 4 && !n || id === 'cherry' && s === 0 && !n) for (let i = 0; i < 26; i++) { const x = 8 + hash(i, 1) * 36, y = 8 + hash(i, 2) * 22; if (p.x.getImageData(x | 0, y | 0, 1, 1).data[3]) p.r(x | 0, y | 0, 2, 2, fl).p((x | 0) + 1, (y | 0) + 1, '#ffd860'); }
+    if (fl && s === (ITEMS[id].s + 3) % 4 && !n || id === 'cherry' && s === 0 && !n) for (let i = 0; i < 26; i++) { const x = 8 + hash(i, 1) * 36, y = 8 + hash(i, 2) * 22; if (p.a(x, y)) p.r(x | 0, y | 0, 2, 2, fl).p((x | 0) + 1, (y | 0) + 1, '#ffd860'); }
     for (const [x, y] of [[13, 25], [37, 23], [25, 16], [28, 29], [42, 29], [17, 14]].slice(0, n * 2)) stamp(p, id, 26 + (x - 26) * k, y, id === 'cherry' ? 6 : 11); edge(p, .7);
   });
 }

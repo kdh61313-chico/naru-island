@@ -3,53 +3,48 @@
 const _rp = new Map();
 /** 어두운 쪽은 보라, 밝은 쪽은 햇빛색으로 기우는 여섯 단계 */
 const ramp = c => { let r = _rp.get(c); if (!r) _rp.set(c, r = [mix(c, '#241040', .6), mix(c, '#35184f', .38), mix(c, '#4a2460', .17), c, mix(c, '#fff2a8', .3), mix(c, '#fffdf0', .68)]); return r; };
-const toneOf = (nx, ny, nz, x, y) => { const d = nx * -.52 + ny * -.66 + nz * .54 + ((x + y & 1) - .5) * .07, b = nx * .6 + ny * .7; return d > .93 ? 5 : d > .7 ? 4 : d > .24 ? 3 : d > -.16 ? 2 : b > .9 ? 2 : 1; };
+const toneOf = (nx, ny, nz, x, y) => { const d = nx * -.52 + ny * -.66 + nz * .54 + ((x * HD + y * HD & 1) - .5) * .09, b = nx * .6 + ny * .7; return d > .93 ? 5 : d > .7 ? 4 : d > .24 ? 3 : d > -.16 ? 2 : b > .9 ? 2 : 1; };
 /** 공. tex(u,v)는 무늬 색 */
 function B(g, cx, cy, rx, ry, c, tex, a = 0) {
   const R = Math.max(rx, ry) + 1, C = Math.cos(a), S0 = Math.sin(a);
-  for (let y = Math.floor(cy - R); y <= cy + R; y++) for (let x = Math.floor(cx - R); x <= cx + R; x++) { const dx = x + .5 - cx, dy = y + .5 - cy, u = (C * dx + S0 * dy) / rx, v = (C * dy - S0 * dx) / ry, q = u * u + v * v; if (q > 1) continue; const t = tex && tex(u, v, x, y); if (t === null) continue; g.p(x, y, ramp(t || c)[toneOf(C * u - S0 * v, S0 * u + C * v, Math.sqrt(1 - q), x, y)]); }
+  const e = 1 / g.k, h = e / 2; for (let y = Math.floor(cy - R); y <= cy + R; y += e) for (let x = Math.floor(cx - R); x <= cx + R; x += e) { const dx = x + h - cx, dy = y + h - cy, u = (C * dx + S0 * dy) / rx, v = (C * dy - S0 * dx) / ry, q = u * u + v * v; if (q > 1) continue; const t = tex && tex(u, v, x, y); if (t === null) continue; g.q(x, y, ramp(t || c)[toneOf(C * u - S0 * v, S0 * u + C * v, Math.sqrt(1 - q), x, y)]); }
   return g;
 }
 const curve = (p, n = 26) => { const o = []; if (p.length > 3) { const m = p.length - 1; for (let i = 0; i <= n * 1.6; i++) { const q = i / (n * 1.6) * m, k = Math.min(m - 1, q | 0), t = q - k, [a, b, c, d] = [p[Math.max(0, k - 1)], p[k], p[k + 1], p[Math.min(m, k + 2)]], f = j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3); o.push([f(0), f(1)]); } return o; } if (p.length === 2) p = [p[0], [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2], p[1]]; for (let i = 0; i <= n; i++) { const t = i / n, a = (1 - t) ** 2, b = 2 * t * (1 - t), c = t * t; o.push([p[0][0] * a + p[1][0] * b + p[2][0] * c, p[0][1] * a + p[1][1] * b + p[2][1] * c]); } return o; };
 function along(g, pts, R, fn) { // 곡선에서 가장 가까운 자리와 옆으로 벗어난 정도를 구한다
-  const o = curve(pts), n = o.length - 1, xs = o.map(p => p[0]), ys = o.map(p => p[1]);
-  for (let y = Math.max(0, Math.floor(Math.min(...ys) - R)); y <= Math.min(g.h - 1, Math.max(...ys) + R); y++) for (let x = Math.max(0, Math.floor(Math.min(...xs) - R)); x <= Math.min(g.w - 1, Math.max(...xs) + R); x++) {
-    let m = 1e9, k = 0; for (let i = 0; i <= n; i++) { const d = (o[i][0] - x - .5) ** 2 + (o[i][1] - y - .5) ** 2; if (d < m) { m = d; k = i; } }
-    const a = o[Math.max(0, k - 1)], b = o[Math.min(n, k + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / L, ty = (b[1] - a[1]) / L, dx = x + .5 - o[k][0], dy = y + .5 - o[k][1]; fn(x, y, k / n, dx * -ty + dy * tx, Math.sqrt(m), dx * tx + dy * ty, -ty, tx, tx, ty);
-  }
+  const L0 = pts.reduce((a, p, i) => (i ? a + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0), K = g.k, o = curve(pts, Math.min(90, Math.max(10, L0 * K * .8 | 0))), n = o.length - 1, W = g.cv.width, H = g.cv.height, xs = o.map(p => p[0]), ys = o.map(p => p[1]);
+  const X0 = Math.max(0, Math.floor((Math.min(...xs) - R) * K)), X1 = Math.min(W - 1, Math.ceil((Math.max(...xs) + R) * K)), Y0 = Math.max(0, Math.floor((Math.min(...ys) - R) * K)), Y1 = Math.min(H - 1, Math.ceil((Math.max(...ys) + R) * K)), w = X1 - X0 + 1, h = Y1 - Y0 + 1; if (w < 1 || h < 1) return g; const D = new Float32Array(w * h).fill(1e9), I = new Uint16Array(w * h), Q = Math.ceil(R * K) + 1;
+  for (let i = 0; i <= n; i++) { const a = o[i][0] * K, b = o[i][1] * K; for (let y = Math.max(Y0, Math.floor(b) - Q); y <= Math.min(Y1, b + Q); y++) for (let x = Math.max(X0, Math.floor(a) - Q); x <= Math.min(X1, a + Q); x++) { const d = (a - x - .5) ** 2 + (b - y - .5) ** 2, j = (y - Y0) * w + x - X0; if (d < D[j]) { D[j] = d; I[j] = i; } } }
+  for (let j = 0; j < D.length; j++) { if (D[j] > 1e8) continue; const X = j % w + X0, Y = (j / w | 0) + Y0, k = I[j], a = o[Math.max(0, k - 1)], b = o[Math.min(n, k + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / L, ty = (b[1] - a[1]) / L, dx = (X + .5) / K - o[k][0], dy = (Y + .5) / K - o[k][1]; fn((X + .01) / K, (Y + .01) / K, k / n, dx * -ty + dy * tx, Math.sqrt(D[j]) / K, dx * tx + dy * ty, -ty, tx, tx, ty); }
   return g;
 }
 /** 굽은 통. r은 굵기 또는 t=>굵기 */
 function TB(g, pts, r, c, tex) {
   const f = typeof r === 'function' ? r : () => r, R = Math.max(...[0, .15, .3, .45, .6, .75, .9, 1].map(f)) + 1;
-  return along(g, pts, R, (x, y, t, s, d, e, nx, ny, tx, ty) => { const w = f(t); if (d > w) return; const q = s / w, k = e / w, z = Math.sqrt(Math.max(0, 1 - q * q - k * k)), v = tex && tex(t, q, x, y); if (v === null) return; g.p(x, y, ramp(v || c)[w < 1.3 ? (q < 0 === nx + ny > 0 ? 4 : 2) : toneOf(nx * q + tx * k, ny * q + ty * k, z, x, y)]); });
+  return along(g, pts, R, (x, y, t, s, d, e, nx, ny, tx, ty) => { const w = f(t); if (d > w) return; const q = s / w, k = e / w, z = Math.sqrt(Math.max(0, 1 - q * q - k * k)), v = tex && tex(t, q, x, y); if (v === null) return; g.q(x, y, ramp(v || c)[w < 1.3 ? (q < 0 === nx + ny > 0 ? 4 : 2) : toneOf(nx * q + tx * k, ny * q + ty * k, z, x, y)]); });
 }
 /** 잎. o: ser 톱니, v 잎맥 수, rib 주맥 색, rd 둥글기, hole */
 function L8(g, x0, y0, x1, y1, w, c, o = {}) {
   const len = Math.hypot(x1 - x0, y1 - y0) || 1, b = (o.b || 0) * len, mx = (x0 + x1) / 2 - (y1 - y0) / len * b, my = (y0 + y1) / 2 + (x1 - x0) / len * b, rp = ramp(c), up = -(x1 - x0) / len * .7 + (y1 - y0) / len * .5;
   return along(g, [[x0, y0], [mx, my], [x1, y1]], w + 1, (x, y, t, s, d, e) => {
     if (Math.abs(e) > .9) return; let W = w * Math.max(0, Math.sin(3.1416 * Math.pow(t, o.rd || .75))) ** .8; if (o.ser) W *= 1 - .3 * ((t * o.ser) % 1); if (o.lobe) W *= .62 + .38 * Math.abs(Math.sin(t * o.lobe * 3.14)); if (Math.abs(s) > Math.max(W, t < .2 ? .6 : 0)) return;
-    const q = W ? s / W : 0, side = (s * (up || 1)) > 0; let k = side ? 4 : 3; if (Math.abs(q) > .72) k--; if (w > 2.4 && o.v && Math.abs((t * o.v + Math.abs(q) * .9) % 1) < .22) k -= 1; if (t < .16) k = Math.min(k, 2); g.p(x, y, Math.abs(s) < (w > 3.6 ? .75 : .5) && w > 1.6 && t < .9 ? (o.rib || rp[w > 4 ? 5 : w > 2.4 ? 4 : 2]) : rp[Math.max(1, k)]);
+    const q = W ? s / W : 0, side = (s * (up || 1)) > 0; let k = side ? 4 : 3; if (Math.abs(q) > .72) k--; if (w > 2.4 && o.v && Math.abs((t * o.v + Math.abs(q) * .9) % 1) < .22) k -= 1; if (t < .16) k = Math.min(k, 2); g.q(x, y, Math.abs(s) < (w > 3.6 ? .75 : .5) && w > 1.6 && t < .9 ? (o.rib || rp[w > 4 ? 5 : w > 2.4 ? 4 : 2]) : rp[Math.max(1, k)]);
   });
 }
 /** 바로 옆 색을 어둡게 한 부드러운 윤곽선 */
 function edge(g, k = .66) {
-  const d = g.x.getImageData(0, 0, g.w, g.h).data, at = (x, y) => (x >= 0 && y >= 0 && x < g.w && y < g.h && d[(y * g.w + x) * 4 + 3] > 127 ? (y * g.w + x) * 4 : -1), L = [];
-  for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) { if (at(x, y) >= 0) continue; const i = Math.max(at(x, y - 1), -1) >= 0 ? at(x, y - 1) : at(x - 1, y) >= 0 ? at(x - 1, y) : at(x + 1, y) >= 0 ? at(x + 1, y) : at(x, y + 1); if (i >= 0) L.push([x, y, '#' + [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join('')]); }
-  for (const [x, y, c] of L) g.p(x, y, mix(c, '#20103a', k)); return g;
+  const W = g.cv.width, H = g.cv.height, z = g.k, d = g.x.getImageData(0, 0, W, H).data, at = (x, y) => (x >= 0 && y >= 0 && x < W && y < H && d[(y * W + x) * 4 + 3] > 127 ? (y * W + x) * 4 : -1), L = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (at(x, y) >= 0) continue; const i = at(x, y - 1) >= 0 ? at(x, y - 1) : at(x - 1, y) >= 0 ? at(x - 1, y) : at(x + 1, y) >= 0 ? at(x + 1, y) : at(x, y + 1); if (i >= 0) L.push([x, y, '#' + [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join('')]); }
+  for (const [x, y, c] of L) g.q((x + .1) / z, (y + .1) / z, mix(c, '#20103a', k)); return g;
 }
 /** 넓이 평균으로 줄인 그림 */
 function shrink(src, n, tint, tk = 0) {
-  const W = src.width, H = src.height, m = Math.max(1, Math.round(n * H / W)), d = src.getContext('2d').getImageData(0, 0, W, H).data, o = new Px(n, m), im = o.x.createImageData(n, m), tc = tint && rgb(tint);
-  for (let y = 0; y < m; y++) for (let x = 0; x < n; x++) { let a = 0, r = [0, 0, 0], c = 0; for (let v = Math.floor(y * H / m); v < Math.ceil((y + 1) * H / m); v++) for (let u = Math.floor(x * W / n); u < Math.ceil((x + 1) * W / n); u++) { const i = (v * W + u) * 4; c++; if (d[i + 3] > 127) { a++; for (let k = 0; k < 3; k++) r[k] += d[i + k]; } } if (a >= c * .45) { const i = (y * n + x) * 4; for (let k = 0; k < 3; k++) { const q = r[k] / a; im.data[i + k] = tc ? q + (tc[k] * (q / 255 * .5 + .6) - q) * tk : q; } im.data[i + 3] = 255; } }
+  const W = src.width, H = src.height, N = n * HD, M = Math.max(1, Math.round(N * H / W)), d = src.getContext('2d').getImageData(0, 0, W, H).data, o = new Px(n, M / HD), im = o.x.createImageData(N, M), tc = tint && rgb(tint);
+  for (let y = 0; y < M; y++) for (let x = 0; x < N; x++) { let a = 0, r = [0, 0, 0], c = 0; for (let v = Math.floor(y * H / M); v < Math.ceil((y + 1) * H / M); v++) for (let u = Math.floor(x * W / N); u < Math.ceil((x + 1) * W / N); u++) { const i = (v * W + u) * 4; c++; if (d[i + 3] > 127) { a++; for (let k = 0; k < 3; k++) r[k] += d[i + k]; } } if (a >= c * .45) { const i = (y * N + x) * 4; for (let k = 0; k < 3; k++) { const q = r[k] / a; im.data[i + k] = tc ? q + (tc[k] * (q / 255 * .5 + .6) - q) * tk : q; } im.data[i + 3] = 255; } }
   o.x.putImageData(im, 0, 0); return o;
 }
 /** 옛 18칸 그림을 모서리를 살려 36칸으로 키운다 */
-function grow(src) {
-  const W = src.width, H = src.height, d = new Uint32Array(src.getContext('2d').getImageData(0, 0, W, H).data.buffer), g = new Px(W * 2, H * 2), im = g.x.createImageData(W * 2, H * 2), o = new Uint32Array(im.data.buffer), at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : d[y * W + x]);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const e = at(x, y), b = at(x, y - 1), a = at(x - 1, y), c = at(x + 1, y), f = at(x, y + 1), j = (y * 2) * W * 2 + x * 2, z = b !== f && a !== c; o[j] = z && a === b ? a : e; o[j + 1] = z && b === c ? c : e; o[j + W * 2] = z && a === f ? a : e; o[j + W * 2 + 1] = z && f === c ? c : e; }
-  g.x.putImageData(im, 0, 0); return g.cv;
-}
+function grow(src) { return src; }
 
 // ───────── 작물 그림. 하나하나 따로 그린다 ─────────
 const LG = '#5cae40', LD = '#3c8a3e', LY = '#9ccc4c', LB = '#4a9a78', ST = '#7aa84a', WD = '#8a5a3c';
@@ -57,7 +52,7 @@ const fan8 = (g, x, y, c, n = 3, len = 11, w = 3.4, o = {}) => { for (let k = 0;
 const feather = (g, x, y, c, n = 5, len = 12) => { for (let k = 0; k < n; k++) { const a = (k - (n - 1) / 2) * .42, X = x + Math.sin(a) * len, Y = y - Math.cos(a) * len * (1 - Math.abs(a) * .2), r = ramp(k % 2 ? c : mix(c, '#2c6a40', .25)); g.l(x, y, X, Y, r[3]); for (let t = .3; t < 1.01; t += .14) { const u = x + (X - x) * t, v = y + (Y - y) * t, h = (1.15 - t) * len * .3 + .8; g.l(u, v, u - h, v - h * .6, r[t > .6 ? 4 : 3]).l(u, v, u + h, v - h * .6, r[2]); } } return g; };
 const cal = (g, x, y, r, c = LG) => { for (let k = 0; k < 5; k++) { const a = k * 1.257 - 1.57 + .3; L8(g, x, y, x + Math.cos(a) * r, y + Math.sin(a) * r * .62 + 1, r * .28, c); } return TB(g, [[x, y], [x, y - 3], [x + 2, y - 5]], 1, mix(c, '#5a6030', .3)); };
 const bundle = (g, n, fn) => { for (let k = 0; k < n; k++) fn(k, k - (n - 1) / 2); return g; };
-const speck = (g, x, y, n, c, s = 1) => { const r = rngOf(s); for (let k = 0; k < n; k++) { const u = r() * 36 | 0, v = r() * 36 | 0; if (g.x.getImageData(u, v, 1, 1).data[3]) g.p(u, v, c); } return g; };
+const speck = (g, x, y, n, c, s = 1) => { const r = rngOf(s); for (let k = 0; k < n; k++) { const u = r() * 36 | 0, v = r() * 36 | 0; if (g.a(u, v)) g.p(u, v, c); } return g; };
 const stripe = (c, n, k = .2) => u => { const q = Math.abs(u * n % 1); return q < k ? c : 0; };
 const petals = (g, x, y, n, r, w, c, c2, a0 = 0, sq = 1, o = {}) => { for (let k = 0; k < n; k++) { const a = a0 + k / n * 6.283; L8(g, x + Math.cos(a) * r * .12, y + Math.sin(a) * r * .12 * sq, x + Math.cos(a) * r, y + Math.sin(a) * r * sq, w, k % 2 && c2 ? c2 : c, { rd: 1.25, ...o }); } return g; };
 /** 꽃송이. 밭과 물건, 부케가 함께 쓴다 */

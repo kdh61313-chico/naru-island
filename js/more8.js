@@ -20,7 +20,7 @@ function shoals() {
 const atShoal = (x, y) => shoals().some(q => Math.hypot(q[0] - x, q[1] - y) < 2.6);
 const shoalRing = f => spr('sh8' + f, 34, 20, 17, 10, g => { for (const [d, x, y] of [[f, 17, 10], [(f + 3) % 6, 9, 7], [(f + 2) % 6, 25, 13]]) { const r = 1 + d * 1.1; for (let a = 0; a < 6.28; a += .24) if (hash(Math.floor(a * 5), d, x) > d * .12) g.p(x + Math.cos(a) * r, y + Math.sin(a) * r * .5, '#eafaff'); } }), shoalFish = f => spr('sf8' + f, 12, 8, 6, 4, g => { g.poly([[0, 1 + f], [4, 4], [0, 7 - f]], '#24546c').e(7, 4, 4, 2, '#24546c').e(7, 3.4, 2.6, 1, '#4c8ca4'); });
 function drawShoals(CX, CY) {
-  for (const [x, y] of shoals()) { const [a, b] = iso(x + .5, y + .5), sx = Math.round(a - CX), sy = Math.round(b - CY + 3); if (sx < -40 || sy < -30 || sx > VW + 40 || sy > VH + 30) continue; gz = 0; gy = sy;
+  for (const [x, y] of shoals()) { const [a, b] = iso(x + .5, y + .5), sx = fr(a - CX), sy = fr(b - CY + 3); if (sx < -40 || sy < -30 || sx > VW + 40 || sy > VH + 30) continue; gz = 0; gy = sy;
     for (let k = 0; k < 4; k++) { const t = (calm ? 0 : T * .9) + k * 1.57, X = sx + Math.cos(t) * 13, Y = sy + Math.sin(t) * 5; push(x + y - .2 + k * .001, shoalFish(Math.floor(T * 6 + k) % 2), Math.round(X), Math.round(Y), Math.sin(t) > 0, .6); } push(x + y - .1, shoalRing(calm ? 2 : Math.floor(T * 5 + x) % 6), sx, sy, false, .9); }
 }
 { const old = cast; cast = (x, y) => { old(x, y); if (fishing?.phase === 'wait' && atShoal(x, y)) { fishing.wait *= .45; fishing.sh = 1; floatAt('물고기 떼!'); } }; }

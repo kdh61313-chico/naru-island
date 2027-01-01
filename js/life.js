@@ -29,6 +29,7 @@ function moveOf(o, moving, walkT, ride) { if (calm || ride) return null; if (!mo
 
 let flyT = 0, stepT = 0, wasStep = 0;
 function lifeTick(dt, CX, CY) {
+  if (running) warm12();
   if (!running && !S.demo) return; const s = viewSeason(), nightish = S.t > 1130 || S.t < 320, m = cur(); indoor += ((inside.size ? 1 : 0) - indoor) * Math.min(1, dt * 6); gust = Math.sin(T * .37) * Math.sin(T * .23) * .7;
   if (P.moving && !calm) { const n = Math.floor(P.walkT * .5); if (n !== wasStep) { wasStep = n; const X = Math.floor(P.x), Y = Math.floor(P.y), g = m.ground(X, Y), f = m.floor(X, Y), z = m.px(X, Y); if (!inside.size) burst(P.x - (P.dx || 0) * .2, P.y - (P.dy || 0) * .2, z, S.riding ? 4 : 2, isWet(wxNow()) ? { c: '#cfeeff', v: 14, up: 26, d: .35, n: 1 } : { c: f ? '#e8dcc8' : g === G.SAND ? '#fbeabb' : g === G.SOIL ? '#bd8258' : s === 3 ? '#ffffff' : '#c9dca0', v: 9, up: 11, g: 26, d: .5, n: 2 }); } }
   // 낮에는 햇빛 속 꽃가루, 밤에는 반딧불
@@ -39,9 +40,9 @@ function lifeTick(dt, CX, CY) {
 }
 let shakeV = 0; const quake = v => { if (!calm) shakeV = Math.max(shakeV, v); };
 function drawFx(CX, CY, lights) {
-  const ground = []; for (const p of fx) { const x = Math.round(p.x - CX), y = Math.round(p.y - p.z - CY); if (x < -8 || y < -8 || x > VW + 8 || y > VH + 8) continue; gz = 0; gy = p.y - CY; const key = p.y / 8 + .3; if (p.k === 'spark') push(key, sparkSprite(p.c, p.n), x, y); else if (p.k === 'flake') push(key, flakeSprite(p.c, Math.floor(p.l * 7) & 1), x, y); else push(key, dotSprite(p.c, p.l > p.d * .7 ? 1 : p.n), x, y); }
-  for (const f of felled) { const [a, b] = iso(f.x, f.y), t = clamp(f.t / .62, 0, 1), q = t * t; gz = f.z; gy = b + 8 - f.z - CY; push(f.x + f.y + .42, f.sp, Math.round(a - CX), Math.round(gy + 2), false, null, { sh: f.d * q * 2.6, sy: Math.max(.22, 1 - q * .74) * (f.t > .8 ? Math.max(.02, 1 - (f.t - .8) * 4) : 1) }); }
-  if (!Gfx.on) return; const glowN = S.t > 1130 || S.t < 320; let n = 0; for (const p of flyers) { const on = !glowN || Math.sin(p.k * 1.9) > -.2; if (!on) continue; const x = Math.round(p.x - CX), y = Math.round(p.y - p.z - CY); gz = 0; gy = p.y - CY; if (glowN) { push(p.y / 8 + 1, glowSprite(), x, y); if (n++ < 8) lamp(lights, x, y, 11, '#c8ff70', .8); } else push(p.y / 8 + 1, dotSprite('#fff8dc', 1), x, y); }
+  const ground = []; for (const p of fx) { const x = fr(p.x - CX), y = fr(p.y - p.z - CY); if (x < -8 || y < -8 || x > VW + 8 || y > VH + 8) continue; gz = 0; gy = p.y - CY; const key = p.y / 8 + .3; if (p.k === 'spark') push(key, sparkSprite(p.c, p.n), x, y); else if (p.k === 'flake') push(key, flakeSprite(p.c, Math.floor(p.l * 7) & 1), x, y); else push(key, dotSprite(p.c, p.l > p.d * .7 ? 1 : p.n), x, y); }
+  for (const f of felled) { const [a, b] = iso(f.x, f.y), t = clamp(f.t / .62, 0, 1), q = t * t; gz = f.z; gy = b + 8 - f.z - CY; push(f.x + f.y + .42, f.sp, fr(a - CX), Math.round(gy + 2), false, null, { sh: f.d * q * 2.6, sy: Math.max(.22, 1 - q * .74) * (f.t > .8 ? Math.max(.02, 1 - (f.t - .8) * 4) : 1) }); }
+  if (!Gfx.on) return; const glowN = S.t > 1130 || S.t < 320; let n = 0; for (const p of flyers) { const on = !glowN || Math.sin(p.k * 1.9) > -.2; if (!on) continue; const x = fr(p.x - CX), y = fr(p.y - p.z - CY); gz = 0; gy = p.y - CY; if (glowN) { push(p.y / 8 + 1, glowSprite(), x, y); if (n++ < 8) lamp(lights, x, y, 11, '#c8ff70', .8); } else push(p.y / 8 + 1, dotSprite('#fff8dc', 1), x, y); }
 }
 const glowSprite = () => spr('glowbug', 2, 2, 1, 1, g => g.r(0, 0, 2, 2, '#d8ff7a'));
 
