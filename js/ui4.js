@@ -3,7 +3,7 @@
 HATS.push(['fur', '털모자'], ['wrap', '두건'], ['flower', '화관']); MENU.splice(3, 0, ['cal', '달력', 'K']);
 Object.assign(SFX, { train: () => { hiss(.9, 700, .25); for (let k = 0; k < 6; k++) hiss(.09, 420, .35, .5 + k * .17); tone(622, .5, 'triangle', .16, .05); tone(784, .5, 'triangle', .12, .05); }, drum: () => { tone(120, .4, 'sine', .5, 0, 52); hiss(.07, 300, .4); }, whistle: () => tone(520, .7, 'sine', .05, 0, 1500), boom: () => { tone(90, .5, 'sine', .3, 0, 40); hiss(.7, 1100, .16); hiss(.5, 3800, .08, .18); }, fire: () => { hiss(.35, 700, .4); tone(330, .3, 'triangle', .14, .05, 495); } });
 Object.assign(CAN_SELL, { lodge: ['dish', 'fish', 'forage', 'good'], iceart: ['ore', 'relic'], ruin: ['relic', 'ore'] });
-const lockTxt = b => (b.need ? `도감 ${b.need}종` : b.mus ? `전시 ${b.mus}점` : b.reg ? `${REGION[b.reg].n} 여행` : b.tok ? `딱지 ${b.tok}장` : b.id === 'orrery' ? '유적의 비밀' : '대회 우승');
+const lockTxt = b => (b.need ? `도감 ${b.need}종` : b.mus ? `전시 ${b.mus}점` : b.reg ? `${b.reg === 'islet' ? '작은 섬' : REGION[b.reg].n} 여행` : b.arc ? `오락 딱지 ${b.arc}장` : b.claw ? '인형 뽑기' : b.tok ? `딱지 ${b.tok}장` : b.id === 'orrery' ? '유적의 비밀' : '대회 우승');
 const whenTxt = k => (k === 0 ? '오늘' : k === 1 ? '내일' : `${k}일 뒤`), evHours = e => (e.kind === 'fest' ? '오전 10시부터 밤 11시까지, 마을 광장' : `오전 10시부터 저녁 6시까지, ${e.at}`), evIcon = e => (e.kind === 'fest' ? `<img alt="" src="${iconUrl(iconSprite(e.food))}">` : `<img alt="" src="${iconUrl(toolSprite('rod'))}">`);
 
 // ── 달력 ──

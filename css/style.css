@@ -192,3 +192,11 @@ button:hover:not(:disabled){filter:brightness(1.07)}#menu button:hover img,.cell
 @media(max-width:760px){#pouch{max-width:170px;font-size:12.5px;padding:7px 10px 9px;bottom:auto;top:calc(var(--t) + 130px)}#pouch img{width:20px;height:20px}#pouch small{display:none}}
 #hp:not([hidden])~#bar{margin-top:0}#hud:has(#hp:not([hidden])) #act{margin-bottom:30px}
 #bar button span{white-space:nowrap}@media(max-width:760px){#bar [data-k=roll] span{font-size:12px;letter-spacing:-1px}}
+
+/* 1.6 바닷속과 오락실 */
+#air{position:relative;height:22px;background-color:var(--deep);clip-path:var(--cut);padding:4px;overflow:hidden}#air[hidden]{display:none}#air i{position:absolute;left:4px;top:4px;bottom:4px;max-width:calc(100% - 8px);background-color:#2890c4;box-shadow:inset 0 4px 0 #78d8f8}#air b{position:absolute;inset:0;text-align:center;font-weight:400;font-size:13px;line-height:22px;color:#fff;text-shadow:0 1px 0 var(--deep),1px 0 0 var(--deep),-1px 0 0 var(--deep),0 -1px 0 var(--deep)}#air.low i{background-color:#ff8060;box-shadow:inset 0 4px 0 #ffc0a0;animation:airlow .5s steps(2) infinite}@keyframes airlow{50%{opacity:.55}}
+.new6{font-style:normal;font-size:12px;padding:1px 6px 2px;background:var(--coral);color:#fff}
+.arc6{padding:10px;background:var(--deep);clip-path:var(--cut);display:grid;place-items:center}.arc6 canvas{display:block;width:min(100%,calc((100dvh - 220px)*4/3));aspect-ratio:4/3;image-rendering:pixelated;touch-action:none;cursor:pointer}.how6{text-align:center;margin-top:8px;font-size:14px}
+.plate6{display:grid;place-items:center;padding:12px;background:var(--sand);clip-path:var(--cut)}.plate6 img{width:88px;height:124px;image-rendering:pixelated;animation:pop .4s var(--out)}
+@media(prefers-reduced-motion:reduce){#air.low i{animation:none}}
+#hud:has(#air:not([hidden])) #act{margin-bottom:30px}#air:not([hidden])~#bar{margin-top:0}

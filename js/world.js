@@ -10,7 +10,7 @@ class GMap {
   constructor(id, w, h) { this.id = id; this.objV = 0; this.w = w; this.h = h; const n = w * h; this.g = new Uint8Array(n).fill(G.WATER); this.z = new Uint8Array(n); this.fl = new Uint8Array(n); this.rf = new Uint8Array(n); this.obj = new Map(); this.roofV = 0; this.waterV = 0; }
   i(x, y) { return y * this.w + x; }
   in(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h; }
-  ground(x, y) { return this.in(x, y) ? this.g[this.i(x, y)] : ['cave', 'snow', 'desert'].includes(this.id) ? G.WALL : G.WATER; }
+  ground(x, y) { return this.in(x, y) ? this.g[this.i(x, y)] : ['cave', 'snow', 'desert', 'deep'].includes(this.id) ? G.WALL : G.WATER; }
   hgt(x, y) { return this.in(x, y) ? this.z[this.i(x, y)] : 0; }
   floor(x, y) { return this.in(x, y) ? this.fl[this.i(x, y)] : 0; }
   roof(x, y) { return this.in(x, y) ? this.rf[this.i(x, y)] : 0; }
@@ -38,7 +38,7 @@ class GMap {
     this._rcV = this.roofV; return this._rc = m;
   }
 }
-function isSolid(o) { if (o.t === 'b') return !!BUILD[o.id].solid; return !['forage', 'crop', 'wild', 'tuft', 'reed', 'drop', 'dig', 'ladder', 'up', 'petal'].includes(o.t); }
+function isSolid(o) { if (o.t === 'b') return !!BUILD[o.id].solid; return !['forage', 'crop', 'wild', 'tuft', 'reed', 'drop', 'dig', 'ladder', 'up', 'petal', 'kelp', 'vent'].includes(o.t); }
 
 /** 설계도를 땅에 세운다 */
 function stampPlan(m, plan, x0, y0, rf) {
@@ -144,6 +144,8 @@ function decorate(m) {
   // 문 옆 화분과 창 아래 꽃, 간판
   m.signs = new Map(); const front = (X, Y, w, H, id) => { for (let k = 0; k < w; k++) { const i = m.i(X + k, Y + H - 1), o = m.obj.get(i); if (!o || o.t !== 'b') continue; if (BUILD[o.id].door) { m.signs.set(i, id); for (const d of [-1, 1]) put(X + k + d, Y + H, 'planter'); } else if (BUILD[o.id].win) put(X + k, Y + H, ['flowers_r', 'flowers_y', 'flowers_b'][k % 3]); } };
   front(V.x - 17, V.y - 13, 8, 7, 'bori'); front(V.x - 4, V.y - 17, 8, 7, 'mangchi'); front(V.x + 9, V.y - 14, 7, 7, 'danchu'); front(V.x + 11, V.y + 1, 7, 7, 'narae'); front(HARB.x - 15, HARB.y - 15, 9, 8, 'goun'); front(HARB.x + 1, HARB.y - 15, 7, 7, 'soedol');
+  // 항구의 오락실
+  { const X = HARB.x + 9, Y = HARB.y - 17; for (let y = -1; y < 9; y++) for (let x = -1; x < 9; x++) { const i = m.i(X + x, Y + y); m.z[i] = 0; m.obj.delete(i); } stampPlan(m, { rows: ['########', '#......#', '#......W', '#......#', '#......W', '#......#', '#WW#DWW#'], wall: 'brick', roof: 2, floor: 3 }, X, Y); for (const [x, y, id] of [[1, 1, 'arcade1'], [2, 1, 'arcade2'], [4, 1, 'arcade3'], [5, 1, 'arcade4'], [6, 2, 'clawbox'], [1, 4, 'jukebox'], [6, 5, 'plushbear']]) m.obj.set(m.i(X + x, Y + y), { t: 'b', id, r: 0, fix: 1 }); pathTo(m, [[X + 4, Y + 7], [X + 4, HARB.y - 4], [HARB.x + 5, HARB.y - 2]], 1.1, fl('slate')); front(X, Y, 8, 7, 'arcade'); put(X + 2, Y + 8, 'neonsign'); }
   // 장터 골목
   v(2, -5, 'fruitstand'); v(-5, 1, 'fishstand', 2); v(5, 0, 'clothstand', 2); v(-3, -5, 'postbox'); v(4, 5, 'cart', 1); v(8, 4, 'well'); v(-8, 1, 'woodpile'); v(4, -13, 'woodpile'); v(4, -12, 'barrel'); v(5, -13, 'crate'); v(-9, -4, 'cart'); v(9, -5, 'pinwheel'); v(-8, 9, 'picnic'); v(9, 10, 'swing'); v(-10, -5, 'well');
   for (const [x, y] of [[-10, 0], [10, 0], [7, 9], [-9, 9], [8, -7]]) v(x, y, 'hedge'); for (const [x, y] of [[-5, -1], [1, 6]]) v(x, y, 'flagpole', 0, { bunt: 128 }); for (const [x, y] of [[-1, -5], [5, 2]]) v(x, y, 'flagpole');

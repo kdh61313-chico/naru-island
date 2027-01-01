@@ -52,7 +52,7 @@ function newGame({ name, isle, look, origin }) {
 }
 function setupMain() {
   if (!M.main) { M.main = makeMainland(); addStation(M.main); mainBase = new Map(M.main.obj); }
-  const m = M.main; m.obj = new Map(mainBase); for (const k in S.cut) m.obj.delete(+k); if (S.secret) for (const [k, o] of m.obj) if (o.t === 'seal') m.obj.delete(k);
+  const m = M.main; m.obj = new Map(mainBase); for (const k in S.cut) if (m.obj.get(+k)?.t !== 'b') m.obj.delete(+k); if (S.secret) for (const [k, o] of m.obj) if (o.t === 'seal') m.obj.delete(k);
   reachM = null; putMaps(); placeEvents('main'); setupNpcs();
 }
 function setupNpcs() {
@@ -71,7 +71,7 @@ function rollNews() {
   S.weather = rollWeather();
 }
 function rollReq() {
-  const s = season(), pool = Object.values(ITEMS).filter(i => (i.cat === 'crop' && i.s === s && !i.tree && !i.rare) || (['fish', 'bug', 'forage'].includes(i.cat) && i.s.includes(s) && (i.r || 1) < 3 && i.p < 150 && !['sea', 'cave', 'ice', 'oasis'].includes(i.w) && !['cave', 'palm', 'snow', 'desert', 'fog'].includes(i.at))), who = NPCS.filter(n => n.role !== 'wander' && !n.map).sort(() => Math.random() - .5);
+  const s = season(), pool = Object.values(ITEMS).filter(i => (i.cat === 'crop' && i.s === s && !i.tree && !i.rare) || (['fish', 'bug', 'forage'].includes(i.cat) && i.s.includes(s) && (i.r || 1) < 3 && i.p < 150 && !['sea', 'cave', 'ice', 'oasis', 'deep'].includes(i.w) && !['cave', 'palm', 'snow', 'desert', 'fog', 'islet', 'deep'].includes(i.at))), who = NPCS.filter(n => n.role !== 'wander' && !n.map).sort(() => Math.random() - .5);
   S.req = [0, 1, 2].map(k => { const i = pick(pool), n = i.p > 90 ? 1 : 1 + Math.floor(Math.random() * 3); return { who: who[k].id, id: i.id, n, coin: Math.round(i.p * n * 1.7 + 15), done: false }; });
 }
 let forageAt = [];
@@ -248,14 +248,14 @@ function cook(style, main, adds, name) {
   const p = cookPlan(style, main, adds); for (const k in need) take(k, need[k]); for (const [k, n] of more) takeAny(k, n); let r = Object.values(S.recipes).find(r => r.key === p.key), fresh = !r; if (!r) { r = { id: S.rid++, key: p.key, style, main: parse(main)[0], adds: adds.map(a => parse(a)[0]), name: p.name, val: p.val, food: p.food, sold: 0 }; S.recipes[r.id] = r; } r.val = Math.max(r.val, p.val); if (name) r.name = name;
   give('dish:' + r.id, p.hot && Math.random() < .5 ? 2 : 1); S.stat.cooked++; xp('cook', 9 + p.val / 14 + (fresh ? 12 : 0)); sfx('cook'); return { r, fresh };
 }
-function eat(k) { const i = info(k), e = i.r ? i.r.food : i.food ? i.food : { crop: 10, forage: 7, spice: 3, fish: 5, animal: i.id === 'wool' ? 0 : 12 }[i.cat] || (i.made ? 26 : { mayo: 14, cheese: 28, honey: 18 }[i.id]); if (!e || !take(k)) return; S.energy = Math.min(maxEnergy(), S.energy + e); sfx('eat'); floatAt(`체력 +${e}`, k); if (i.r) setBuff(i.r); else if (i.food) setBuff({ main: i.id }); hooks.hud(); }
+function eat(k) { const i = info(k), e = i.r?.food ? i.r.food : i.food ? i.food : { crop: 10, forage: 7, spice: 3, fish: 5, animal: i.id === 'wool' ? 0 : 12 }[i.cat] || (i.made ? 26 : { mayo: 14, cheese: 28, honey: 18 }[i.id]); if (!e || !take(k)) return; S.energy = Math.min(maxEnergy(), S.energy + e); sfx('eat'); floatAt(`체력 +${e}`, k); if (i.r?.food) setBuff(i.r); else if (i.food) setBuff({ main: i.id }); hooks.hud(); }
 
 // ── 건축 ──
 const costTxt = c => [c.w && `나무 ${c.w}`, c.s && `돌 ${c.s}`, c.c && `${c.c}코인`, ...Object.entries(c.i || {}).map(([k, n]) => `${ITEMS[k].n} ${n}`)].filter(Boolean).join(' · ') || '무료';
 const canPay = c => haveAny('wood') >= (c.w || 0) && haveAny('stone') >= (c.s || 0) && S.coin >= (c.c || 0) && Object.entries(c.i || {}).every(([k, n]) => haveAny(k) >= n);
 const pay = c => { if (!canPay(c)) { toast(`재료가 모자라요. (${costTxt(c)})`); sfx('no'); return false; } if (c.w) takeAny('wood', c.w); if (c.s) takeAny('stone', c.s); for (const k in c.i || {}) takeAny(k, c.i[k]); S.coin -= c.c || 0; hooks.hud(); return true; };
 const refund = c => { if (c.w) give('wood', c.w, 1); if (c.s) give('stone', c.s, 1); for (const k in c.i || {}) give(k, c.i[k], 1); S.coin += c.c || 0; hooks.hud(); };
-const unlocked = b => (!b.need || bookCount() >= b.need) && (!b.secret || S.secret) && (!b.mus || musN() >= b.mus) && (!b.reg || !!S.seen[b.reg]) && (!(b.tok || b.prize) || !!S.own[b.id]);
+const unlocked = b => (!b.need || bookCount() >= b.need) && (!b.secret || S.secret) && (!b.mus || musN() >= b.mus) && (!b.reg || !!S.seen[b.reg]) && (!(b.tok || b.prize || b.arc || b.claw) || !!S.own[b.id]);
 const NAT = ['wild', 'tuft', 'reed', 'forage', 'dig'];
 function canBuild(x, y) {
   const m = cur(); if (!onFarm() || !m.in(x, y) || !buildSel) return false; if (S.map === 'coop' && !coopBuild(x, y)) return false; const i = m.i(x, y), o = m.at(x, y), w = m.g[i] === G.WATER; if (buildSel === 'erase') return !!(m.rf[i] || o || m.fl[i]);
