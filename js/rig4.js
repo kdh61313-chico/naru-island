@@ -24,7 +24,7 @@ m9(/^t?rock(\d)(\d)/, (b, [, v, sn]) => { const c = ['#b4bac8', '#c8bcaa', '#a8b
 // 짐승과 일꾼
 const A9 = { body: '#fff8ea', wing: '#f3dfbf', comb: '#ee5548', beak: '#f7a83c', eye: '#3a2430', glint: '#ffffff', dark: '#5c4650', pink: '#ffbcb8', horn: '#ecd4a4', gold: '#ffcf52', belly: '#fff2dc' };
 const an9 = (o, k, c) => { const C = { ...A9, ...c }, H = BEAST[k].head; Object.assign(BEAST[k], { body: b => b.model(o, C), leg: b => b.model(o + 'leg', C), head: [H[0], H[1], H[2], b => b.model(o + 'head', C)] }); };
-an9('chicken', 'chicken', {}); an9('duck', 'duck', { body: '#fffdf6', wing: '#ece6da' }); an9('cow', 'cow', { body: '#fffaf2', spot: '#6a5262' }); an9('sheep', 'sheep', { body: '#fffaf0', face: '#75606f' }); an9('squirrel', 'gather', { body: '#dc8f58', tail: '#c97a44', pink: '#ffc4b0', dark: '#6c3c40' });
+an9('chicken', 'chicken', {}); an9('duck', 'duck', { body: '#fffdf6', wing: '#ece6da' }); an9('cow', 'cow', { body: '#fffaf2', spot: '#6a5262' }); an9('sheep', 'sheep', { body: '#fffaf0', face: '#75606f' }); an9('squirrel', 'gather', { body: '#e89858', tail: '#a85c34', pink: '#ffc4b0', dark: '#6c3c40' });
 const bot9 = w => b => { const C = { shell: w ? '#74c4e6' : '#ffc058', screen: '#3d3656', steel: '#a4acc2', rivet: '#f4f6fa', glass: '#c4ecfa', wood: '#d9a46c', light: '#ff7464' }; b.model('bot', { ...C, glow: '#b0f6ff' }); b.model(w ? 'bottank' : 'botbox', C); }; BEAST.bot.leg = b => b.model('botleg', { steel: '#8890a8' });
 Beast = class extends Beast { constructor(k) { super(k); const m = this.body.children[0]; if (k === 'water' || k === 'carry') m.geometry = pg('bot9' + k, bot9(k === 'water')); } };
 // 괴물
