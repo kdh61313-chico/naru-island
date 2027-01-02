@@ -1,0 +1,27 @@
+# 윈도우 설치 파일을 만들어 Actions 실행 기록의 Artifacts에 올린다
+name: 윈도우 설치 파일
+on:
+  push:
+    branches: [main, wip-2.18]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: apps/windows
+      - run: npm run build
+        working-directory: apps/windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NaruIsland-Windows
+          path: dist/NaruIsland-Setup-*.exe
+          if-no-files-found: error
+          compression-level: 0
