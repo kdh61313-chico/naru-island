@@ -28,7 +28,7 @@ const GUIDE = [
     { id: 'bed', n: '집 안에 침대 놓기', h: '침대와 문패가 있는 빈집에는 이웃이 이사 와요.', ok: () => placed13(o => /bed/.test(o.id)), r: { c: 100 } }]],
   ['일을 맡기기', [
     { id: 'mach', n: '기계 하나 놓기', h: '“기계”에서 골라요. 재료를 넣으면 알아서 만들어요.', ok: () => placed13(o => MACH[o.id]), r: { i: ['ironbar', 2] } },
-    { id: 'power', n: '물레바퀴나 풍차로 전기 만들기', h: '“공장”에서 골라요. 전기가 닿으면 기계가 빨라져요.', ok: () => placed13(o => ['wheel13', 'wind13', 'solar13'].includes(o.id)), r: { c: 250 } }]],
+    { id: 'power', n: '발전 물레나 풍차로 전기 만들기', h: '“공장”에서 골라요. 전기가 닿으면 기계가 빨라져요.', ok: () => placed13(o => ['wheel13', 'wind13', 'solar13'].includes(o.id)), r: { c: 250 } }]],
 ];
 const gOn = () => S?.guide && !S.guide.off && !S.demo, gDay = () => { let d = 0; while (d < GUIDE.length && GUIDE[d][1].every(q => S.guide.d[q.id])) d++; return d; }, gNow = () => (gOn() ? GUIDE[gDay()]?.[1].find(q => !S.guide.d[q.id]) : null);
 { const old = upgradeSave; upgradeSave = s => { const r = old(s); r.guide ??= r.day > 6 || Object.keys(r.goals).length > 6 ? { off: 1, d: {}, arrow: 1 } : { d: {}, arrow: 1 }; return r; }; }

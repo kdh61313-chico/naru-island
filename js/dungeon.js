@@ -7,24 +7,25 @@ const KMAX = 15, keepT = () => Math.min(2, Math.floor((S.keep.f - 1) / 5)), inKe
 Object.assign(MOBS, {
   tick: { n: '태엽쥐', ai: 'drop', hp: 16, d: 7, see: 7, sp: 2.7, r: .34, xp: 5, tall: 18, drop: [['cogcore', .3]], c: '#d8a860' },
   bulb: { n: '포자꽃', hp: 34, d: 9, see: 7.5, sp: 0, r: .45, xp: 12, tall: 34, fan: 1, sc: '#c8f078', drop: [['sporesilk', .55]], c: '#a8d878' },
-  knight: { n: '녹슨 기사', hp: 84, d: 18, see: 6.5, sp: 1.7, r: .5, xp: 20, tall: 42, drop: [['cogcore', .55], ['gear13', .35], ['timeglass', .08]], c: '#98a4bc' },
+  knight: { n: '녹슨 기사', hp: 84, d: 18, see: 6.5, sp: 1.7, r: .5, xp: 20, tall: 42, drop: [['cogcore', .55], ['gearwheel', .35], ['timeglass', .08]], c: '#98a4bc' },
   gearking: { n: '태엽 대장', boss: 1, pat: ['slam', 'dash', 'call', 'slam', 'ring'], add: 'tick', hp: 700, d: 18, see: 12, sp: 1.6, r: 1, xp: 140, tall: 66, sc: '#ffc858', drop: [['cogcore', 1], ['cogcore', 1], ['cogcore', .6]], c: '#ffc858' },
   queen: { n: '버섯 여왕', boss: 1, pat: ['ring', 'shot', 'shot', 'call', 'ring', 'slam'], add: 'drop', hp: 1400, d: 20, see: 12, sp: 1.2, r: 1, xp: 240, tall: 68, fan: 1, sc: '#c8f078', drop: [['sporesilk', 1], ['sporesilk', 1], ['sporesilk', .6]], c: '#f08ca0' },
   clock: { n: '멈춘 시계', boss: 1, pat: ['blink', 'slam', 'ring', 'blink', 'dash', 'shot'], hp: 2500, d: 25, see: 13, sp: 1.9, r: .95, xp: 420, tall: 72, fan: 1, sc: '#b8a0ff', drop: [['timeglass', 1], ['timeglass', 1], ['timeglass', .6], ['crownshard', .5]], c: '#b8a0ff' },
 });
 ARMS.sword[2].push({ n: '태엽칼', d: 36, cost: { c: 7500, i: { cogcore: 8, mistgem: 2 } } }, { n: '시간칼', d: 50, cost: { c: 15000, i: { timeglass: 6, sporesilk: 4 } } });
 ARMS.sling[2].push({ n: '태엽 새총', d: 24, cost: { c: 7000, i: { cogcore: 6, ghostfire: 4 } } }, { n: '포자 새총', d: 33, cost: { c: 14000, i: { sporesilk: 8, timeglass: 3 } } });
-ARMS.armor[2].push({ n: '태엽 갑옷', hp: 270, cost: { c: 7500, i: { cogcore: 8, gear13: 6 } } }, { n: '시간 갑옷', hp: 340, cost: { c: 15000, i: { timeglass: 5, sporesilk: 6 } } });
+ARMS.armor[2].push({ n: '태엽 갑옷', hp: 270, cost: { c: 7500, i: { cogcore: 8, gearwheel: 6 } } }, { n: '시간 갑옷', hp: 340, cost: { c: 15000, i: { timeglass: 5, sporesilk: 6 } } });
 /** 칼 대신 들 수 있는 무기. 세기는 칼의 단계를 그대로 따른다 */
 const STY13 = { sword: { n: '칼', tool: 'sword', dmg: 1, slow: 1, reach: 0, arc: 0, push: 1, d: '빠르고 넓게 베어요.' }, spear: { n: '창', tool: 'spear', dmg: .95, slow: 1.1, reach: .85, arc: .42, push: .8, c: 1200, i: { ironbar: 2, hardthorn: 3 }, d: '멀리 찔러요. 옆은 못 맞혀요.' }, hammer: { n: '망치', tool: 'hammer', dmg: 1.95, slow: 1.85, reach: .15, arc: -.15, push: 1.9, c: 2500, i: { ironbar: 4, stoneheart: 2 }, d: '느리지만 아주 세고 적을 밀어내요.' } };
 { const old = upgradeSave; upgradeSave = s => { const r = old(s); r.keep ??= { f: 1, best: 0, boss: {}, gone: {} }; r.pal ??= null; r.arms.sty ??= 'sword'; r.arms.own ??= {}; if (r.map === 'keep') { r.map = 'main'; r.x = CAVE.x + .5; r.y = CAVE.y + 2.6; for (const k in r.fog.bag) r.inv[k] = (r.inv[k] || 0) + r.fog.bag[k]; r.coin += r.fog.coin || 0; r.fog.bag = {}; r.fog.coin = 0; } return r; }; }
 bld('정원', [
   { id: 'cogstat13', n: '태엽 대장의 왕관', solid: 1, prize: 1, keep: 5, light: 1, cost: { s: 12, c: 400, i: { cogcore: 2 } }, d: '태엽 유적 5층의 우두머리를 이긴 기념이에요.' },
   { id: 'queenpot13', n: '버섯 여왕의 화분', solid: 1, prize: 1, keep: 10, light: 1, cost: { s: 12, c: 600, i: { sporesilk: 2 } }, d: '태엽 유적 10층의 우두머리를 이긴 기념이에요.' },
-  { id: 'clockstat13', n: '다시 가는 시계', solid: 1, prize: 1, keep: 15, light: 2, cost: { s: 20, c: 1000, i: { timeglass: 2, gear13: 4 } }, d: '태엽 유적 꼭대기에서 시간을 되돌린 기념이에요.' },
+  { id: 'clockstat13', n: '다시 가는 시계', solid: 1, prize: 1, keep: 15, light: 2, cost: { s: 20, c: 1000, i: { timeglass: 2, gearwheel: 4 } }, d: '태엽 유적 꼭대기에서 시간을 되돌린 기념이에요.' },
 ]);
 
 // ── 층 만들기 ──
+Object.assign(MOBS_BY, { cogcore: '태엽 대장, 녹슨 기사, 태엽쥐', sporesilk: '버섯 여왕, 포자꽃', timeglass: '멈춘 시계, 녹슨 기사' });
 let KP = { open: false, m: null, f: 0, day: -1 };
 function makeKeep(f, day, tryN = 0) {
   const W = 48, m = new GMap('keep', W, W), r = rngOf(day * 173 + f * 911 + tryN * 37), th = KTH[Math.min(2, Math.floor((f - 1) / 5))], boss = KBOSS[f], R = []; m.g.fill(G.WALL); const dig = (x, y, w, h) => { for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) if (x + a > 1 && y + b > 1 && x + a < W - 2 && y + b < W - 2) m.g[m.i(x + a, y + b)] = G.CAVE; };

@@ -2,29 +2,29 @@
 // ───────── 2.17 공장: 전기, 굴착기, 조립기, 물길, 큰 주문 ─────────
 // S.fac = { n: 끝낸 주문 수, lv, ord: [{ who, k, n, got, c, end }], day }
 add('good', [
-  { id: 'gear13', n: '톱니바퀴', p: 62, look: 'gem', c: '#c8ccd8', c2: '#6c7890' }, { id: 'wire13', n: '구리선', p: 26, look: 'gem', c: '#f0a060', c2: '#a85c30' }, { id: 'spring13', n: '태엽', p: 168, look: 'gem', c: '#ffd870', c2: '#a87828' },
-  { id: 'snack13', n: '과자 상자', p: 78, look: 'gem', c: '#ffb0b8', c2: '#b85868' }, { id: 'toy13', n: '태엽 장난감', p: 560, look: 'gem', c: '#78c8f0', c2: '#3868a0' }, { id: 'quilt13', n: '조각 이불', p: 980, look: 'gem', c: '#f0a8c8', c2: '#a05888' },
-  { id: 'clock13', n: '탁상시계', p: 860, look: 'gem', c: '#e0b070', c2: '#805028' }, { id: 'engine13', n: '작은 발동기', p: 1380, look: 'gem', c: '#90a8c8', c2: '#485878' },
+  { id: 'gearwheel', n: '톱니바퀴', p: 62, look: 'gem', c: '#c8ccd8', c2: '#6c7890' }, { id: 'copperwire', n: '구리선', p: 26, look: 'gem', c: '#f0a060', c2: '#a85c30' }, { id: 'coilspring', n: '태엽', p: 168, look: 'gem', c: '#ffd870', c2: '#a87828' },
+  { id: 'farmsnack', n: '과자 상자', p: 78, look: 'gem', c: '#ffb0b8', c2: '#b85868' }, { id: 'windtoy', n: '태엽 장난감', p: 560, look: 'gem', c: '#78c8f0', c2: '#3868a0' }, { id: 'warmquilt', n: '조각 이불', p: 980, look: 'gem', c: '#f0a8c8', c2: '#a05888' },
+  { id: 'tableclock', n: '탁상시계', p: 860, look: 'gem', c: '#e0b070', c2: '#805028' }, { id: 'smallengine', n: '작은 발동기', p: 1380, look: 'gem', c: '#90a8c8', c2: '#485878' },
 ]);
 /** 조립기가 만드는 것. 작업대에서도 앞의 둘은 손으로 만들 수 있다 */
 const ASM13 = [
-  { id: 'gear13', n: 2, time: 40, need: { ironbar: 1 } }, { id: 'wire13', n: 3, time: 30, need: { copperbar: 1 } }, { id: 'spring13', n: 1, time: 60, need: { gear13: 1, wire13: 2 } }, { id: 'snack13', n: 2, time: 60, need: { flour: 2, sugar: 1, egg: 1 } },
-  { id: 'toy13', n: 1, time: 90, need: { spring13: 1, cloth: 1, wood: 6 } }, { id: 'quilt13', n: 1, time: 120, need: { cloth: 2, wool: 2 } }, { id: 'clock13', n: 1, time: 120, need: { gear13: 3, spring13: 1, silverbar: 1 } }, { id: 'engine13', n: 1, time: 180, need: { gear13: 4, wire13: 4, spring13: 2, ironbar: 2 } },
+  { id: 'gearwheel', n: 2, time: 40, need: { ironbar: 1 } }, { id: 'copperwire', n: 3, time: 30, need: { copperbar: 1 } }, { id: 'coilspring', n: 1, time: 60, need: { gearwheel: 1, copperwire: 2 } }, { id: 'farmsnack', n: 2, time: 60, need: { flour: 2, sugar: 1, egg: 1 } },
+  { id: 'windtoy', n: 1, time: 90, need: { coilspring: 1, cloth: 1, wood: 6 } }, { id: 'warmquilt', n: 1, time: 120, need: { cloth: 2, wool: 2 } }, { id: 'tableclock', n: 1, time: 120, need: { gearwheel: 3, coilspring: 1, silverbar: 1 } }, { id: 'smallengine', n: 1, time: 180, need: { gearwheel: 4, copperwire: 4, coilspring: 2, ironbar: 2 } },
 ];
-CRAFTS.push({ id: 'gear13', need: { ironbar: 1 }, n: 2, raw: 1 }, { id: 'wire13', need: { copperbar: 1 }, n: 3, raw: 1 });
+CRAFTS.push({ id: 'gearwheel', need: { ironbar: 1 }, n: 2, raw: 1 }, { id: 'copperwire', need: { copperbar: 1 }, n: 3, raw: 1 });
 const DIG13 = { stone: { n: 4, t: 60, f: 1 }, coal: { n: 2, t: 70, f: 1 }, copper: { n: 2, t: 80, f: 1 }, iron: { n: 2, t: 100, f: 4 }, silver: { n: 1, t: 110, f: 8 }, gold: { n: 1, t: 150, f: 12 } };
 Object.assign(MACH, { asm13: { time: 0, rec: () => null }, drill13: { time: 0, self: 1, rec: () => null } });
 bld('공장', [
-  { id: 'pole13', n: '전봇대', solid: 1, cost: { w: 4, i: { wire13: 1 } }, d: '둘레 네 칸에 전기를 나눠 줘요. 일곱 칸 안의 전봇대끼리 저절로 이어져요.' },
-  { id: 'wheel13', n: '물레방아', solid: 1, gen: 4, cost: { w: 24, i: { ironbar: 1 } }, d: '물가 바로 옆에 세우면 늘 전기 4를 만들어요.' },
-  { id: 'wind13', n: '풍차', solid: 1, gen: 3, cost: { w: 18, s: 10, i: { gear13: 2 } }, d: '전기 3을 만들어요. 바람이 센 날과 폭풍 때는 6을 만들어요.' },
-  { id: 'solar13', n: '햇빛판', solid: 1, gen: 5, fac: 1, cost: { s: 6, i: { wire13: 6, silverbar: 1, quartz: 1 } }, d: '낮에만 전기 5를 만들어요. 흐린 날에는 절반이에요.' },
-  { id: 'drill13', n: '굴착기', solid: 1, use: 'mach', pw: 2, cost: { s: 10, i: { ironbar: 2, gear13: 3 } }, d: '전기 2로 땅속에서 돌, 석탄, 광석을 계속 캐요.' },
-  { id: 'asm13', n: '조립기', solid: 1, use: 'mach', pw: 2, cost: { w: 10, i: { ironbar: 2, gear13: 2, wire13: 2 } }, d: '전기 2로 여러 재료를 모아 한 물건을 만들어요.' },
-  { id: 'pump13', n: '펌프', solid: 1, pw: 1, cost: { w: 8, i: { copperbar: 2, gear13: 1 } }, d: '물가 바로 옆에 놓고 물길을 이으면 아침마다 밭에 물을 줘요. 전기 1을 주면 훨씬 멀리 보내요.' },
+  { id: 'pole13', n: '전봇대', solid: 1, cost: { w: 4, i: { copperwire: 1 } }, d: '둘레 네 칸에 전기를 나눠 줘요. 일곱 칸 안의 전봇대끼리 저절로 이어져요.' },
+  { id: 'wheel13', n: '발전 물레', solid: 1, gen: 4, cost: { w: 24, i: { ironbar: 1 } }, d: '물가 바로 옆에 세우면 늘 전기 4를 만들어요.' },
+  { id: 'wind13', n: '발전 풍차', solid: 1, gen: 3, cost: { w: 18, s: 10, i: { gearwheel: 2 } }, d: '전기 3을 만들어요. 바람이 센 날과 폭풍 때는 6을 만들어요.' },
+  { id: 'solar13', n: '햇빛판', solid: 1, gen: 5, fac: 1, cost: { s: 6, i: { copperwire: 6, silverbar: 1, quartz: 1 } }, d: '낮에만 전기 5를 만들어요. 흐린 날에는 절반이에요.' },
+  { id: 'drill13', n: '굴착기', solid: 1, use: 'mach', pw: 2, cost: { s: 10, i: { ironbar: 2, gearwheel: 3 } }, d: '전기 2로 땅속에서 돌, 석탄, 광석을 계속 캐요.' },
+  { id: 'asm13', n: '조립기', solid: 1, use: 'mach', pw: 2, cost: { w: 10, i: { ironbar: 2, gearwheel: 2, copperwire: 2 } }, d: '전기 2로 여러 재료를 모아 한 물건을 만들어요.' },
+  { id: 'pump13', n: '펌프', solid: 1, pw: 1, cost: { w: 8, i: { copperbar: 2, gearwheel: 1 } }, d: '물가 바로 옆에 놓고 물길을 이으면 아침마다 밭에 물을 줘요. 전기 1을 주면 훨씬 멀리 보내요.' },
   { id: 'pipe13', n: '물길', cost: { s: 1 }, d: '펌프에서 끌어서 이어 주세요. 둘레 두 칸의 작물에 아침마다 물을 줘요.' },
   { id: 'depot13', n: '납품 상자', solid: 1, cost: { w: 16 }, d: '큰 주문을 받고 물건을 내는 곳이에요. 벨트나 집게 팔을 이으면 저절로 납품돼요.' },
-  { id: 'gearstat13', n: '황금 톱니 동상', solid: 1, light: 1, fac: 4, cost: { s: 20, c: 2000, i: { goldbar: 3, gear13: 10 } }, d: '이름난 공장에만 세울 수 있어요.' },
+  { id: 'gearstat13', n: '황금 톱니 동상', solid: 1, light: 1, fac: 4, cost: { s: 20, c: 2000, i: { goldbar: 3, gearwheel: 10 } }, d: '이름난 공장에만 세울 수 있어요.' },
 ]);
 const FACL = [{ n: '작은 공방', x: 0 }, { n: '동네 공장', x: 3 }, { n: '바쁜 공장', x: 8 }, { n: '이름난 공장', x: 16 }, { n: '황금 톱니 공장', x: 28 }];
 { const old = upgradeSave; upgradeSave = s => { const r = old(s); r.fac ??= { n: 0, lv: 0, ord: [], day: 0 }; return r; }; }
@@ -60,7 +60,7 @@ let wetC = { k: '', s: new Set() }; const wetNow = () => { const k = M.isle.objV
 { const old = autoDay; autoDay = () => { old(); if (!S.fac) return; wetC.k = ''; const m = M.isle; let n = 0; for (const i of wetNow()) { const x = i % m.w, y = i / m.w | 0; for (let b = -2; b < 3; b++) for (let a = -2; a < 3; a++) { const c = m.at(x + a, y + b); if (c?.t === 'crop' && !c.w) { c.w = 1; n++; } } } S.fac.wet = n; }; }
 
 // ── 큰 주문 ──
-const ORDK = [['copperbar', 'gear13', 'wire13', 'flour', 'ironbar', 'mayo'], ['spring13', 'snack13', 'cheese', 'silverbar', 'sugar'], ['toy13', 'cloth', 'oil', 'goldbar'], ['quilt13', 'clock13'], ['engine13']];
+const ORDK = [['copperbar', 'gearwheel', 'copperwire', 'flour', 'ironbar', 'mayo'], ['coilspring', 'farmsnack', 'cheese', 'silverbar', 'sugar'], ['windtoy', 'cloth', 'oil', 'goldbar'], ['warmquilt', 'tableclock'], ['smallengine']];
 const ORDW = ['도시에 보낼 물건이에요. 넉넉히 부탁해요.', '축제 준비로 많이 필요해요.', '새 배를 만드는 데 쓸 거예요.', '먼 마을 학교에 보내려고요.', '가게 선반이 텅 비었지 뭐예요.'];
 function newOrd() { const f = S.fac, L = ORDK.slice(0, f.lv + 1).flat().filter(k => ITEMS[k] && !f.ord.some(o => o.k === k)), k = Math.random() < .45 ? pick(ORDK[f.lv].filter(k => L.includes(k))) || pick(L) : pick(L), p = ITEMS[k].p, n = clamp(Math.round((500 + f.lv * 900) * (.75 + Math.random() * .5) / p), 2, 40), who = pick(NPCS.filter(q => !q.map && !q.id.startsWith('v_'))).id; return { who, k, n, got: 0, c: Math.round(p * n * 1.7 / 10) * 10, end: S.day + 10, w: Math.floor(Math.random() * ORDW.length) }; }
 function ordDay() { const f = S.fac; const late = f.ord.filter(o => S.day > o.end); f.ord = f.ord.filter(o => S.day <= o.end); for (const o of late) { if (o.got) coin(Math.round(ITEMS[o.k].p * o.got * .8)); } while (f.ord.length < 3) f.ord.push(newOrd()); }
@@ -73,10 +73,10 @@ function openOrd() {
   <div class="list ords13">${f.ord.map((o, i) => { const n = NPCS.find(q => q.id === o.who), h = Math.min(haveAny(o.k), o.n - o.got); return `<div class="item"><img class="ask10" alt="" src="${bustUrl(n)}">${icon(o.k)}<div>${esc(ITEMS[o.k].n)} ${o.n}개<small>${n.n}: ${ORDW[o.w]}<br>코인 ${o.c.toLocaleString()} · ${o.end - S.day}일 남음</small>${gauge7(o.got, o.n, '납품한 개수')}</div><button type="button" class="go" data-i="${i}" ${h > 0 ? '' : 'disabled'}>${h > 0 ? `${h}개 내기` : '없어요'}</button></div>`; }).join('')}</div>
   <p class="vtip12"><b>납품 상자</b>에 벨트나 집게 팔을 이으면 주문한 물건이 저절로 들어가요. 기한이 지나면 낸 만큼만 값을 받아요.</p>${pwLine()}`, { bind: b => on(b, '[data-i]', d => { const o = f.ord[d.i], h = Math.min(haveAny(o.k), o.n - o.got); if (!h || !takeAny(o.k, h)) return; sfx('pick'); ordGive(o, h); save(); openOrd(); }) });
 }
-const num13 = v => +v.toFixed(1); function pwLine() { pwCalc(); const a = PW.nets.reduce((s, n) => s + n.sup, 0), b = PW.nets.reduce((s, n) => s + n.dem, 0); return PW.nets.length ? `<p class="vtip12">지금 전기: 만드는 양 <b>${num13(a)}</b> · 쓰는 양 <b>${num13(b)}</b>${b > a ? '. 모자라서 기계가 느려졌어요.' : ''}</p>` : '<p class="vtip12">전기를 쓰려면 <b>물레방아</b>나 <b>풍차</b>를 세우고 전봇대로 이어 주세요. 짓기(B)의 "공장" 칸에 있어요.</p>'; }
+const num13 = v => +v.toFixed(1); function pwLine() { pwCalc(); const a = PW.nets.reduce((s, n) => s + n.sup, 0), b = PW.nets.reduce((s, n) => s + n.dem, 0); return PW.nets.length ? `<p class="vtip12">지금 전기: 만드는 양 <b>${num13(a)}</b> · 쓰는 양 <b>${num13(b)}</b>${b > a ? '. 모자라서 기계가 느려졌어요.' : ''}</p>` : '<p class="vtip12">전기를 쓰려면 <b>발전 물레</b>나 <b>풍차</b>를 세우고 전봇대로 이어 주세요. 짓기(B)의 "공장" 칸에 있어요.</p>'; }
 
 // ── 기계 창 ──
-const pwTxt = (o, x, y) => { pwCalc(); const n = x == null ? null : pwAt(x, y); return !n ? '<p class="warn13"><b>전기가 안 닿아요.</b> 네 칸 안에 전봇대를 세우고 물레방아나 풍차와 이어 주세요.</p>' : !n.sup ? '<p class="warn13"><b>지금은 전기가 없어요.</b> 물레방아는 물가 바로 옆에 있어야 돌아요.</p>' : n.sat < 1 ? `<p class="warn13">전기가 모자라 ${Math.round(n.sat * 100)}% 빠르기로 돌아요.</p>` : '<p class="ok13">전기가 잘 들어와요.</p>'; };
+const pwTxt = (o, x, y) => { pwCalc(); const n = x == null ? null : pwAt(x, y); return !n ? '<p class="warn13"><b>전기가 안 닿아요.</b> 네 칸 안에 전봇대를 세우고 발전 물레나 풍차와 이어 주세요.</p>' : !n.sup ? '<p class="warn13"><b>지금은 전기가 없어요.</b> 발전 물레는 물가 바로 옆에 있어야 돌아요.</p>' : n.sat < 1 ? `<p class="warn13">전기가 모자라 ${Math.round(n.sat * 100)}% 빠르기로 돌아요.</p>` : '<p class="ok13">전기가 잘 들어와요.</p>'; };
 const posOf = o => { for (const [i, q] of M.isle.obj) if (q === o) return [i % M.isle.w, i / M.isle.w | 0]; return []; };
 const minTxt = t => { const q = Math.ceil(t / 10) * 10; return `${q >= 60 ? Math.floor(q / 60) + '시간 ' : ''}${q % 60 ? q % 60 + '분 ' : ''}`; };
 function setWant(o, k) { if (o.want === k) return; if (o.id === 'asm13') { if (o.mk) { const r = ASM13.find(r => r.id === o.mk); for (const j in r.need) give(j, r.need[j], 1); } for (const j in o.inv || {}) give(j, o.inv[j], 1); delete o.inv; } delete o.mk; delete o.mkN; o.left = 0; o.want = k; sfx('pick'); }
@@ -88,7 +88,7 @@ function setWant(o, k) { if (o.want === k) return; if (o.id === 'asm13') { if (o
 { const old = openMe; openMe = () => { old(); const b = document.createElement('button'); b.type = 'button'; b.className = 'plain'; b.textContent = '공장 장부'; b.onclick = () => openOrd(); $('a7')?.after(b); }; }
 { const old = actionAt; actionAt = (x, y) => { const o = cur().at(x, y); if (o?.t !== 'b' || S.map !== 'isle' || routing) return old(x, y); const mk = (label, fn, w = -.1) => ({ label, x, y, w, fn }); if (o.id === 'depot13') return mk('주문 보기', openOrd, -.2); if (BUILD[o.id].gen) return mk('전기 보기', () => { pwCalc(); const q = pwNets().nets.find(n => n.g.some(g => g.o === o)), g = q.g.find(g => g.o === o); toast(genOut(g) ? `지금 전기 ${num13(genOut(g))}을 만들고 있어요. 이어진 곳 전체: ${num13(q.sup)} 중 ${num13(q.dem)} 사용` : o.id === 'wheel13' ? '물에 닿지 않아 멈춰 있어요. 물가 바로 옆 칸으로 옮겨 주세요.' : '해가 없어 쉬고 있어요.'); }, .2);
   if (o.id === 'pump13') return mk('펌프 보기', () => { const w = trapWater(M.isle, M.isle.i(x, y)); wetC.k = ''; toast(!w ? '물에 닿지 않았어요. 물가 바로 옆 칸으로 옮겨 주세요.' : `물길 ${wetNow().size}칸에 물이 흘러요.${pwAt(x, y)?.sup ? '' : ' 전기를 주면 80칸까지 보내요.'}`); }, .1); return old(x, y); }; }
-GOALS.splice(-1, 0, { id: 'pw13', n: '물레방아나 풍차로 전기 만들기', ok: () => pwNets().nets.some(n => n.sup > 0) }, { id: 'asm13', n: '조립기로 태엽 만들기', ok: () => haveAny('spring13') > 0 }, { id: 'ord13', n: '큰 주문 하나 끝내기', ok: () => S.fac.n > 0 }, { id: 'fac13', n: '이름난 공장 되기', ok: () => S.fac.lv >= 3 });
+GOALS.splice(-1, 0, { id: 'pw13', n: '발전 물레나 풍차로 전기 만들기', ok: () => pwNets().nets.some(n => n.sup > 0) }, { id: 'asm13', n: '조립기로 태엽 만들기', ok: () => haveAny('coilspring') > 0 }, { id: 'ord13', n: '큰 주문 하나 끝내기', ok: () => S.fac.n > 0 }, { id: 'fac13', n: '이름난 공장 되기', ok: () => S.fac.lv >= 3 });
 
 // ── 모습 ──
 const WOOD13 = '#a87048', IRON13 = '#8c98b0';
@@ -123,12 +123,12 @@ const wire13 = { v: -1 };
 // ── 물건 그림 ──
 { const cog = (g, x, y, R, n, c, d) => { const P = []; for (let i = 0; i < n * 2; i++) { const a = i / n * 3.1416, r = i % 2 ? R : R * .74; P.push([x + Math.cos(a - .14) * r, y + Math.sin(a - .14) * r], [x + Math.cos(a + .14) * r, y + Math.sin(a + .14) * r]); } g.poly(P.map(p => [p[0] + .6, p[1] + .8]), d).poly(P, c); };
   Object.assign(ICON3, {
-    gear13: g => { cog(g, 9, 9, 8, 8, '#b8c0d4', '#5c6880'); g.e(9, 9, 4.4, 4.4, '#dce2ee').e(9, 9, 2.2, 2.2, '#5c6880').p(6, 5, '#ffffff'); },
-    wire13: g => { g.e(9, 9, 8, 7, '#8c4826').e(9, 8.500, 7.400, 6.300, '#e88c4c').e(9, 8.500, 5.600, 4.600, '#b0602c').e(9, 8.500, 4.800, 3.800, '#f4a868').e(9, 8.500, 2.400, 1.800, '#6c3820').l(14, 12, 17, 16, '#e88c4c', 2).p(5, 5, '#ffe0b8').p(6, 4, '#ffe0b8'); },
-    spring13: g => { for (let i = 0; i < 4; i++) g.e(9, 4 + i * 3.300, 6, 2.300, '#986420').e(9, 3.600 + i * 3.300, 5.600, 1.900, '#ffd05c').e(9, 3.800 + i * 3.300, 3.800, 1, '#b87c28'); g.r(4, 1, 3, 1, '#fff2b0').r(2, 15, 14, 2, '#6c7890'); },
-    snack13: g => { g.r(1, 6, 16, 11, '#a84c60').r(2, 7, 14, 9, '#ff9cac').r(8, 7, 2, 9, '#fff0d8').r(1, 9, 16, 2, '#fff0d8'); g.e(5, 5, 3, 2.400, '#c88040').e(12, 5, 3, 2.400, '#c88040').e(9, 4, 3, 2.400, '#e8a858').p(8, 3, '#5c3020').p(10, 4, '#5c3020').p(5, 4, '#5c3020').p(12, 4, '#5c3020'); },
-    toy13: g => { g.e(8, 10, 6.500, 5.500, '#286898').e(8, 9.500, 5.700, 4.700, '#68c0f0').e(12.500, 5.500, 3.600, 3.600, '#286898').e(12.500, 5.300, 2.900, 2.900, '#68c0f0').r(15, 5, 3, 2, '#ffb040').p(13, 4, '#30242c').r(0, 8, 3, 1, '#ffd05c').r(0, 6, 1, 5, '#ffd05c').r(4, 15, 3, 2, '#ffb040').r(9, 15, 3, 2, '#ffb040').e(7, 10, 2.600, 2, '#a8e0ff'); },
-    quilt13: g => { const C = ['#f08ca8', '#ffe0a0', '#8cc8e8', '#a8d890']; g.r(1, 2, 16, 15, '#8c4c70'); for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) { g.r(2 + x * 5, 3 + y * 5 - (y > 1 ? 1 : 0), 4, 4, C[(x + y * 2) % 4]).p(3 + x * 5, 4 + y * 5 - (y > 1 ? 1 : 0), '#ffffff'); } },
-    clock13: g => { g.r(2, 4, 14, 13, '#6c4020').r(3, 3, 12, 13, '#c8804a').r(4, 1, 10, 3, '#a86038').e(9, 9, 5, 5, '#6c4020').e(9, 9, 4.200, 4.200, '#fff8e0').l(9, 9, 9, 6, '#30242c').l(9, 9, 11, 10, '#d84c40').r(3, 16, 3, 2, '#6c4020').r(12, 16, 3, 2, '#6c4020'); },
-    engine13: g => { g.r(1, 7, 13, 9, '#38465c').r(2, 8, 11, 7, '#7c94b8').r(4, 3, 4, 5, '#38465c').r(5, 4, 2, 4, '#a8bcd8').r(3, 10, 7, 1, '#b8ccec').r(3, 12, 7, 1, '#b8ccec'); cog(g, 13, 11, 4.600, 7, '#ffc858', '#8c5820'); g.e(13, 11, 1.500, 1.500, '#8c5820').r(4, 1, 2, 2, '#e8ecf4'); },
+    gearwheel: g => { cog(g, 9, 9, 8, 8, '#b8c0d4', '#5c6880'); g.e(9, 9, 4.4, 4.4, '#dce2ee').e(9, 9, 2.2, 2.2, '#5c6880').p(6, 5, '#ffffff'); },
+    copperwire: g => { g.e(9, 9, 8, 7, '#8c4826').e(9, 8.500, 7.400, 6.300, '#e88c4c').e(9, 8.500, 5.600, 4.600, '#b0602c').e(9, 8.500, 4.800, 3.800, '#f4a868').e(9, 8.500, 2.400, 1.800, '#6c3820').l(14, 12, 17, 16, '#e88c4c', 2).p(5, 5, '#ffe0b8').p(6, 4, '#ffe0b8'); },
+    coilspring: g => { for (let i = 0; i < 4; i++) g.e(9, 4 + i * 3.300, 6, 2.300, '#986420').e(9, 3.600 + i * 3.300, 5.600, 1.900, '#ffd05c').e(9, 3.800 + i * 3.300, 3.800, 1, '#b87c28'); g.r(4, 1, 3, 1, '#fff2b0').r(2, 15, 14, 2, '#6c7890'); },
+    farmsnack: g => { g.r(1, 6, 16, 11, '#a84c60').r(2, 7, 14, 9, '#ff9cac').r(8, 7, 2, 9, '#fff0d8').r(1, 9, 16, 2, '#fff0d8'); g.e(5, 5, 3, 2.400, '#c88040').e(12, 5, 3, 2.400, '#c88040').e(9, 4, 3, 2.400, '#e8a858').p(8, 3, '#5c3020').p(10, 4, '#5c3020').p(5, 4, '#5c3020').p(12, 4, '#5c3020'); },
+    windtoy: g => { g.e(8, 10, 6.500, 5.500, '#286898').e(8, 9.500, 5.700, 4.700, '#68c0f0').e(12.500, 5.500, 3.600, 3.600, '#286898').e(12.500, 5.300, 2.900, 2.900, '#68c0f0').r(15, 5, 3, 2, '#ffb040').p(13, 4, '#30242c').r(0, 8, 3, 1, '#ffd05c').r(0, 6, 1, 5, '#ffd05c').r(4, 15, 3, 2, '#ffb040').r(9, 15, 3, 2, '#ffb040').e(7, 10, 2.600, 2, '#a8e0ff'); },
+    warmquilt: g => { const C = ['#f08ca8', '#ffe0a0', '#8cc8e8', '#a8d890']; g.r(1, 2, 16, 15, '#8c4c70'); for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) { g.r(2 + x * 5, 3 + y * 5 - (y > 1 ? 1 : 0), 4, 4, C[(x + y * 2) % 4]).p(3 + x * 5, 4 + y * 5 - (y > 1 ? 1 : 0), '#ffffff'); } },
+    tableclock: g => { g.r(2, 4, 14, 13, '#6c4020').r(3, 3, 12, 13, '#c8804a').r(4, 1, 10, 3, '#a86038').e(9, 9, 5, 5, '#6c4020').e(9, 9, 4.200, 4.200, '#fff8e0').l(9, 9, 9, 6, '#30242c').l(9, 9, 11, 10, '#d84c40').r(3, 16, 3, 2, '#6c4020').r(12, 16, 3, 2, '#6c4020'); },
+    smallengine: g => { g.r(1, 7, 13, 9, '#38465c').r(2, 8, 11, 7, '#7c94b8').r(4, 3, 4, 5, '#38465c').r(5, 4, 2, 4, '#a8bcd8').r(3, 10, 7, 1, '#b8ccec').r(3, 12, 7, 1, '#b8ccec'); cog(g, 13, 11, 4.600, 7, '#ffc858', '#8c5820'); g.e(13, 11, 1.500, 1.500, '#8c5820').r(4, 1, 2, 2, '#e8ecf4'); },
   }); }
