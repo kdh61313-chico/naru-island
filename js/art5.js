@@ -16,7 +16,7 @@ Object.assign(ICON3, {
 Object.assign(HOST, { mistgem: '#6c7484' }); Object.assign(GEMC, { mistgem: '#b8a8ff' });
 
 // ── 도구 그림. 칼과 새총은 등급마다 색이 다르다 ──
-const SWC = [['#c89058', '#e8bc88'], ['#a8b4c8', '#e0e8f4'], ['#d0e0f8', '#ffffff'], ['#9080e0', '#d8ccff']];
+const SWC = [['#c89058', '#e8bc88'], ['#a8b4c8', '#e0e8f4'], ['#d0e0f8', '#ffffff'], ['#9080e0', '#d8ccff'], ['#e09038', '#ffe0a0'], ['#58b898', '#d0fff0']];
 { const old = toolSprite; toolSprite = t => { const m = /^(sword|sling|roll|potion|armor)(\d?)$/.exec(t); if (!m) return old(t); const L = +(m[2] || (S?.arms?.[m[1]] ?? 0)), [c, l] = SWC[L]; return spr('tool' + m[1] + L, 18, 18, 9, 9, g => {
   if (m[1] === 'sword') g.l(6, 11, 15, 2, c, 2).l(6, 10, 14, 2, l).l(3, 8, 9, 14, L > 1 ? '#f0c050' : '#7c4c34', 2).l(2, 15, 5, 12, '#7c4c34', 2).e(2, 15.6, 1.6, 1.6, L > 2 ? '#ffe070' : '#5c3424');
   else if (m[1] === 'sling') g.r(8, 9, 3, 8, L ? dark(c, .1) : '#a86d43').l(8, 9, 4, 3, L ? c : '#b87a48', 2).l(10, 9, 14, 3, L ? c : '#b87a48', 2).l(4, 3, 9, 6, '#f4e0c0').l(15, 3, 9, 6, '#f4e0c0').e(9, 6, 2, 1.8, L > 2 ? '#ffe070' : L > 1 ? '#88c8ff' : '#8d91a2');

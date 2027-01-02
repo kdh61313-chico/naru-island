@@ -10,7 +10,7 @@ class GMap {
   constructor(id, w, h) { this.id = id; this.objV = 0; this.w = w; this.h = h; const n = w * h; this.g = new Uint8Array(n).fill(G.WATER); this.z = new Uint8Array(n); this.fl = new Uint8Array(n); this.rf = new Uint8Array(n); this.obj = new Map(); this.roofV = 0; this.waterV = 0; }
   i(x, y) { return y * this.w + x; }
   in(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h; }
-  ground(x, y) { return this.in(x, y) ? this.g[this.i(x, y)] : ['cave', 'snow', 'desert', 'deep'].includes(this.id) ? G.WALL : G.WATER; }
+  ground(x, y) { return this.in(x, y) ? this.g[this.i(x, y)] : ['cave', 'snow', 'desert', 'deep', 'keep'].includes(this.id) ? G.WALL : G.WATER; }
   hgt(x, y) { return this.in(x, y) ? this.z[this.i(x, y)] : 0; }
   floor(x, y) { return this.in(x, y) ? this.fl[this.i(x, y)] : 0; }
   roof(x, y) { return this.in(x, y) ? this.rf[this.i(x, y)] : 0; }
@@ -39,7 +39,7 @@ class GMap {
     this._rcV = this.roofV; return this._rc = m;
   }
 }
-function isSolid(o) { if (o.t === 'b') return !!BUILD[o.id].solid; return !['forage', 'crop', 'wild', 'tuft', 'reed', 'drop', 'dig', 'ladder', 'up', 'petal', 'kelp', 'vent', 'puff12'].includes(o.t); }
+function isSolid(o) { if (o.t === 'b') return !!BUILD[o.id].solid; return !['forage', 'crop', 'wild', 'tuft', 'reed', 'drop', 'dig', 'ladder', 'up', 'petal', 'kelp', 'vent', 'puff12', 'trap13', 'kdown13', 'kup13', 'duo13'].includes(o.t); }
 
 /** 설계도를 땅에 세운다 */
 function stampPlan(m, plan, x0, y0, rf) {

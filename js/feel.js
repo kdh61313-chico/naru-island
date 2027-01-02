@@ -4,7 +4,7 @@ let stopT = 0, runUp = 0, charge = null, wasMove = false, stepN = 0, flyIt = [];
 { const a = update; update = dt => { if (stopT > 0) { stopT -= dt; return; } a(dt); feelTick(dt); }; const b = move; move = dt => { if (stopT > 0) return; const k = P.moving || P.path ? 1 : 0; runUp = calm ? 1 : clamp(runUp + (k ? dt * 7 : -dt * 9), .45, 1); b(dt * runUp); }; }
 // ── 발소리: 밟는 땅마다 다르다 ──
 const STEPS = { grass: () => hiss(.05, 1500, .1), sand: () => hiss(.08, 800, .12), stone: () => { hiss(.03, 2600, .12); tone(210, .04, 'triangle', .06, 0, 130); }, wood: () => tone(150, .06, 'triangle', .13, 0, 90), snow: () => { hiss(.07, 3400, .09); hiss(.06, 1000, .07, .03); }, soil: () => hiss(.06, 500, .14), wet: () => { hiss(.07, 1900, .12); tone(520, .05, 'sine', .05, .02, 300); } };
-function stepKind() { const m = cur(), x = Math.floor(P.x), y = Math.floor(P.y), f = m.floor(x, y), g = m.ground(x, y); if (S.map === 'cave') return 'stone'; if (f) return f === 9 || /wood|plank|deck|log/.test(FLOORS[f]?.[0] || '') ? 'wood' : 'stone'; if (isWet(wxNow()) && !inside.size) return 'wet'; if (g === G.SAND) return 'sand'; if (g === G.SOIL) return 'soil'; return viewSeason() === 3 ? 'snow' : 'grass'; }
+function stepKind() { const m = cur(), x = Math.floor(P.x), y = Math.floor(P.y), f = m.floor(x, y), g = m.ground(x, y); if (inCave()) return 'stone'; if (f) return f === 9 || /wood|plank|deck|log/.test(FLOORS[f]?.[0] || '') ? 'wood' : 'stone'; if (isWet(wxNow()) && !inside.size) return 'wet'; if (g === G.SAND) return 'sand'; if (g === G.SOIL) return 'soil'; return viewSeason() === 3 ? 'snow' : 'grass'; }
 for (const k in STEPS) SFX['st_' + k] = STEPS[k];
 // ── 모아 치기: 괭이와 씨앗은 누르고 있으면 앞 칸까지 한 번에 ──
 const chargeMax = () => (S.tools?.can >= 2 || lv('farm') >= 5 ? 5 : 3);

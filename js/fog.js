@@ -2,7 +2,7 @@
 // ───────── 1.5 규칙: 안개 땅과 전투 ─────────
 // 야영지를 벗어나 주운 것은 S.fog.bag에 따로 담기고, 야영지로 돌아와야 가방에 들어온다. 쓰러지면 bag만 잃는다.
 const FW = 112, FD = { camp: [56, 86], dock: [56, 100], top: [56, 20], pond: [30, 58], ruin: [82, 52] }, SAFE = 9.5;
-const inFog = () => S?.map === 'fog', inCamp = (x = P.x, y = P.y) => Math.hypot(x - FD.camp[0] - .5, y - FD.camp[1] - .5) < SAFE || y > FD.camp[1] + 7;
+const inFog = () => S?.map === 'fog' || S?.map === 'keep', inCamp = (x = P.x, y = P.y) => S.map === 'keep' ? Math.hypot(x - cur().spawn[0], y - cur().spawn[1]) < 2.6 : Math.hypot(x - FD.camp[0] - .5, y - FD.camp[1] - .5) < SAFE || y > FD.camp[1] + 7;
 const armOf = k => ARMS[k][2][S.arms[k]], maxHp = () => armOf('armor').hp + lv('fight') * 4, fogBag = () => Object.values(S.fog.bag).reduce((a, b) => a + b, 0);
 Object.assign(NPC4, { eunsol: ['fog', FD.camp[0] - 3.5, FD.camp[1] - 2.5] });
 REGLAB.fog = [[...FD.camp, '안개 야영지', 9], [...FD.pond, '고요한 못', 9], [...FD.ruin, '무너진 성터', 10], [...FD.top, '임금의 돌마당', 10]];
@@ -49,7 +49,7 @@ let modeK = ''; function fogMode() { const k = inFog() ? 'fog' : 'life'; if (k =
   if (!inFog() || inCamp() || banking) return old(k, n, quiet); const B = S.fog.bag; B[k] = (B[k] || 0) + n; if (!quiet) floatAt(`${nameOf(k)} +${n}`, k); pouchHud(); }; }
 let banking = false;
 function bankFog() {
-  const B = S.fog.bag, n = fogBag(), c = S.fog.coin; if (!n && !c) return; banking = true; for (const k in B) give(k, B[k], 1); banking = false; S.fog.bag = {}; S.fog.coin = 0; if (c) coin(c); sfx('level'); toast(`야영지에 무사히 왔어요. ${n ? `주운 것 ${n}개` : ''}${n && c ? '와 ' : ''}${c ? `${c}코인` : ''}${c ? '을' : '를'} 챙겼어요!`); S.stat.bank = (S.stat.bank || 0) + n; pouchHud(); save();
+  const B = S.fog.bag, n = fogBag(), c = S.fog.coin; if (!n && !c) return; banking = true; for (const k in B) give(k, B[k], 1); banking = false; S.fog.bag = {}; S.fog.coin = 0; if (c) coin(c); sfx('level'); toast(`${S.map === 'keep' ? '등불 앞에' : '야영지에'} 무사히 왔어요. ${n ? `주운 것 ${n}개` : ''}${n && c ? '와 ' : ''}${c ? `${c}코인` : ''}${c ? '을' : '를'} 챙겼어요!`); S.stat.bank = (S.stat.bank || 0) + n; pouchHud(); save();
 }
 
 // ── 맞고 때리기 ──
@@ -58,14 +58,14 @@ function hurt(d, x, y, who) {
   if (!inFog() || S.fog.hp <= 0 || rolling() || safeT > 0 || busy || inCamp()) return false; d = Math.max(1, Math.round(d * (1 - lv('fight') * .02) * (.9 + Math.random() * .2))); S.fog.hp -= d; safeT = .75; hurtFx = 1; quake(4); sfx('ouch'); floatAt(`-${d}`); if (P.sit) stand(); fishing = null; const l = Math.hypot(P.x - x, P.y - y) || 1; for (let k = 0; k < 6; k++) moveBody(P, (P.x - x) / l * .09, (P.y - y) / l * .09); pouchHud(); if (S.fog.hp <= 0) fall(who); return true;
 }
 function fall(who) {
-  const B = S.fog.bag, L = Object.entries(B), c = S.fog.coin; S.fog.hp = 0; P.path = null; roll = null; if (who && L.length) fogLoot(who, B); S.fog.bag = {}; S.fog.coin = 0; S.stat.fall = (S.stat.fall || 0) + 1; hooks.fade(() => { [P.x, P.y] = M.fog.spawn; S.fog.hp = Math.round(maxHp() * .6); mobs = []; shots = []; wasCamp = true; save(); pouchHud(); hooks.open('fogfall', { L, c, who }); });
+  const B = S.fog.bag, L = Object.entries(B), c = S.fog.coin; S.fog.hp = 0; P.path = null; roll = null; if (who && L.length) fogLoot(who, B); S.fog.bag = {}; S.fog.coin = 0; S.stat.fall = (S.stat.fall || 0) + 1; hooks.fade(() => { [P.x, P.y] = cur().spawn; S.fog.hp = Math.round(maxHp() * .6); mobs = []; shots = []; wasCamp = true; save(); pouchHud(); hooks.open('fogfall', { L, c, who }); });
 }
 const aimDir = (r, cone) => { // 마우스로 누르면 그쪽, 아니면 바라보는 쪽의 가까운 상대
   if (aimAt) { const [x, y] = aimAt; aimAt = null; lookAt(x, y); } else { let b = null, bd = r; for (const o of foes()) { const d = Math.hypot(o.x - P.x, o.y - P.y), k = ((o.x - P.x) * P.dx + (o.y - P.y) * P.dy) / (d || 1); if (d - k * .6 < bd && (k > cone || d < 1.1)) { bd = d - k * .6; b = o; } } if (b) lookAt(b.x, b.y); } const l = Math.hypot(P.dx, P.dy) || 1; return [P.dx / l, P.dy / l]; };
 const pvpOn = () => inFog() && !S.fog.solo && netOn() && !!Net.room && !inCamp(), foes = () => [...mobs, ...(pvpOn() ? [...Net.others.values()].filter(o => !inCamp(o.x, o.y)) : [])];
 function strike(o, d, x, y, push = .5) {
   d = Math.max(1, Math.round(d * (1 + lv('fight') * .05) * (.88 + Math.random() * .24))); if (!o.k) return pvpHit(o, d); o.hp -= d; o.flash = .16; o.see = 1; floatAt(`${d}`, null, o.x, o.y); sfx('thump'); burst(o.x, o.y, zOf(o.x, o.y) + 10, 7, { c: [MOBS[o.k].c, '#ffffff'], v: 34, up: 30, d: .4 });
-  const q = MOBS[o.k], l = Math.hypot(o.x - x, o.y - y) || 1; if (o.k !== 'king' && o.k !== 'golem') { for (let k = 0; k < 5; k++) mobMove(o, (o.x - x) / l * push * .2, (o.y - y) / l * push * .2); if (o.st === 'wind' && push > .8) { o.st = 'rest'; o.t = .5; } } if (o.hp <= 0) beat(o, q);
+  const q = MOBS[o.k], l = Math.hypot(o.x - x, o.y - y) || 1; if (!q.boss && o.k !== 'golem' && o.k !== 'bulb') { for (let k = 0; k < 5; k++) mobMove(o, (o.x - x) / l * push * .2, (o.y - y) / l * push * .2); if (o.st === 'wind' && push > .8) { o.st = 'rest'; o.t = .5; } } if (o.hp <= 0) beat(o, q);
 }
 function beat(o, q) {
   mobs.splice(mobs.indexOf(o), 1); if (o.nest) o.nest.t = 260; S.stat.foe++; xp('fight', q.xp); burst(o.x, o.y, zOf(o.x, o.y) + 12, o.k === 'king' ? 60 : 20, { c: ['#ffffff', q.c, '#e8f8ff'], v: 30, up: 60, g: 10, d: 1.4, k: 'spark' }); sfx(o.k === 'king' ? 'level' : 'poof'); for (const [k, p] of q.drop) if (Math.random() < p) give(k, k === 'mistdew' && Math.random() < .3 ? 2 : 1); if (Math.random() < .06) give('potion');
@@ -73,9 +73,9 @@ function beat(o, q) {
 }
 function attack(kind) {
   if (atkT > 0 || rolling() || S.fog.hp <= 0 || P.sit || fishing) return; S.riding = false; P.path = null; then = null; const w = armOf(kind);
-  if (kind === 'sword') { const [a, b] = aimDir(3, -1.1); combo = comboT > 0 ? (combo + 1) % 3 : 0; comboT = .9; const big = combo === 2; atkT = big ? .46 : .3; swing('sword', .2); sfx(big ? 'swish2' : 'swish'); slash = { t: 0, a, b, big }; swingId++; moveBody(P, a * .16, b * .16);
-    for (const o of foes()) { const r = o.k ? MOBS[o.k].r : .35, x = o.x - P.x, y = o.y - P.y, d = Math.hypot(x, y); if (d - r < (big ? 1.75 : 1.5) && (d < .7 || (x * a + y * b) / d > (big ? -.1 : .25))) strike(o, w.d * (big ? 1.7 : 1), P.x, P.y, big ? 1.1 : .55); } propHit(a, b); }
-  else { const [a, b] = aimDir(8.5, .55); atkT = .42; swing('sling', .16); sfx('snap'); shots.push({ x: P.x + a * .4, y: P.y + b * .4, a: a * 11, b: b * 11, l: .85, d: w.d, me: 1, c: ['#c8ccd8', '#e8c078', '#88c8ff', '#ffe070'][S.arms.sling] }); }
+  if (kind === 'sword') { const [a, b] = aimDir(3, -1.1); combo = comboT > 0 ? (combo + 1) % 3 : 0; comboT = .9; const big = combo === 2, W = STY13[S.arms.sty] || STY13.sword; atkT = (big ? .46 : .3) * W.slow; swing(W.tool, .2 * W.slow); sfx(big ? 'swish2' : 'swish'); slash = { t: 0, a, b, big }; swingId++; moveBody(P, a * .16, b * .16);
+    for (const o of foes()) { const r = o.k ? MOBS[o.k].r : .35, x = o.x - P.x, y = o.y - P.y, d = Math.hypot(x, y); if (d - r < (big ? 1.75 : 1.5) + W.reach && (d < .7 || (x * a + y * b) / d > (big ? -.1 : .25) + W.arc)) strike(o, w.d * W.dmg * (big ? 1.7 : 1), P.x, P.y, (big ? 1.1 : .55) * W.push); } propHit(a, b); }
+  else { const [a, b] = aimDir(8.5, .55); atkT = .42; swing('sling', .16); sfx('snap'); shots.push({ x: P.x + a * .4, y: P.y + b * .4, a: a * 11, b: b * 11, l: .85, d: w.d, me: 1, c: ['#c8ccd8', '#e8c078', '#88c8ff', '#ffe070', '#ffb050', '#b8f0a0'][S.arms.sling] }); }
 }
 /** 칼로 허수아비를 치면 흔들린다 */
 function propHit(a, b) { const o = cur().at(Math.floor(P.x + a * .9), Math.floor(P.y + b * .9)); if (o?.id === 'dummy') { o.shake = 1; sfx('thump'); floatAt('좋아요!'); } }
@@ -88,14 +88,14 @@ function heal(n) { const h = S.fog.hp; S.fog.hp = Math.min(maxHp(), h + n); if (
 // ── 괴물의 생각 ──
 function mobMove(o, dx, dy) { const m = cur(), z = m.hgt(Math.floor(o.x), Math.floor(o.y)), fly = o.k === 'wisp', ok = (x, y) => m.in(Math.floor(x), Math.floor(y)) && !inCamp(x, y) && (fly || canStand(m, x, y, z)); let q = false; if (ok(o.x + dx, o.y)) { o.x += dx; q = true; } if (ok(o.x, o.y + dy)) { o.y += dy; q = true; } return q; }
 const clearShot = (a, b) => { const m = cur(), n = Math.ceil(Math.hypot(a.x - b.x, a.y - b.y) * 2); for (let k = 1; k < n; k++) { const o = m.at(Math.floor(a.x + (b.x - a.x) * k / n), Math.floor(a.y + (b.y - a.y) * k / n)); if (o && ['tree', 'rock', 'ruin', 'ore'].includes(o.t)) return false; } return true; };
-const fire = (o, a, d, sp = 4.6) => shots.push({ x: o.x + Math.cos(a) * .5, y: o.y + Math.sin(a) * .5, a: Math.cos(a) * sp, b: Math.sin(a) * sp, l: 2.1, d, c: o.k === 'king' ? '#c8a8ff' : '#78b8ff', up: 14 });
+const fire = (o, a, d, sp = 4.6) => shots.push({ x: o.x + Math.cos(a) * .5, y: o.y + Math.sin(a) * .5, a: Math.cos(a) * sp, b: Math.sin(a) * sp, l: 2.1, d, c: MOBS[o.k].sc || (o.k === 'king' ? '#c8a8ff' : '#78b8ff'), up: 14 });
 function mobTick(o, dt) {
-  const q = MOBS[o.k], x = P.x - o.x, y = P.y - o.y, d = Math.hypot(x, y) || .01, home = Math.hypot(o.x - o.hx, o.y - o.hy); o.t -= dt; o.flash = Math.max(0, (o.flash || 0) - dt); o.mv = false; const go = (a, b, v) => { const l = Math.hypot(a, b) || 1; o.mv = mobMove(o, a / l * v * dt, b / l * v * dt); if (o.mv) { o.walkT += dt * v * 2.4; face(o, a / l, b / l); } return o.mv; }, set = (s, t, e) => Object.assign(o, { st: s, t }, e);
-  if (o.st === 'idle' || o.st === 'chase') { const near = !inCamp() && S.fog.hp > 0 && home < 15; if (near && (d < q.see || o.see && d < 13)) { if (o.st === 'idle') { o.st = 'chase'; o.bang = .7; o.t = .35; return; } } else { if (o.st === 'chase') { o.see = 0; set('idle', 1); } o.hp = Math.min(q.hp, o.hp + dt * 4); if (o.t <= 0) { o.t = 1.5 + Math.random() * 3; const a = home > 4 ? Math.atan2(o.hy - o.y, o.hx - o.x) : Math.random() * 6.28; o.wa = Math.random() < .4 ? null : a; } if (o.wa != null) go(Math.cos(o.wa), Math.sin(o.wa), q.sp * .45); return; } }
+  const q = MOBS[o.k], ai = q.ai || o.k, hitD = q.d * (o.dm || 1), x = P.x - o.x, y = P.y - o.y, d = Math.hypot(x, y) || .01, home = Math.hypot(o.x - o.hx, o.y - o.hy); o.t -= dt; o.flash = Math.max(0, (o.flash || 0) - dt); o.mv = false; const go = (a, b, v) => { const l = Math.hypot(a, b) || 1; o.mv = mobMove(o, a / l * v * dt, b / l * v * dt); if (o.mv) { o.walkT += dt * v * 2.4; face(o, a / l, b / l); } return o.mv; }, set = (s, t, e) => Object.assign(o, { st: s, t, wt: t }, e);
+  if (o.st === 'idle' || o.st === 'chase') { const near = !inCamp() && S.fog.hp > 0 && home < 15; if (near && (d < q.see || o.see && d < 13)) { if (o.st === 'idle') { o.st = 'chase'; o.bang = .7; o.t = .35; return; } } else { if (o.st === 'chase') { o.see = 0; set('idle', 1); } o.hp = Math.min(o.mx || q.hp, o.hp + dt * (q.boss ? 30 : 4)); if (o.t <= 0) { o.t = 1.5 + Math.random() * 3; const a = home > 4 ? Math.atan2(o.hy - o.y, o.hx - o.x) : Math.random() * 6.28; o.wa = Math.random() < .4 ? null : a; } if (o.wa != null) go(Math.cos(o.wa), Math.sin(o.wa), q.sp * .45); return; } }
   if (o.bang > 0) o.bang -= dt;
   if (o.st === 'chase') {
-    if (o.t > 0) return; face(o, x / d, y / d); if (d > 7 && o.k !== 'king') return void go(x, y, q.sp * 1.1);
-    if (o.k === 'drop') { if (d < 2.3) return set('wind', .55, { a: x / d, b: y / d, kind: 'leap', len: 2.5 }); go(x, y, q.sp); }
+    if (o.t > 0) return; face(o, x / d, y / d); if (d > 7 && !q.boss && ai !== 'bulb') return void go(x, y, q.sp * 1.1);
+    if (q.pat || ai === 'bulb' || ai === 'knight') return foeThink(o, q, ai, x, y, d, set, go); if (ai === 'drop') { if (d < 2.3) return set('wind', .55, { a: x / d, b: y / d, kind: 'leap', len: 2.5 }); go(x, y, q.sp); }
     else if (o.k === 'boar') { if (d < 4.8 && clearShot(o, P)) return set('wind', .75, { a: x / d, b: y / d, kind: 'dash', len: 6 }); go(x, y, q.sp); }
     else if (o.k === 'wisp') { if (d < 2.8) go(-x, -y, q.sp * 1.1); else if (d > 5.6) go(x, y, q.sp); else go(-y, x, q.sp * .5); if ((o.cd = (o.cd ?? 1) - dt) <= 0 && d < 7) { o.cd = 1.5; set('wind', .6, { kind: 'shot' }); } }
     else if (o.k === 'golem') { if (d < 2.3) return set('wind', .95, { a: x / d, b: y / d, kind: 'slam', cx: o.x + x / d * 1.1, cy: o.y + y / d * 1.1, rr: 1.9 }); go(x, y, q.sp); }
@@ -103,20 +103,20 @@ function mobTick(o, dt) {
     return;
   }
   if (o.st === 'wind') { if (o.kind === 'shot') face(o, x / d, y / d); if (o.t > 0) return; o.did = 0; if (o.kind === 'leap') return set('act', .3); if (o.kind === 'dash') { sfx('swish2'); return set('act', o.len / 9.5); }
-    if (o.kind === 'shot') { fire(o, Math.atan2(y, x), q.d); sfx('snap'); return set('rest', .7); } if (o.kind === 'ring') { for (let k = 0; k < 12; k++) fire(o, k * .5236, q.d * .7, 3.6); sfx('fire'); return set('rest', 1.1); }
-    quake(o.k === 'king' ? 6 : 4); sfx('boom'); burst(o.cx, o.cy, zOf(o.cx, o.cy), 26, { c: ['#c8ccd8', '#8d91a2', '#b8a8e0'], v: 60, up: 40, w: 30, n: 2 }); if (Math.hypot(P.x - o.cx, P.y - o.cy) < o.rr) hurt(q.d, o.cx, o.cy); return set('rest', 1.3); }
-  if (o.st === 'act') { const v = o.kind === 'leap' ? o.len / .3 : 9.5, k = mobMove(o, o.a * v * dt, o.b * v * dt); o.walkT += dt * 14; if (!o.did && Math.hypot(P.x - o.x, P.y - o.y) < q.r + .32 && hurt(q.d, o.x, o.y)) o.did = 1; if (o.t <= 0 || !k) { if (!k && o.kind === 'dash') { quake(2); burst(o.x, o.y, zOf(o.x, o.y) + 6, 8, { c: '#ffe070', v: 30, up: 30, d: .5, k: 'spark' }); set('rest', 1.9); } else set('rest', o.k === 'drop' ? .9 : 1.2); } return; }
+    if (o.kind === 'shot') { for (const a of q.fan ? [-.32, 0, .32] : [0]) fire(o, Math.atan2(y, x) + a, hitD); sfx('snap'); return set('rest', .7); } if (o.kind === 'ring') { for (let k = 0; k < 12; k++) fire(o, k * .5236 + (o.rot = (o.rot || 0) + .02), hitD * .7, 3.6); sfx('fire'); return set('rest', 1.1); }
+    quake(q.boss ? 6 : 4); sfx('boom'); burst(o.cx, o.cy, zOf(o.cx, o.cy), 26, { c: ['#c8ccd8', '#8d91a2', '#b8a8e0'], v: 60, up: 40, w: 30, n: 2 }); if (Math.hypot(P.x - o.cx, P.y - o.cy) < o.rr) hurt(hitD, o.cx, o.cy); return set('rest', 1.3); }
+  if (o.st === 'act') { const v = o.kind === 'leap' ? o.len / .3 : 9.5, k = mobMove(o, o.a * v * dt, o.b * v * dt); o.walkT += dt * 14; if (!o.did && Math.hypot(P.x - o.x, P.y - o.y) < q.r + .32 && hurt(hitD, o.x, o.y)) o.did = 1; if (o.t <= 0 || !k) { if (!k && o.kind === 'dash') { quake(2); burst(o.x, o.y, zOf(o.x, o.y) + 6, 8, { c: '#ffe070', v: 30, up: 30, d: .5, k: 'spark' }); set('rest', 1.9); } else set('rest', ai === 'drop' ? .9 : 1.2); } return; }
   if (o.st === 'rest' && o.t <= 0) set('chase', 0);
 }
-const newMob = (k, x, y, e = {}) => ({ k, x, y, hx: x, hy: y, hp: MOBS[k].hp, st: 'idle', t: 0, sx: 1, walkT: 0, id: 0, ...e });
+const newMob = (k, x, y, e = {}) => ({ k, x, y, hx: x, hy: y, hp: MOBS[k].hp * (e.mul || 1), mx: MOBS[k].hp * (e.mul || 1), st: 'idle', t: 0, sx: 1, walkT: 0, id: 0, ...e });
 
 function fogTick(dt) {
   atkT -= dt; comboT -= dt; rollT -= dt; safeT -= dt; potT -= dt; hurtFx = Math.max(0, hurtFx - dt * 2.4); if (slash && (slash.t += dt) > .18) slash = null;
   if (roll) { for (let k = 0; k < 3; k++) moveBody(P, roll.a * 10.5 * dt / 3, roll.b * 10.5 * dt / 3); if ((roll.t -= dt) <= 0) roll = null; } if (S.fog.hp <= 0) return;
-  const camp = inCamp(); if (camp) { bankFog(); if (S.fog.hp < maxHp()) { S.fog.hp = Math.min(maxHp(), S.fog.hp + dt * 12); pouchHud(); } } if (camp !== wasCamp) { wasCamp = camp; if (!camp) toast(S.fog.solo || !netOn() ? '야영지를 벗어났어요. 이제부터 주운 것은 돌아와야 내 것이 돼요.' : '야영지를 벗어났어요. 다른 사람과 싸울 수 있어요!'); pouchHud(); }
-  for (const n of nests) { if (n.t > 0) { n.t -= dt; continue; } const d = Math.hypot(n.x - P.x, n.y - P.y); if (!n.m || !mobs.includes(n.m)) { if (d < 17 && (d > 10 || !n.m)) { n.m = newMob(n.k, n.x, n.y, { nest: n }); mobs.push(n.m); } } } mobs = mobs.filter(o => Math.hypot(o.x - P.x, o.y - P.y) < 26 || (o.nest && (o.nest.m = null), false));
+  const camp = inCamp(); if (camp) { bankFog(); if (S.fog.hp < maxHp()) { S.fog.hp = Math.min(maxHp(), S.fog.hp + dt * 12); pouchHud(); } } if (camp !== wasCamp) { wasCamp = camp; if (!camp && S.map === 'fog') toast(S.fog.solo || !netOn() ? '야영지를 벗어났어요. 이제부터 주운 것은 돌아와야 내 것이 돼요.' : '야영지를 벗어났어요. 다른 사람과 싸울 수 있어요!'); pouchHud(); }
+  for (const n of nests) { if (n.t > 0) { n.t -= dt; continue; } const d = Math.hypot(n.x - P.x, n.y - P.y); if (!n.m || !mobs.includes(n.m)) { if (d < 17 && (d > 10 || !n.m)) { n.m = newMob(n.k, n.x, n.y, { nest: n, ...n.e }); mobs.push(n.m); } } } mobs = mobs.filter(o => Math.hypot(o.x - P.x, o.y - P.y) < 26 || (o.nest && (o.nest.m = null), false));
   for (const o of [...mobs]) if (mobs.includes(o)) mobTick(o, dt);
-  for (const s of shots) { s.l -= dt; for (let k = 0; k < 2 && s.l > 0; k++) { s.x += s.a * dt / 2; s.y += s.b * dt / 2; const o = cur().at(Math.floor(s.x), Math.floor(s.y)); if (o && isSolid(o) && !(o.t === 'b' && !BUILD[o.id].solid) || inCamp(s.x, s.y) && !s.me) { if (o?.id === 'dummy') { o.shake = 1; sfx('thump'); } s.l = 0; } else if (s.me) { const f = foes().find(f => Math.hypot(f.x - s.x, f.y - s.y) < (f.k ? MOBS[f.k].r : .35) + .22); if (f) { strike(f, s.d, s.x - s.a * .1, s.y - s.b * .1, .3); s.l = 0; } } else if (Math.hypot(P.x - s.x, P.y - s.y) < .42 && !rolling()) { hurt(s.d, s.x, s.y); s.l = 0; } } if (s.l <= 0) burst(s.x, s.y, zOf(s.x, s.y) + 8, 4, { c: s.c, v: 20, up: 14, d: .3, k: 'spark' }); } shots = shots.filter(s => s.l > 0);
+  for (const s of shots) { s.l -= dt; for (let k = 0; k < 2 && s.l > 0; k++) { s.x += s.a * dt / 2; s.y += s.b * dt / 2; const o = cur().at(Math.floor(s.x), Math.floor(s.y)); if (cur().ground(Math.floor(s.x), Math.floor(s.y)) === G.WALL) s.l = 0; else if (o && isSolid(o) && !(o.t === 'b' && !BUILD[o.id].solid) || inCamp(s.x, s.y) && !s.me) { if (o?.id === 'dummy') { o.shake = 1; sfx('thump'); } s.l = 0; } else if (s.me) { const f = foes().find(f => Math.hypot(f.x - s.x, f.y - s.y) < (f.k ? MOBS[f.k].r : .35) + .22); if (f) { strike(f, s.d, s.x - s.a * .1, s.y - s.b * .1, .3); s.l = 0; } } else if (Math.hypot(P.x - s.x, P.y - s.y) < .42 && !rolling()) { hurt(s.d, s.x, s.y); s.l = 0; } } if (s.l <= 0) burst(s.x, s.y, zOf(s.x, s.y) + 8, 4, { c: s.c, v: 20, up: 14, d: .3, k: 'spark' }); } shots = shots.filter(s => s.l > 0);
 }
 { const old = update; update = dt => { fogMode(); old(dt); if (inFog()) fogTick(dt); }; const om = move; move = dt => { if (inFog() && (rolling() || S.fog.hp <= 0)) { P.moving = false; return; } om(dt); }; }
 /** 안개 땅에서 하기 단추: 칼을 들었어도 가까이에 적이 없으면 줍고 캔다 */

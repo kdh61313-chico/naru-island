@@ -222,7 +222,7 @@ function reel() {
 // ── 곤충 ──
 function net(b) { if (!spend(1, 'bug')) return; lookAt(b.x, b.y); swing('net'); sfx('net'); if (Math.hypot(b.x - P.x, b.y - P.y) > 1.75 || Math.random() < (b.flee ? .5 - S.tools.net * .12 : .06) * (buff('aroma') ? .3 : 1)) { b.flee = 2.5; floatAt('휙! 놓쳤어요'); return; } bugs.splice(bugs.indexOf(b), 1); give(b.id); xp('bug', 9 + ITEMS[b.id].p / 7); }
 function updateBugs(dt) {
-  const m = cur(); if (bugs.length < (S.news.ev === 'bugs' ? 9 : 5) && !isWet(wxNow()) && S.map !== 'cave' && Math.random() < dt * .7) {
+  const m = cur(); if (bugs.length < (S.news.ev === 'bugs' ? 9 : 5) && !isWet(wxNow()) && !inCave() && Math.random() < dt * .7) {
     const a = Math.random() * 6.28, d = 7 + Math.random() * 6, x = P.x + Math.cos(a) * d, y = P.y + Math.sin(a) * d, X = Math.floor(x), Y = Math.floor(y), g = m.ground(X, Y), pool = Object.values(ITEMS).filter(b => b.cat === 'bug' && b.s.includes(season()) && inTime(b.t) && (isRegion(S.map) ? b.at === S.map : !isRegion(b.at) && (b.at === 'beach') === (g === G.SAND))), W = [0, 10, 5, S.weather === 'fog' ? 4 : 1.6];
     if (pool.length && (g === G.SAND || g === G.GRASS || g === G.FOREST || g === G.SOIL) && !m.roof(X, Y) && !m.floor(X, Y)) { let q = Math.random() * pool.reduce((n, b) => n + W[b.r], 0), k = 0; while (k < pool.length - 1 && (q -= W[pool[k].r]) > 0) k++; bugs.push({ id: pool[k].id, x, y, a: 0, t: Math.random() * 9, tx: x, ty: y, flee: 0 }); } }
   const speed = P.moving ? (S.riding ? 3.4 : P.slow ? .8 : 2.1 - S.tools.net * .35) * (buff('aroma') ? .4 : 1) * (isSp('cat') ? .65 : 1) : .7;
@@ -255,7 +255,7 @@ const costTxt = c => [c.w && `나무 ${c.w}`, c.s && `돌 ${c.s}`, c.c && `${c.c
 const canPay = c => haveAny('wood') >= (c.w || 0) && haveAny('stone') >= (c.s || 0) && S.coin >= (c.c || 0) && Object.entries(c.i || {}).every(([k, n]) => haveAny(k) >= n);
 const pay = c => { if (!canPay(c)) { toast(`재료가 모자라요. (${costTxt(c)})`); sfx('no'); return false; } if (c.w) takeAny('wood', c.w); if (c.s) takeAny('stone', c.s); for (const k in c.i || {}) takeAny(k, c.i[k]); S.coin -= c.c || 0; hooks.hud(); return true; };
 const refund = c => { if (c.w) give('wood', c.w, 1); if (c.s) give('stone', c.s, 1); for (const k in c.i || {}) give(k, c.i[k], 1); S.coin += c.c || 0; hooks.hud(); };
-const unlocked = b => (!b.vil || (S.vil?.lv || 0) >= b.vil) && (!b.need || bookCount() >= b.need) && (!b.secret || S.secret) && (!b.mus || musN() >= b.mus) && (!b.reg || !!S.seen[b.reg]) && (!(b.tok || b.prize || b.arc || b.claw) || !!S.own[b.id]);
+const unlocked = b => (!b.fac || (S.fac?.lv || 0) >= b.fac) && (!b.vil || (S.vil?.lv || 0) >= b.vil) && (!b.need || bookCount() >= b.need) && (!b.secret || S.secret) && (!b.mus || musN() >= b.mus) && (!b.reg || !!S.seen[b.reg]) && (!(b.tok || b.prize || b.arc || b.claw) || !!S.own[b.id]);
 const NAT = ['wild', 'tuft', 'reed', 'forage', 'dig'];
 function canBuild(x, y) {
   const m = cur(); if (!onFarm() || !m.in(x, y) || !buildSel) return false; if (S.map === 'coop' && !coopBuild(x, y)) return false; const i = m.i(x, y), o = m.at(x, y), w = m.g[i] === G.WATER; if (buildSel === 'erase') return !!(m.rf[i] || o || m.fl[i]);

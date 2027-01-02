@@ -24,7 +24,7 @@ const MOBS = {
   boar: { n: '가시멧돼지', hp: 44, d: 15, see: 7, sp: 2.2, r: .55, xp: 11, tall: 26, drop: [['hardthorn', .7]], c: '#c89060' },
   wisp: { n: '등불도깨비', hp: 28, d: 11, see: 8, sp: 1.8, r: .42, xp: 12, tall: 36, drop: [['ghostfire', .65]], c: '#78b8ff' },
   golem: { n: '이끼돌이', hp: 115, d: 24, see: 5.5, sp: 1.05, r: .75, xp: 24, tall: 44, drop: [['stoneheart', .6], ['mistgem', .15]], c: '#a8a8b8' },
-  king: { n: '안개 임금', hp: 620, d: 22, see: 9, sp: 1.5, r: 1.1, xp: 120, tall: 70, drop: [['crownshard', 1], ['mistgem', 1], ['stoneheart', .5]], c: '#a898f0' },
+  king: { n: '안개 임금', boss: 1, hp: 620, d: 22, see: 9, sp: 1.5, r: 1.1, xp: 120, tall: 70, drop: [['crownshard', 1], ['mistgem', 1], ['stoneheart', .5]], c: '#a898f0' },
 };
 
 // ── 짓기: 안개 땅에서 얻은 것으로 만드는 장식 ──
