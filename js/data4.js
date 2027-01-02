@@ -29,7 +29,7 @@ add('good', [
 const RELIC4 = { snow: ['tusk', 'frozenflower', 'stonesled', 'ammonite', 'bone'], desert: ['startablet', 'oillamp', 'camelfig', 'sundial', 'potshard', 'mask'] };
 
 // ── 지역 ──
-const REGION = { snow: { n: '설산', town: '눈마루 산장', w: 'ice', gem: 'icegem' }, desert: { n: '사막', town: '오아시스 장터', w: 'oasis', gem: 'turquoise' } }, isRegion = m => m === 'snow' || m === 'desert' || m === 'fog' || m === 'islet' || m === 'deep';
+const REGION = { snow: { n: '설산', town: '눈마루 산장', w: 'ice', gem: 'icegem' }, desert: { n: '사막', town: '오아시스 장터', w: 'oasis', gem: 'turquoise' } }, isRegion = m => m === 'snow' || m === 'desert' || m === 'fog' || m === 'islet' || m === 'deep' || m === 'sky';
 NPCS.push(
   { id: 'hansol', map: 'snow', n: '한솔', job: '산장지기', role: 'lodge', like: 'dish', look: { hair: 0, hc: '#6c4430', sc: '#d99a70', shirt: '#c84848', pants: '#4a5a6c', hat: 'fur' }, say: ['추웠죠? 온천에 몸을 담그면 금세 풀려요.', '얼음 호수의 구멍에 줄을 내려 보세요. 빙어가 줄줄이 올라와요.', '산꼭대기에 깃발이 있어요. 거기서 보는 하늘은 정말 넓답니다.', '밤이면 오로라 빛을 닮은 나방이 날아요.'] },
   { id: 'seola', map: 'snow', n: '설아', job: '얼음 조각가', role: 'iceart', like: 'ore', look: { hair: 2, hc: '#b8b4c4', sc: '#ffdcc4', shirt: '#4a86c8', pants: '#50506f', hat: 'fur' }, say: ['얼음은 잠깐이라서 더 예뻐요.', '만년빙옥은 이 산에서만 나요. 푸른 바위를 찾아보세요.', '조각한 등은 섬에 놓아도 녹지 않아요. 비밀이에요.'] },

@@ -40,3 +40,20 @@ kbd{box-shadow:none}input,textarea,select{border:0!important;box-shadow:var(--fr
 #palette .row img{width:66px!important;height:54px!important}
 #title h1 canvas.pix9{display:block;height:clamp(96px,19vh,190px);width:auto;filter:drop-shadow(0 8px 0 #1d3d5a66)}@media(max-width:760px){#title h1 canvas.pix9{height:26vw}}
 #menu img,#bar img{width:48px;height:48px;margin-top:-3px}#menu button{gap:0}#bar button{gap:0}@media(max-width:760px){#menu img{width:24px;height:24px;margin:0}#bar img{width:36px;height:36px;margin:0}}
+/* 2.16 주민 수첩과 사연 */
+.folk11{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:8px;margin:10px 0}
+.f11{display:flex;gap:10px;align-items:center;padding:8px;background:#fff6de;border:2px solid #d8b88c}
+.f11.on{background:#ffe9a8;border-color:#e0a030}
+.f11>img{width:56px;height:56px;object-fit:cover;object-position:50% 20%;image-rendering:pixelated;background:#bfe3ee;border:2px solid #8a5a3c;flex:none}
+.f11>div{min-width:0}.f11 small,.f11 em{display:block;font-style:normal;font-size:12px;line-height:1.35}.f11 em{color:#8a4b1c}
+.mate11{font-style:normal;font-size:11px;background:#ef6f8a;color:#fff;padding:1px 5px;margin-left:6px}
+.bday11{display:flex!important;align-items:center;gap:3px}.bday11 img{width:22px!important;height:22px!important;object-fit:cover;object-position:50% 20%}
+.cal .bd11{background:#ffe3ea}
+/* ── 2.16 내 마을 ── */
+.vhead12{display:flex;gap:14px;align-items:center;margin-bottom:10px}.vhead12 h3{margin:2px 0 4px;font-size:24px}.vhead12 p{margin:0}
+.vsky12{flex:0 0 260px;height:118px;box-shadow:var(--frame);display:flex;justify-content:center;align-items:flex-end;overflow:hidden;image-rendering:pixelated;background:linear-gradient(#8fd4f4 0 46%,#b8e4f4 46% 58%,#6cb858 58% 64%,#84cc62 64%)}.vsky12[data-s="2"]{background:linear-gradient(#f4c890 0 46%,#f8dcb0 46% 58%,#c89048 58% 64%,#dcaa5c 64%)}.vsky12[data-s="3"]{background:linear-gradient(#a8c4e4 0 46%,#d0e0f0 46% 58%,#d8e6f4 58% 64%,#f4f8fc 64%)}
+.vsky12 img{height:92px;width:auto;margin:0 -14px 4px;image-rendering:pixelated}
+.vnext12{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:10px 12px;margin:8px 0;background:#f8e6bc;box-shadow:var(--frame)}.vnext12 span{text-align:right}
+.vtip12{background:#dff0c8;box-shadow:var(--frame);padding:10px 12px;margin:10px 0}
+@media (max-width:620px){.vhead12{flex-direction:column;align-items:stretch}.vsky12{flex-basis:110px}.vnext12{grid-template-columns:1fr}.vnext12 span{text-align:left}}
+.gauge7{flex-shrink:0}
