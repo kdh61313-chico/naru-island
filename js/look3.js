@@ -120,3 +120,25 @@ function cabUrl(k) {
 }
 /** 사막 바위: 이끼 없이 볕에 바랜 사암 */
 M3.unshift([/^rockd(\d)/, (b, [, v]) => { const c = ['#d09c68', '#c88c60', '#d8ac78'][v]; b.model('rock' + v, { rock: c, moss: lite(c, .24) }); for (let i = 0; i < 4; i++) { const a = i * 1.7 + +v; b.ball(Math.cos(a) * .46, .03, Math.sin(a) * .44, .07 + (i % 2) * .03, .06, .07, dark(c, .1 + (i % 2) * .08), 0, 6); } }]);
+// ───────── 가게 앞모습: 물결 차양, 뒤 선반, 계산대, 그 뒤에 선 주인 (512×56칸) ─────────
+const _front = new Map();
+const OUT10 = { sea: ['#9cdcf4', '#c4ecf6', '#3c94cc', '#7cc8e8'], hill: ['#a8e0f4', '#c8f0f6', '#7cc45c', '#a0dc78'], wood: ['#7cb89c', '#94ccac', '#4c9050', '#74b860'], snow: ['#a8c8ec', '#c8dcf4', '#e4eefc', '#ffffff'], dune: ['#f8bc8c', '#fcd49c', '#e0a060', '#ffd898'], mist: ['#7480a4', '#8c98bc', '#54687c', '#7c94a4'], rock: ['#4c4868', '#585478', '#3c3856', '#6c688c'], neon: ['#2c2454', '#3c3070', '#1a1238', '#f05c8c'] };
+function frontUrl(n, aw) {
+  const [k, wall, line] = PLACE9[n.role] || [{ snow: 'snow', desert: 'dune', fog: 'mist' }[n.map] || 'hill'], id = n.id + lookKey12(n.look) + aw; if (_front.has(id)) return _front.get(id);
+  const W = 512, c = document.createElement('canvas'); c.width = W; c.height = 56; const g = c.getContext('2d'), r = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(x, y, w, h); };
+  if (k === 'shop') {
+    r(0, 0, W, 56, wall); for (let x = 0; x < W; x += 8) r(x, 0, 4, 56, line); r(0, 33, W, 3, '#a06c40'); r(0, 33, W, 1, '#cc9458'); r(0, 36, W, 2, '#00000020');
+    for (let x = 80, i = 0; x < W - 10; i++) { const q = hash(i, 4) * 5 | 0, f = ['#e0604c', '#f4b848', '#5ca8c8', '#74b45c', '#b880c8', '#f0e4c8'][hash(i, 9) * 6 | 0]; if (q < 2) { r(x, 24, 8, 9, f); r(x + 1, 22, 6, 2, '#fff4dc'); r(x + 1, 25, 2, 6, '#ffffff66'); x += 11; } else if (q === 2) { r(x, 28, 14, 5, '#b87840'); r(x, 28, 14, 1, '#dca468'); for (let j = 0; j < 4; j++) r(x + 1 + j * 3, 25, 3, 3, f); x += 17; } else if (q === 3) { for (let j = 0; j < 3; j++) { r(x + j * 4, 23 + j % 2, 3, 10 - j % 2, ['#e0604c', '#5ca8c8', '#f4b848'][j]); r(x + j * 4, 25, 3, 1, '#ffffff88'); } x += 15; } else { r(x + 2, 29, 6, 4, '#c8683c'); r(x + 1, 24, 3, 5, '#58a850'); r(x + 5, 22, 3, 7, '#74c460'); r(x + 3, 21, 3, 4, f); x += 13; } if (hash(i, 7) > .7) x += 8; }
+  } else {
+    const [s, s2, e, e2] = OUT10[k]; r(0, 0, W, 56, s); r(0, 22, W, 34, s2); for (let x = 0; x < W; x++) { const y = (k === 'sea' ? 32 : 31 + Math.round(Math.sin(x * .05) * 3 + Math.sin(x * .021 + 1) * 3)); r(x, y, 1, 26, e); r(x, y, 1, 1, e2); }
+    for (let i = 0; i < 30; i++) { const x = hash(i, 1) * W | 0, y = 36 + hash(i, 2) * 6 | 0; if (k === 'neon') r(x, 14 + hash(i, 3) * 16 | 0, 3, 3, ['#ff9cc0', '#ffe070', '#8cf0f0'][i % 3]); else if (k === 'snow') r(x, 12 + hash(i, 3) * 26 | 0, 2, 2, '#ffffff'); else if (k === 'rock') { r(x, 12 + hash(i, 3) * 26 | 0, 9, 1, e2); if (i % 6 === 0) { r(x, 30, 4, 12, '#8ce0f0'); r(x + 5, 35, 3, 7, '#c8a0f4'); } } else r(x, y, 5, 1, e2); }
+    if (k === 'hill' || k === 'wood') for (let i = 0; i < 12; i++) { const x = 90 + i * 36 + (hash(i, 5) * 14 | 0); r(x + 4, 28, 2, 8, '#7c4a2c'); r(x, 19, 10, 10, '#489454'); r(x + 2, 17, 6, 3, '#64b45c'); r(x + 1, 20, 4, 3, '#7cc870'); }
+  }
+  const o = new Man(n.look); for (let i = 0; i < 6; i++) o.pose('i0', .2, 0, .5); o.g.rotation.y = Math.PI / 4 - .22; o.g.updateMatrixWorld(true); const H = new THREE.Box3().setFromObject(o.g, true).max.y, N = Math.round(H * 40.3), s = pix2(W3.snap(o.g, { n: N * 4, raw: 1, pitch: .1 }), N, 24, 1), d = s.getContext('2d').getImageData(0, 0, s.width, s.height).data; let top = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 99) { top = (i >> 2) / s.width | 0; break; }
+  g.imageSmoothingEnabled = false; g.drawImage(s, 40 - N / 2 | 0, Math.round(27 - top - (H - 1.12) * 38)); // 귀나 모자가 높아도 얼굴은 늘 같은 높이
+  r(0, 43, W, 13, '#b87444'); r(0, 43, W, 3, '#f0c48c'); r(0, 46, W, 1, '#7c4a2c'); for (let x = 0; x < W; x += 22) { r(x, 47, 1, 9, '#8c5632'); r(x + 1, 47, 1, 9, '#cc8c54'); }
+  for (let i = 0, x = -4; x < W; i++, x += 14) { const f = i % 2 ? '#fff4e0' : aw, q = i % 2 ? '#e4d0b4' : dark(aw, .2); r(x, 0, 14, 7, f); r(x, 7, 14, 2, f); r(x + 1, 9, 12, 1, f); r(x + 3, 10, 8, 1, q); r(x, 0, 14, 1, i % 2 ? '#ffffff' : lite(aw, .2)); r(x, 6, 14, 1, q); } r(0, 11, W, 1, '#00000018');
+  const u = c.toDataURL(); _front.set(id, u); return u;
+}
+/** 고른 물건 뒤의 작은 풍경 */
+addEventListener('load', () => { const c = document.createElement('canvas'); c.width = 95; c.height = 62; const g = c.getContext('2d'); BACK9.hill((x, y, w, h, f) => { g.fillStyle = f; g.fillRect(x, y - 32, w, h); }, hash); document.documentElement.style.setProperty('--hill', `url(${c.toDataURL()})`); });
