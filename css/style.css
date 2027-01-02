@@ -96,7 +96,7 @@ label{display:block;margin:0 0 4px;color:var(--teal)}
 body:has(#shade.side:not([hidden])) #title{opacity:0;transform:translateX(-60px);pointer-events:none}
 #title .logo{grid-row:2}#title h1{margin:0;display:flex;font-size:0}#title h1 span+span{margin-left:calc(var(--px)*-5px)}
 #title h1 span{display:block;animation:land .8s calc(1.5s + var(--i)*.16s) cubic-bezier(.3,1.5,.5,1) both}
-#title h1 b{display:block;position:relative;animation:bob 4s calc(var(--i)*-.7s) ease-in-out infinite}#title h1 canvas{width:calc(var(--px)*66px);height:calc(var(--px)*82px);filter:drop-shadow(0 calc(var(--px)*3px) 0 #1d143040)}
+#title h1 b{display:block;position:relative;animation:bob 4s calc(var(--i)*-.7s) ease-in-out infinite}#title h1 canvas{width:calc(var(--px)*66px);height:calc(var(--px)*68px);image-rendering:pixelated;filter:drop-shadow(0 calc(var(--px)*3px) 0 #1d143040)}
 #title h1 b::after{content:"";position:absolute;inset:0;-webkit-mask:var(--m) 0 0/100% 100%;mask:var(--m) 0 0/100% 100%;background:linear-gradient(105deg,#fff0 45%,#fff9 48% 51%,#fff0 54%) 160% 0/300% 100% no-repeat;animation:glint 7s calc(3.4s + var(--i)*.14s) ease-in-out infinite}
 #title p{margin:clamp(6px,1.4vh,14px) 0 0 10px;color:#fff;font-size:clamp(16px,1.5vw,24px);text-shadow:var(--ts);animation:fromLeft .6s 2.3s var(--ease) both}
 #title .btns{grid-row:3;display:grid;gap:10px;width:min(350px,100%);margin-left:6px}#title .btns button{min-height:58px;font-size:17px;position:relative;animation:fromLeft .5s 2.5s var(--ease) backwards}#title .btns button+button{animation-delay:2.62s}#title .btns button+button+button{animation-delay:2.74s}

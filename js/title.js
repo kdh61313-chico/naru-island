@@ -1,6 +1,6 @@
 'use strict';
 // ───────── 첫 화면: 새벽 바다를 건너 작은 섬에 닿는 짧은 장면 ─────────
-const MAKING = '어떤 사람으로 시작할까요?', VERSION = '2.5.0';
+const MAKING = '어떤 사람으로 시작할까요?', VERSION = '2.6.0';
 let zoomAdd = 0; // 첫 화면에서만 쓰는 확대
 const Title = { t: 0, look: null, key: '', turn: 0, joy: -9, mx: 0, my: 0, sx: 0, sy: 0, fish: null, fishT: 5, hens: [] };
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { Title.mx = e.clientX / innerWidth - .5; Title.my = e.clientY / innerHeight - .5; } }, { passive: true });
@@ -92,6 +92,17 @@ function logoLetter(n, s) {
   return `<svg viewBox="0 0 200 206" aria-hidden="true"><defs><linearGradient id="lg${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf5"/><stop offset="1" stop-color="#ffe6bd"/></linearGradient><linearGradient id="lh${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g0}"/><stop offset="1" stop-color="${g1}"/></linearGradient></defs>${T('fill="#96573c" stroke="#96573c" stroke-width="18"', 13)}${T('fill="#c98659" stroke="#c98659" stroke-width="18"', 6)}${T(`fill="url(#lh${n})" stroke="url(#lh${n})" stroke-width="18"`)}${T(`fill="url(#lg${n})" stroke="url(#lg${n})" stroke-width="2"`)}${s === 3 ? '' : [fl(42, 50, 9, '#ff9cc0'), fl(150, 34, 8, '#ffffff') + fl(40, 176, 7, '#ffb08c'), fl(160, 52, 9, '#ffe27a', '#ff9a5c')][n]}</svg>`;
 }
 
+/** 제목 글자를 점으로 찍는다: 짙은 테두리, 흙, 풀, 밝은 글자 순서 */
+async function logo3(b, n, s) {
+  try { await document.fonts.load('60px Jua', '나루섬'); } catch (e) { /* 글꼴이 없으면 있는 것으로 그린다 */ }
+  const W = 66, H = 68, c = '나루섬'[n], [g0, g1, g2] = [['#b8f07c', '#68c850', '#3c9844'], ['#98e878', '#48b058', '#2c8048'], ['#ffdc78', '#f09c40', '#c86830'], ['#ffffff', '#d0e4f8', '#98b8dc']][s], out = document.createElement('canvas'); out.width = W; out.height = H; const o = out.getContext('2d');
+  const lay = (w, dy, f) => { const a = document.createElement('canvas'); a.width = W; a.height = H; const g = a.getContext('2d', { willReadFrequently: true }); g.font = '56px Jua'; g.textAlign = 'center'; g.lineJoin = 'round'; g.fillStyle = g.strokeStyle = '#000'; if (w) { g.lineWidth = w; g.strokeText(c, W / 2, 50 + dy); } g.fillText(c, W / 2, 50 + dy); const d = g.getImageData(0, 0, W, H), q = d.data, at = (x, y) => y >= 0 && y < H && q[(y * W + x) * 4 + 3] > 127; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(x, y)) { o.fillStyle = f(x, y, at); o.fillRect(x, y, 1, 1); } };
+  for (const dy of [0, 3, 6, 8]) lay(13, dy, () => '#3c2434'); for (let k = 7; k > 0; k--) lay(9, k, (x, y) => (k > 5 ? '#7c4430' : hash(x >> 1, y >> 1, 3) > .8 ? '#e0a068' : '#b87048'));
+  lay(9, 0, (x, y, at) => (!at(x, y - 1) ? lite(g0, .4) : !at(x, y + 1) || !at(x, y + 2) && hash(x >> 1, 7) > .4 ? g2 : hash(x >> 1, y >> 1, 9) > .86 ? g0 : y < 26 ? g0 : g1)); lay(1, 1, () => mix(g2, '#5c3428', .4)); lay(1, 0, (x, y, at) => (!at(x, y - 1) ? '#ffffff' : !at(x, y + 1) ? '#f4c890' : y > 36 ? '#ffeccc' : '#fffaf0'));
+  if (s !== 3) for (const [x, y, p] of [[[12, 13, '#ff8cb8']], [[51, 9, '#ffffff'], [14, 56, '#ffb08c']], [[55, 15, '#ffe27a']]][n]) { o.fillStyle = '#3c2434'; o.fillRect(x - 3, y - 2, 7, 5); o.fillRect(x - 2, y - 3, 5, 7); o.fillStyle = p; o.fillRect(x - 2, y - 1, 5, 3); o.fillRect(x - 1, y - 2, 3, 5); o.fillStyle = p === '#ffe27a' ? '#f08840' : '#ffc83c'; o.fillRect(x, y, 1, 1); o.fillRect(x - 1, y, 3, 1); o.fillRect(x, y - 1, 1, 3); }
+  out.className = 'pix9'; out.setAttribute('aria-hidden', 'true'); const v = b.firstElementChild; if (v && b.isConnected) { v.replaceWith(out); b.style.setProperty('--m', `url(${out.toDataURL()})`); }
+}
+
 // ── 화면 ──
 function titleKeys(e) { // 위아래 키로 고른다
   if (running || panelOpen || !/^(Arrow(Up|Down)|KeyW|KeyS)$/.test(e.code)) return; const L = [...document.querySelectorAll('#title .btns button')], i = L.indexOf(document.activeElement), d = /Up|KeyW/.test(e.code) ? -1 : 1; if (L.length) { e.preventDefault(); L[(i + d + L.length) % L.length].focus(); sfx('pick'); }
@@ -105,7 +116,7 @@ function showTitle(quick) {
   const s = season(), cnt = sv ? `${yearOf()}년째 ${SEASONS[s]} ${dayOf()}일` : '';
   $('title').innerHTML = `<div class="logo"><h1 aria-label="나루섬">${[0, 1, 2].map(i => `<span aria-hidden="true" style="--i:${i}"><b></b></span>`).join('')}</h1><p>내 섬에서, 하고 싶은 대로</p></div>
   <div class="btns">${has ? `<button type="button" class="go card" id="cont">${sv?.look ? `<img alt="" src="${manUrl(sv.look, false, 0)}">` : ''}<span><b>이어서 하기</b>${sv ? `<small>${esc(sv.isle || '')}의 ${esc(sv.name || '')}</small><small>${cnt} · ${Math.round(sv.coin || 0).toLocaleString()}코인</small>` : ''}</span></button>` : ''}<button type="button" id="new" class="${has ? 'plain' : 'go'}">${has ? '새로 시작하기' : '시작하기'}</button>${document.fullscreenEnabled && fine ? '<button type="button" id="full" class="plain">전체 화면</button>' : ''}</div><footer>${fine ? '<span><kbd>↑</kbd><kbd>↓</kbd> 고르기 <kbd>Enter</kbd> 정하기</span>' : ''}<span>${VERSION}</span></footer>`;
-  document.querySelectorAll('#title h1 b').forEach((b, i) => { b.innerHTML = logoLetter(i, s); pixLogo(b); });
+  document.querySelectorAll('#title h1 b').forEach((b, i) => { b.innerHTML = logoLetter(i, s); logo3(b, i, s); });
   $('title').classList.toggle('quick', !!quick); $('title').onpointerdown = () => { audioStart(); if (Title.t < 6 && !calm) $('title').classList.add('quick'); };
   if ($('cont')) $('cont').onclick = () => { audioStart(); hooks.fade(() => { try { importSave(has); enter(); } catch (e) { toast('저장을 읽지 못했어요. 새로 시작해 주세요.'); } }); };
   $('new').onclick = () => { audioStart(); if (has) return panel('새로 시작할까요?', '<p>지금 저장된 섬은 새 섬으로 바뀌어요. 남겨두고 싶다면 이어서 한 뒤 설정에서 저장 글을 먼저 복사해 두세요.</p><div class="acts"><button type="button" class="go" id="y">새로 시작</button><button type="button" class="plain" id="n">돌아가기</button></div>', { small: 1, bind: () => { $('y').onclick = openNew; $('n').onclick = closeTitlePanel; } }); openNew(); };
