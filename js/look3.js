@@ -142,3 +142,21 @@ function frontUrl(n, aw) {
 }
 /** 고른 물건 뒤의 작은 풍경 */
 addEventListener('load', () => { const c = document.createElement('canvas'); c.width = 95; c.height = 62; const g = c.getContext('2d'); BACK9.hill((x, y, w, h, f) => { g.fillStyle = f; g.fillRect(x, y - 32, w, h); }, hash); document.documentElement.style.setProperty('--hill', `url(${c.toDataURL()})`); });
+// ───────── 달력과 이웃 창의 긴 픽셀 풍경 ─────────
+const _ban = new Map(), SKY10 = [['#9cdcf4', '#d4f2f8', '#a4dc78', '#6cb858', '#f49cc0', '#ffd0e0'], ['#64c0f0', '#b8e8f8', '#7ccc5c', '#3c9c4c', '#3c9450', '#6cc468'], ['#f4b88c', '#fcdcb0', '#e0b058', '#b8803c', '#dc6438', '#f49c50'], ['#a4bce0', '#d4e0f4', '#f4f8ff', '#c8d8f0', '#7c98b4', '#ffffff']];
+function scene10(s, H, W = 480) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), r = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(Math.round(x), Math.round(y), w, h); }, [a, b, e, d, t, t2] = SKY10[s], base = H - 15; r(0, 0, W, H, a); r(0, H * .4, W, H, b); for (let x = 0; x < W; x += 2) if (x % 4) r(x, H * .4 - 1, 2, 1, b);
+  r(W - 62, 5, 12, 12, '#fff2b0'); r(W - 64, 7, 16, 8, '#fff2b0'); for (let i = 0; i < 7; i++) { const x = 20 + i * 70 + hash(i, 3) * 30, y = 4 + hash(i, 5) * (H * .25); r(x, y + 2, 22, 3, '#ffffff'); r(x + 5, y, 10, 2, '#ffffff'); }
+  for (let x = 0; x < W; x++) { const y = base - 8 - Math.round(Math.sin(x * .03) * 4 + Math.sin(x * .011 + 2) * 4); r(x, y, 1, H, d); } const top = x => base - Math.round(Math.sin(x * .021 + 1) * 3);
+  for (let i = 0; i < 15; i++) { const x = 8 + i * 33 + (hash(i, 8) * 12 | 0), y = top(x) - 2, k = hash(i, 2); if (k < .2) continue; r(x + 5, y - 3, 3, 7, '#7c4a2c'); r(x, y - 13, 13, 9, dark(t, .22)); r(x + 2, y - 15, 9, 3, dark(t, .22)); r(x + 1, y - 13, 10, 7, t); r(x + 3, y - 15, 6, 3, t); r(x + 2, y - 13, 4, 3, t2); r(x + 7, y - 10, 2, 2, t2); }
+  for (let x = 0; x < W; x++) { const y = top(x); r(x, y, 1, H, e); r(x, y, 1, 1, lite(e, .3)); } for (let i = 0; i < 46; i++) { const x = hash(i, 11) * W, y = base + 3 + hash(i, 12) * 10; if (s === 3) r(x, y, 3, 1, '#c8d8f0'); else if (i % 4) { r(x, y, 1, 2, dark(e, .25)); r(x + 2, y, 1, 2, dark(e, .25)); } else r(x, y, 2, 2, ['#ff9cc0', '#ffe070', '#ffffff'][i % 3]); }
+  for (let i = 0; i < 40; i++) { const x = hash(i, 21) * W, y = hash(i, 22) * (H - 8); if (s === 0) r(x, y, 2, 1, '#ffb0cc'); else if (s === 2 && i % 2) r(x, y, 2, 2, ['#dc6438', '#f4b048'][i >> 1 & 1]); else if (s === 3) r(x, y, 1 + i % 2, 1 + i % 2, '#ffffff'); } return [c, g];
+}
+function seasonUrl(s) { let u = _ban.get(s); if (!u) _ban.set(s, u = scene10(s, 46)[0].toDataURL()); return u; }
+function meetUrl() {
+  const id = 'm' + lookKey12(S.look) + season(); if (_ban.has(id)) return _ban.get(id); const [c, g] = scene10(season(), 76); g.imageSmoothingEnabled = false;
+  const who = [NPCS[3], NPCS[6], null, NPCS[8], NPCS[13]]; who.forEach((n, i) => { const o = new Man(n ? n.look : S.look), joy = i % 2 === 0; for (let q = 0; q < 6; q++) o.pose('i0', .2 + i, 0, .5); if (joy) o.arm[i ? 0 : 1].rotation.z = i ? -2.5 : 2.5; o.g.rotation.y = Math.PI / 4 + (2 - i) * .22; o.g.updateMatrixWorld(true); const h = new THREE.Box3().setFromObject(o.g, true).max.y, N = Math.round(h * 32), s = pix2(W3.snap(o.g, { n: N * 4, raw: 1, pitch: .12 }), N, 20, 1); const x = 132 + i * 54; g.fillStyle = '#00000030'; g.fillRect(x - 9, 69, 18, 3); g.drawImage(s, x - N / 2 | 0, 71 - N); });
+  const u = c.toDataURL(); _ban.set(id, u); return u;
+}
+/** 점으로 찍은 동전 */
+addEventListener('load', () => { const c = document.createElement('canvas'); c.width = c.height = 9; const g = c.getContext('2d'), M = ['..ooooo..', '.oyyyyyo.', 'oywwyyydo', 'oywydyydo', 'oyyydyydo', 'oyyydyydo', 'oyyyyyddo', '.oyddddo.', '..ooooo..'], C = { o: '#7c4a1c', y: '#ffce4c', w: '#fff6c8', d: '#dc9428' }; M.forEach((r, y) => [...r].forEach((k, x) => { if (C[k]) { g.fillStyle = C[k]; g.fillRect(x, y, 1, 1); } })); document.documentElement.style.setProperty('--coin', `url(${c.toDataURL()})`); });
