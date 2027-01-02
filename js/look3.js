@@ -61,3 +61,16 @@ M3.unshift([/^dotwisp/, b => { b.ball(0, 0, 0, .05, .06, .05, '#a8f8e8', 1.6, 7)
 { const old = drawLife; drawLife = (m, ...a) => { old(m, ...a); const d = S.map === 'deep'; if (calm || !d && S.map !== 'fog') return; const R = 16; for (let i = 0; i < (d ? 30 : 16); i++) { const X = hash(i, 1) * R, Z = hash(i, 2) * R, w = (v, c) => ((v - c + R / 2) % R + R) % R + c - R / 2, q = (T * (d ? .16 : .07) + hash(i, 3)) % 1, x = w(X + Math.sin(T * .5 + i) * .4, P.x), z = w(Z + Math.cos(T * .4 + i) * .4, P.y), gr = m.px(Math.floor(x), Math.floor(z)) * UZ; W3.add(kit(d ? 'dotbub' : 'dotwisp'), x, z, gr + (d ? q * 3 : .7 + Math.sin(T * .8 + i * 2) * .3), false, { k: (d ? .5 + hash(i, 4) * .9 : 1) * Math.sin(q * 3.14) ** .5 }); } }; }
 /** 부챗살 조개: 물결 진 가장자리와 골이 보이게 살짝 눕힌다 */
 M3.unshift([/^i(shell|scallop)$/, (b, [, k]) => { const [c, d, t] = k === 'shell' ? ['#ffd8c0', '#f4a48c', '#fff6ec'] : ['#f49cc0', '#c8588c', '#ffe4f0']; b.in(0, .04, 0, 0, YA).in(0, 0, 0, -.42, 0, 0); for (let i = -4; i < 5; i++) { const a = i * .25, L = .44 - Math.abs(i) * .012, p = q => [Math.sin(a) * L * q, .05 + Math.cos(a) * L * q, .05 * Math.sin(q * 2.6)]; b.tube([p(.08), p(.45), p(.82)], q => .018 + q * .036, i % 2 ? d : c, 0, 6, 7); b.ball(...p(.9), .056, .056, .05, t, 0, 8); } b.ball(0, .05, .02, .12, .045, .06, d, 0, 9); b.out().out(); }]);
+/** 벽돌벽과 돌벽: 바탕에 무늬 표시(E)를 달아 두면 W3.bmat이 줄눈을 점으로 찍는다 */
+{ const skin = skin3, PLANK3 = W3.plank; skin3 = (b, k, h, c, t) => (k === 'brick' || k === 'stone' || PLANK3.includes(k) ? null : skin(b, k, h, c, t));
+  const H = M3.find(e => e[0].test('wall_brick|full')); if (H) M3.unshift([/^((?:wall|win|door|flw|aww)_\w+)\|(full|low|open)/, (b, m, sp) => { const k = BUILD[m[1]].wall, r = H[1](b, m, sp); if (k === 'brick' || k === 'stone' || k === 'ivy' || PLANK3.includes(k)) { const c = wallC(k)[0], L = (PLANK3.includes(k) ? [c, lite(c, .08)] : [c, lite(c, .08), dark(c, .2)]).map(linC), e = k === 'stone' ? -3 : PLANK3.includes(k) ? -4 : -2; for (let i = 0; i < b.n; i++) if (!b.E[i] && L.some(q => Math.abs(q[0] - b.C[i * 3]) + Math.abs(q[1] - b.C[i * 3 + 1]) + Math.abs(q[2] - b.C[i * 3 + 2]) < .002)) b.E[i] = e; } return r; }]); }
+/** 계산대: 널빤지 몸통, 두툼한 상판, 위에는 빵 바구니와 단지와 종 */
+M3.unshift([/^(?:fu_)?counter(?:\|(\d))?$/, (b, [, r]) => {
+  b.in(0, 0, 0, 0, r == 1 ? 0 : Math.PI / 2);
+  b.box(0, .05, 0, .9, .1, .84, '#7c4a2c', .02).box(0, .36, 0, .94, .56, .88, '#c88a50', .03);
+  for (const s of [-1, 1]) { for (const x of [-.24, .24]) { b.box(x, .36, s * .45, .38, .42, .04, '#a86c3c', .015); b.box(x, .36, s * .465, .28, .32, .03, '#dca468', .015); } b.box(s * .48, .36, 0, .03, .42, .64, '#a86c3c', .015); }
+  b.box(0, .69, 0, 1, .1, .98, '#f3e0c0', .03).box(0, .635, 0, .98, .03, .95, '#8c5834', .01);
+  b.cyl(-.2, .79, .1, .17, .21, .11, '#b87840'); for (const [x, z] of [[-.28, .06], [-.13, .04], [-.2, .2]]) b.ball(x, .87, z, .1, .075, .075, '#eeb060');
+  b.cyl(.24, .84, .2, .1, .1, .2, '#e8705c').cyl(.24, .96, .2, .11, .11, .05, '#fff4dc');
+  b.cyl(.22, .76, -.24, .1, .1, .04, '#8c5834').ball(.22, .78, -.24, .08, .08, .08, '#ffd25a'); b.ball(.22, .87, -.24, .025, .025, .025, '#fff0b0'); b.out();
+}]);
