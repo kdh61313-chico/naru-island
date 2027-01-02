@@ -39,7 +39,7 @@ class GMap {
     this._rcV = this.roofV; return this._rc = m;
   }
 }
-function isSolid(o) { if (o.t === 'b') return !!BUILD[o.id].solid; return !['forage', 'crop', 'wild', 'tuft', 'reed', 'drop', 'dig', 'ladder', 'up', 'petal', 'kelp', 'vent', 'puff12', 'trap13', 'kdown13', 'kup13', 'duo13'].includes(o.t); }
+function isSolid(o) { if (o.t === 'b') return !!BUILD[o.id].solid; return !['forage', 'crop', 'wild', 'tuft', 'reed', 'drop', 'dig', 'ladder', 'up', 'petal', 'kelp', 'vent', 'puff12', 'trap13', 'kdown13', 'kup13', 'duo13', 'crate18', 'xspot18', 'log18'].includes(o.t); }
 
 /** 설계도를 땅에 세운다 */
 function stampPlan(m, plan, x0, y0, rf) {

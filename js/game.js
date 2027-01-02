@@ -37,7 +37,7 @@ const bookAll = () => Object.values(ITEMS).filter(i => BOOKC.includes(i.cat));
 
 function xp(sk, n) { const s = S.skills[sk]; if (s.lv >= 10) return; s.xp += n; while (s.lv < 10 && s.xp >= xpNeed(s.lv)) { s.xp -= xpNeed(s.lv); s.lv++; sfx('level'); toast(`${SKILLS[sk]} 실력이 ${s.lv}단계가 됐어요!`); } }
 const lv = sk => S.skills[sk].lv;
-const maxEnergy = () => 100 + Object.values(S.skills).reduce((a, s) => a + s.lv, 0) * 2;
+const maxEnergy = () => 100 + Object.values(S.skills).reduce((a, s) => a + s.lv, 0) * 2 + (S.cozy || 0) * 5;
 function spend(n, sk) { n *= (sk ? 1 - .04 * lv(sk) : 1) * (buff('nutty') ? .55 : 1); if (S.energy < n) { toast('너무 지쳤어요. 뭔가 먹거나 쉬어 가요.'); sfx('no'); return false; } S.energy -= n; hooks.hud(); return true; }
 let rollQ = (sk, bonus = 0) => { const r = Math.random(), a = .06 + lv(sk) * .05 + bonus; return r < a * .15 ? 3 : r < a * .5 ? 2 : r < a * 1.3 ? 1 : 0; };
 const qk = (id, q) => q ? id + '*' + q : id;
@@ -71,7 +71,7 @@ function rollNews() {
   S.weather = rollWeather();
 }
 function rollReq() {
-  const s = season(), pool = Object.values(ITEMS).filter(i => (i.cat === 'crop' && i.s === s && !i.tree && !i.rare) || (['fish', 'bug', 'forage'].includes(i.cat) && i.s.includes(s) && (i.r || 1) < 3 && i.p < 150 && !['sea', 'cave', 'ice', 'oasis', 'deep', 'sky'].includes(i.w) && !['cave', 'palm', 'snow', 'desert', 'fog', 'islet', 'deep', 'sky'].includes(i.at))), who = NPCS.filter(n => n.role !== 'wander' && !n.map).sort(() => Math.random() - .5);
+  const s = season(), pool = Object.values(ITEMS).filter(i => (i.cat === 'crop' && i.s === s && !i.tree && !i.rare) || (['fish', 'bug', 'forage'].includes(i.cat) && i.s.includes(s) && (i.r || 1) < 3 && i.p < 150 && !['sea', 'cave', 'ice', 'oasis', 'deep', 'sky', 'ocean', 'giant'].includes(i.w) && !['cave', 'palm', 'snow', 'desert', 'fog', 'islet', 'deep', 'sky', 'ocean'].includes(i.at))), who = NPCS.filter(n => n.role !== 'wander' && !n.map).sort(() => Math.random() - .5);
   S.req = [0, 1, 2].map(k => { const i = pick(pool), n = i.p > 90 ? 1 : 1 + Math.floor(Math.random() * 3); return { who: who[k].id, id: i.id, n, coin: Math.round(i.p * n * 1.7 + 15), done: false }; });
 }
 let forageAt = [];

@@ -66,6 +66,7 @@ function makeDesert() {
 
 // ── 불러오기와 날마다 바뀌는 것 ──
 function loadRegion(id) {
+  if (!['snow', 'desert'].includes(id)) return M[id];
   if (!M[id]) { const m = M[id] = id === 'snow' ? makeSnow() : makeDesert(); m.base = new Map(m.obj); m.walk = reachOf(m); m.objs0 = m.obj; }
   const m = M[id], gone = new Set(S.gone[id] || []); m.obj = new Map(m.base); m.objV++; for (const [k, o] of m.obj) { if (o.hp || o.shake) { delete o.hp; delete o.shake; } if (o.t === 'fire4') o.on = S.ruin ? 1 : 0; } if (S.ruin) for (const [k, o] of m.obj) if (o.t === 'ruin' && o.k === 'gate') m.obj.delete(k);
   const r = rngOf(S.day * 613 + (id === 'snow' ? 5 : 9)), snow = id === 'snow', F = Object.values(ITEMS).filter(i => i.cat === 'forage' && i.at === id).map(i => i.id), free = i => m.walk[i] && !m.fl[i] && !m.rf[i] && (!m.obj.has(i) || ['tuft', 'wild'].includes(m.obj.get(i).t)), put = (i, o) => { if (!gone.has(i) && !(S.map === id && Math.hypot(i % m.w + .5 - P.x, (i / m.w | 0) + .5 - P.y) < 1.4)) m.obj.set(i, o); };

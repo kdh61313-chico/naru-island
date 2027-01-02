@@ -34,5 +34,5 @@ bld('정원', [
 ]);
 // ── 공동 농장에서 지을 수 있는 칸 ──
 const COOP_TABS = ['집', '벽', '바닥', '지붕', '가구', '정원', '명소', '축제'], COOP_MAX = 4;
-const MOBS_BY = { mistdew: '안개방울이', hardthorn: '가시멧돼지', ghostfire: '등불도깨비', stoneheart: '이끼돌이', crownshard: '안개 임금' };
+const MOBS_BY = { mistdew: '안개방울이', hardthorn: '가시멧돼지', ghostfire: '등불도깨비', stoneheart: '이끼돌이', crownshard: '안개 임금', seascale: '바다뱀', inkpearl: '대왕오징어' };
 const coopOk = b => !b || !!b.rows || COOP_TABS.includes(b.tab) && b.id !== 'sapling' && !b.worker && !MACH[b.id];
