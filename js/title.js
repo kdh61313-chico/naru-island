@@ -1,6 +1,6 @@
 'use strict';
 // ───────── 첫 화면: 새벽 바다를 건너 작은 섬에 닿는 짧은 장면 ─────────
-const MAKING = '어떤 사람으로 시작할까요?', VERSION = '2.6.0';
+const MAKING = '어떤 사람으로 시작할까요?', VERSION = '2.7.0';
 let zoomAdd = 0; // 첫 화면에서만 쓰는 확대
 const Title = { t: 0, look: null, key: '', turn: 0, joy: -9, mx: 0, my: 0, sx: 0, sy: 0, fish: null, fishT: 5, hens: [] };
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { Title.mx = e.clientX / innerWidth - .5; Title.my = e.clientY / innerHeight - .5; } }, { passive: true });
