@@ -17,7 +17,7 @@ function openCal(s) {
 // ── 기차 ──
 function openTrain() {
   const L = [['main', '시작 마을', '광장, 호수, 숲과 항구가 있는 대륙', 'main'], ['snow', '설산', '얼음낚시, 온천, 눈마루 산장', 'snow'], ['desert', '사막', '오아시스 장터와 해의 유적', 'desert']].filter(l => l[0] !== S.map);
-  panel('어느 역으로 갈까요?', `<div class="list">${L.map(([k, n, d, s]) => `<div class="item"><img class="tall" alt="" src="${iconUrl(stationSign(s))}"><div>${n}<small>${d}</small></div><button type="button" class="go" data-k="${k}">타기</button></div>`).join('')}</div><p style="margin-top:10px">기차는 언제 타도 무료예요.</p>`, { small: 1, bind: b => on(b, '[data-k]', d => { closePanel(); rideTrain(d.k); }) });
+  panel('어느 역으로 갈까요?', `<div class="list">${L.map(([k, n, d, s]) => `<div class="item go10"><i style="background-image:url(${goUrl(k)})"></i><div>${n}<small>${d}</small></div><button type="button" class="go" data-k="${k}">타기</button></div>`).join('')}</div><p style="margin-top:10px">기차는 언제 타도 무료예요.</p>`, { small: 1, bind: b => on(b, '[data-k]', d => { closePanel(); rideTrain(d.k); }) });
 }
 
 // ── 축제 ──
