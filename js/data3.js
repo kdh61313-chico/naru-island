@@ -22,7 +22,7 @@ const CROP3 = [
   { id: 'scallion', n: '대파', s: 3, d: 2, seed: 16, p: 36, tag: 'veg', fl: 'hot', look: 'tall', c: '#58b058', c2: '#f4f8e8' },
   { id: 'snowdrop', n: '설강화', s: 3, d: 3, seed: 32, p: 70, tag: 'herb', fl: 'aroma', look: 'flower', c: '#f4faff', c2: '#a8c8e8' },
   { id: 'frostberry', n: '서리딸기', s: 3, d: 4, re: 2, seed: 78, p: 50, tag: 'fruit', fl: 'fresh', look: 'bush', c: '#78b8f8', c2: '#3c70c0' },
-  { id: 'ginseng', n: '산삼', s: 0, any: 1, d: 9, seed: 480, p: 1050, tag: 'herb', fl: 'aroma', look: 'root', c: '#e8cc94', c2: '#a07c4c', rare: 1 },
+  { id: 'ginseng', n: '산삼', s: 0, any: 1, d: 9, seed: 480, p: 840, tag: 'herb', fl: 'aroma', look: 'root', c: '#e8cc94', c2: '#a07c4c', rare: 1 },
   { id: 'starfruit', n: '별열매', s: 0, any: 1, d: 7, re: 4, seed: 620, p: 420, tag: 'fruit', fl: 'sweet', look: 'bush', c: '#ffe45c', c2: '#e09c28', rare: 1 },
 ];
 add('crop', CROP3);
