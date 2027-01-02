@@ -66,6 +66,7 @@ drawLine = () => {
 };
 // ── 날씨: 카메라 둘레의 공간을 채운다 ──
 weather = (dt, s) => {
+  U3.uDry.value = S.map === 'desert' ? 1 : 0;
   U3.uRain.value = 0; if (S.map === 'cave' || S.map === 'deep' || calm) return; const w = wxNow(), storm = w === 'storm', wind = w === 'wind', rain = w === 'rain' || storm, snow = w === 'snow', _r = U3.uRain.value = rain && !inside.size ? (storm ? 1.6 : 1) : 0, kind = rain ? 'r' : snow ? 's' : [wind ? 'p' : 'p', wind ? 'g' : null, 'l', wind ? 's' : null, wind ? 'd' : null][s], want = inside.size ? 0 : rain ? 0 : snow ? 240 : wind ? 70 : kind ? 20 : 0, R = W3.vw * .8 + 4, H = 9, t = W3.T, wrap = (v, c) => ((v - c + R / 2) % R + R) % R + c - R / 2;
   while (parts.length < want) parts.push({ x: Math.random() * R, y: Math.random() * H, z: Math.random() * R, v: .6 + Math.random() * .8, k: Math.random() * 6 }); parts.length = want;
   for (const p of parts) { p.k += dt; if (kind === 'r') { p.y -= dt * 13 * p.v; p.x -= dt * (storm ? 5 : 1.5); p.z += dt * (storm ? 5 : 1.5); } else { p.y -= dt * (snow ? 1.3 : .75) * p.v; const q = Math.sin(p.k * 1.7) * .6 - (wind ? 4 : .5); p.x += q * dt; p.z -= q * dt; } p.x = wrap(p.x, t.x); p.z = wrap(p.z, t.z); p.y = (p.y % H + H) % H; at3(kind === 'r' ? 'rain3' : kind === 's' ? 'snow3' : 'leaf3' + { p: '#ffc4dc', g: '#a8dc78', d: '#f8dca0', l: p.v > 1 ? '#e8783a' : '#f2b83e' }[kind], p.x, p.z, p.y, null, kind === 'r' ? { sh: storm ? .35 : .12 } : { r: p.k, sh: Math.sin(p.k * 3) * .5, k: .8 + p.v * .4 }); }
